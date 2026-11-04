@@ -9,12 +9,8 @@ import SlotsBar from './components/SlotsBar';
 import CardDeck from './components/CardDeck';
 import DesfileModal from './components/DesfileModal';
 import RulesModal from './components/RulesModal';
-import UltimateTeamPage from './components/UltimateTeamPage';
 
 export default function App() {
-  // Modo de Visualização: 'assembly' (Montagem de Pista) ou 'ultimate' (EA FC Ultimate Team)
-  const [viewMode, setViewMode] = useState('assembly');
-
   // Estado da Escola
   const [school] = useState(INITIAL_SCHOOL);
   const [cards] = useState(INITIAL_CARDS);
@@ -212,22 +208,17 @@ export default function App() {
 
   return (
     <div className="game-app">
-      {viewMode === 'ultimate' ? (
-        <UltimateTeamPage onBackToAssembly={() => setViewMode('assembly')} />
-      ) : (
-        <>
-          {/* 1. ABA SUPERIOR PEQUENA DE NAVEGAÇÃO GERAL */}
-          <TopNavigation
-            school={school}
-            remainingBudget={remainingBudget}
-            totalScore={totalScore}
-            equippedCount={equippedCount}
-            totalSlots={SLOTS_CONFIG.length}
-            onOpenRules={() => setIsRulesModalOpen(true)}
-            onStartDesfile={() => setIsDesfileModalOpen(true)}
-            onResetFormation={handleResetFormation}
-            onOpenUltimateTeam={() => setViewMode('ultimate')}
-          />
+      {/* 1. ABA SUPERIOR PEQUENA DE NAVEGAÇÃO GERAL */}
+      <TopNavigation
+        school={school}
+        remainingBudget={remainingBudget}
+        totalScore={totalScore}
+        equippedCount={equippedCount}
+        totalSlots={SLOTS_CONFIG.length}
+        onOpenRules={() => setIsRulesModalOpen(true)}
+        onStartDesfile={() => setIsDesfileModalOpen(true)}
+        onResetFormation={handleResetFormation}
+      />
 
       {/* ÁREA PRINCIPAL DO JOGO: TELA DE MONTAGEM */}
       <main className="assembly-arena">
@@ -319,8 +310,6 @@ export default function App() {
         isOpen={isRulesModalOpen}
         onClose={() => setIsRulesModalOpen(false)}
       />
-        </>
-      )}
     </div>
   );
 }

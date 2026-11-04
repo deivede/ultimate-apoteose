@@ -8,8 +8,7 @@ export default function TopNavigation({
   totalSlots,
   onOpenRules,
   onStartDesfile,
-  onResetFormation,
-  onOpenUltimateTeam
+  onResetFormation
 }) {
   const isComplete = equippedCount === totalSlots;
 
@@ -75,16 +74,6 @@ export default function TopNavigation({
 
       {/* Lado Direito: Ações Gerais e Avanço para o Desfile */}
       <div className="nav-actions">
-        <button
-          type="button"
-          className="btn-nav-outline ea-mode-btn"
-          title="Ver as cartas em estilo EA FC Ultimate Team"
-          onClick={onOpenUltimateTeam}
-        >
-          <span className="ea-tag-icon">⚽</span>
-          <span className="btn-text">Modo EA FC</span>
-        </button>
-
         <button
           type="button"
           className="btn-nav-outline"
