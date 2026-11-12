@@ -1,339 +1,302 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import InventoryPanel from './components/InventoryPanel';
+import DeckBoard from './components/DeckBoard';
+import ApuracaoModal from './components/ApuracaoModal';
 import './App.css';
 
-import { SLOTS_CONFIG, INITIAL_CARDS, INITIAL_SCHOOL } from './data/carnavalData';
-import TopNavigation from './components/TopNavigation';
-import CardVisualizer from './components/CardVisualizer';
-import CardDetails from './components/CardDetails';
-import SlotsBar from './components/SlotsBar';
-import CardDeck from './components/CardDeck';
-import DesfileModal from './components/DesfileModal';
-import RulesModal from './components/RulesModal';
+const DEFAULT_SLOTS = [
+  { tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', ordem: 1, isProfissional: false, descricao: 'A agremiação que desfilará na Marquês de Sapucaí' },
+  { tipo: 'carnavalesco', tipoLabel: 'Carnavalesco', icone: '🎨', ordem: 2, isProfissional: true, descricao: 'Responsável pela concepção artística, alegorias e fantasias' },
+  { tipo: 'enredo', tipoLabel: 'Enredo', icone: '📜', ordem: 3, isProfissional: false, descricao: 'Tema e narrativa desenvolvidos no desfile' },
+  { tipo: 'samba', tipoLabel: 'Samba-Enredo', icone: '🎵', ordem: 4, isProfissional: false, descricao: 'A trilha sonora cantada pela agremiação' },
+  { tipo: 'interprete', tipoLabel: 'Intérprete', icone: '🎤', ordem: 5, isProfissional: true, descricao: 'A voz oficial que conduz a comunidade na avenida' },
+  { tipo: 'coreografo', tipoLabel: 'Coreógrafo', icone: '🎭', ordem: 6, isProfissional: true, descricao: 'Responsável pela comissão de frente' },
+  { tipo: 'mestre_bateria', tipoLabel: 'Mestre de Bateria', icone: '🥁', ordem: 7, isProfissional: true, descricao: 'Comanda o ritmo e as bossas da bateria' },
+  { tipo: 'diretor_carnaval', tipoLabel: 'Diretor de Carnaval', icone: '📋', ordem: 8, isProfissional: true, descricao: 'Coordena a logística, harmonia e cronograma do desfile' },
+  { tipo: 'casal_mspb', tipoLabel: 'Mestre-Sala e Porta-Bandeira', icone: '💃🕺', ordem: 9, isProfissional: true, descricao: 'Defensores do pavilhão oficial da escola' }
+];
 
 export default function App() {
-  // Estado da Escola
-  const [school] = useState(INITIAL_SCHOOL);
-  const [cards] = useState(INITIAL_CARDS);
-
-  // Slots equipados: { carnavalesco: Card | null, interprete: Card | null, ... }
-  const [equippedSlots, setEquippedSlots] = useState({
+  const [inventory, setInventory] = useState([]);
+  const [slotsConfig, setSlotsConfig] = useState(DEFAULT_SLOTS);
+  const [deck, setDeck] = useState({
+    escola: null,
     carnavalesco: null,
+    enredo: null,
+    samba: null,
     interprete: null,
-    diretor_harmonia: null,
     coreografo: null,
     mestre_bateria: null,
-    casal_ms_pb: null
+    diretor_carnaval: null,
+    casal_mspb: null
   });
+  const [selectedCategory, setSelectedCategory] = useState('todas');
+  const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState(null);
+  const [draggedCard, setDraggedCard] = useState(null);
+  const [isApuracaoOpen, setIsApuracaoOpen] = useState(false);
+  const [catalogoCompleto, setCatalogoCompleto] = useState(null);
 
-  // Estado de Seleção (superior esquerdo e direito)
-  const [selectedSlotId, setSelectedSlotId] = useState('carnavalesco');
-  const [selectedCard, setSelectedCard] = useState(null);
+  const showToast = useCallback((message, type = 'info') => {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast((prev) => (prev?.message === message ? null : prev));
+    }, 3500);
+  }, []);
 
-  // Drag and Drop (Mouse e Touch)
-  const [draggingCard, setDraggingCard] = useState(null);
-  const [dragOverSlotId, setDragOverSlotId] = useState(null);
-
-  // Touch Drag flutuante para mobile
-  const [touchGhostPos, setTouchGhostPos] = useState(null);
-  const touchGhostRef = useRef(null);
-
-  // Modais
-  const [isDesfileModalOpen, setIsDesfileModalOpen] = useState(false);
-  const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
-
-  // Feedback toast de notificação
-  const [toastMessage, setToastMessage] = useState(null);
-
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
-
-  // Cálculos de Orçamento e Pontuação
-  const equippedList = Object.values(equippedSlots).filter(Boolean);
-  const totalSalaries = equippedList.reduce((acc, card) => acc + card.cost, 0);
-  const remainingBudget = school.orcamentoTotal - totalSalaries;
-  const totalScore = equippedList.reduce((acc, card) => acc + card.notaGeral, 0);
-  const equippedCount = equippedList.length;
-
-  // Obter slot ativo para o visualizador
-  const selectedSlotConfig = SLOTS_CONFIG.find((s) => s.id === selectedSlotId);
-
-  // Determina qual carta exibir na parte superior:
-  // Se houver uma selectedCard explícita, usa ela;
-  // Senão, se o slot selecionado estiver ocupado, exibe a carta daquele slot.
-  const activeDisplayCard = selectedCard || (selectedSlotId ? equippedSlots[selectedSlotId] : null);
-
-  // Se a carta exibida atualmente está equipada
-  const isSlotEquipped = activeDisplayCard
-    ? Object.values(equippedSlots).some((c) => c?.id === activeDisplayCard.id)
-    : false;
-
-  // Handlers de Seleção
-  const handleSelectSlot = (slotId, cardInSlot) => {
-    setSelectedSlotId(slotId);
-    setSelectedCard(cardInSlot || null);
-  };
-
-  const handleSelectCard = (card) => {
-    setSelectedCard(card);
-    setSelectedSlotId(card.role);
-  };
-
-  // Equipar Carta
-  const handleEquipCard = (cardToEquip, targetSlotId = null) => {
-    const slotId = targetSlotId || cardToEquip.role;
-
-    // Checa compatibilidade da função
-    if (cardToEquip.role !== slotId) {
-      showToast(`⚠️ Esta carta é para a vaga de ${getRoleLabel(cardToEquip.role)}!`);
-      return false;
+  // Fetch 3 random cards for each of the 9 types from the Flask API
+  const fetchSorteio = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/sorteio');
+      if (res.ok) {
+        const data = await res.json();
+        setInventory(data.inventory || []);
+        if (data.slots && data.slots.length > 0) {
+          setSlotsConfig(data.slots);
+        }
+        // Reset deck when performing a new drawing
+        setDeck({
+          escola: null,
+          carnavalesco: null,
+          enredo: null,
+          samba: null,
+          interprete: null,
+          coreografo: null,
+          mestre_bateria: null,
+          diretor_carnaval: null,
+          casal_mspb: null
+        });
+        showToast('🎲 27 cartas sorteadas com sucesso! (3 de cada tipo)', 'success');
+      } else {
+        showToast('Erro ao carregar sorteio do servidor. Verifique o backend.', 'error');
+      }
+    } catch (err) {
+      console.error('Erro na requisição /api/sorteio:', err);
+      showToast('Falha na conexão com o backend Flask na porta 5000.', 'error');
+    } finally {
+      setLoading(false);
     }
+  }, [showToast]);
 
-    // Checa orçamento
-    const currentCardInSlot = equippedSlots[slotId];
-    const costDiff = cardToEquip.cost - (currentCardInSlot ? currentCardInSlot.cost : 0);
+  useEffect(() => {
+    fetchSorteio();
+    // Carrega o catálogo completo para sortear os decks das 11 escolas da máquina
+    fetch('/api/catalogo')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.catalogo) {
+          setCatalogoCompleto(data.catalogo);
+        }
+      })
+      .catch(() => {});
+  }, [fetchSorteio]);
 
-    if (remainingBudget - costDiff < 0) {
-      showToast('⚠️ Orçamento insuficiente para contratar este profissional!');
-      return false;
-    }
+  // Global drag listeners to know when a drag is active
+  useEffect(() => {
+    const handleGlobalDragStart = (e) => {
+      try {
+        const raw = e.dataTransfer.getData('application/json');
+        if (raw) setDraggedCard(JSON.parse(raw));
+      } catch {
+        // ignore
+      }
+    };
+    const handleGlobalDragEnd = () => {
+      setDraggedCard(null);
+    };
 
-    setEquippedSlots((prev) => ({
-      ...prev,
-      [slotId]: cardToEquip
-    }));
+    window.addEventListener('dragstart', handleGlobalDragStart);
+    window.addEventListener('dragend', handleGlobalDragEnd);
+    return () => {
+      window.removeEventListener('dragstart', handleGlobalDragStart);
+      window.removeEventListener('dragend', handleGlobalDragEnd);
+    };
+  }, []);
 
-    setSelectedSlotId(slotId);
-    setSelectedCard(cardToEquip);
-    showToast(`✓ ${cardToEquip.name} escalado(a) como ${getRoleLabel(slotId)}!`);
-    return true;
+  // Equip a card into its designated slot
+  const handleEquipCard = (card) => {
+    if (!card || !card.tipo) return;
+
+    setDeck((prev) => {
+      const currentInSlot = prev[card.tipo];
+
+      // If clicked the card that's already in the slot, toggle it off (unequip)
+      if (currentInSlot && currentInSlot.uid === card.uid) {
+        showToast(`Carta "${card.nome}" desequipada do espaço ${card.tipoLabel}.`, 'info');
+        return { ...prev, [card.tipo]: null };
+      }
+
+      // Equip / replace
+      showToast(
+        currentInSlot
+          ? `Substituído "${currentInSlot.nome}" por "${card.nome}" no espaço de ${card.tipoLabel}!`
+          : `"${card.nome}" equipada no espaço de ${card.tipoLabel}!`,
+        'success'
+      );
+
+      return { ...prev, [card.tipo]: card };
+    });
   };
 
-  // Desequipar
-  const handleUnequipCard = (slotId) => {
-    const card = equippedSlots[slotId];
-    if (!card) return;
-
-    setEquippedSlots((prev) => ({
-      ...prev,
-      [slotId]: null
-    }));
-
-    if (selectedCard?.id === card.id) {
-      setSelectedCard(null);
-    }
-    showToast(`✕ ${card.name} desescalado(a). Local vago!`);
+  // Unequip a card by card object
+  const handleUnequipCard = (card) => {
+    if (!card || !card.tipo) return;
+    setDeck((prev) => {
+      if (prev[card.tipo]?.uid === card.uid) {
+        showToast(`Carta "${card.nome}" removida do deck.`, 'info');
+        return { ...prev, [card.tipo]: null };
+      }
+      return prev;
+    });
   };
 
-  // Resetar formação completa
-  const handleResetFormation = () => {
-    if (window.confirm('Deseja limpar todos os 6 postos da escola?')) {
-      setEquippedSlots({
-        carnavalesco: null,
-        interprete: null,
-        diretor_harmonia: null,
-        coreografo: null,
-        mestre_bateria: null,
-        casal_ms_pb: null
+  // Unequip by slot type
+  const handleUnequipSlot = (slotTipo) => {
+    setDeck((prev) => {
+      const current = prev[slotTipo];
+      if (current) {
+        showToast(`Carta "${current.nome}" removida do espaço.`, 'info');
+      }
+      return { ...prev, [slotTipo]: null };
+    });
+  };
+
+  // Drop handler for a slot
+  const handleDropCard = (card, targetTipo) => {
+    if (card.tipo !== targetTipo) {
+      showToast(`Apenas cartas do tipo "${targetTipo}" são aceitas neste espaço!`, 'error');
+      return;
+    }
+    handleEquipCard(card);
+  };
+
+  // Clear all slots in the deck
+  const handleClearDeck = () => {
+    setDeck({
+      escola: null,
+      carnavalesco: null,
+      enredo: null,
+      samba: null,
+      interprete: null,
+      coreografo: null,
+      mestre_bateria: null,
+      diretor_carnaval: null,
+      casal_mspb: null
+    });
+    showToast('Deck esvaziado. Todas as cartas voltaram ao inventário.', 'info');
+  };
+
+  // When clicking an empty slot, filter inventory to that category so user sees the 3 options
+  const handleSlotClick = (tipo) => {
+    setSelectedCategory(tipo);
+  };
+
+  // Auto-fill empty deck slots with random cards from the current inventory
+  const handleAutoFillDeck = () => {
+    setDeck((prev) => {
+      const next = { ...prev };
+      slotsConfig.forEach((slot) => {
+        if (!next[slot.tipo]) {
+          const candidates = inventory.filter((c) => c.tipo === slot.tipo);
+          if (candidates.length > 0) {
+            const pick = candidates[Math.floor(Math.random() * candidates.length)];
+            next[slot.tipo] = pick;
+          }
+        }
       });
-      setSelectedCard(null);
-      showToast('Formação reiniciada.');
-    }
-  };
-
-  // ===================== MOUSE DRAG & DROP =====================
-  const handleDragStartCard = (e, card) => {
-    setDraggingCard(card);
-    e.dataTransfer.setData('text/plain', card.id);
-    e.dataTransfer.effectAllowed = 'copyMove';
-  };
-
-  const handleDragOverSlot = (e, slotId) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'copy';
-    if (dragOverSlotId !== slotId) {
-      setDragOverSlotId(slotId);
-    }
-  };
-
-  const handleDragLeaveSlot = (slotId) => {
-    if (dragOverSlotId === slotId) {
-      setDragOverSlotId(null);
-    }
-  };
-
-  const handleDropOnSlot = (e, targetSlotId) => {
-    e.preventDefault();
-    setDragOverSlotId(null);
-
-    const cardToDrop = draggingCard;
-    if (!cardToDrop) return;
-
-    handleEquipCard(cardToDrop, targetSlotId);
-    setDraggingCard(null);
-  };
-
-  // ===================== TOUCH DRAG & DROP (MOBILE) =====================
-  const handleTouchStartCard = (e, card) => {
-    const touch = e.touches[0];
-    setDraggingCard(card);
-    setTouchGhostPos({ x: touch.clientX, y: touch.clientY });
-  };
-
-  const handleTouchMoveCard = (e) => {
-    if (!draggingCard) return;
-    const touch = e.touches[0];
-    setTouchGhostPos({ x: touch.clientX, y: touch.clientY });
-
-    // Detecção do slot sob o dedo do jogador no celular
-    const elemUnderTouch = document.elementFromPoint(touch.clientX, touch.clientY);
-    const slotElement = elemUnderTouch?.closest('[data-slot-id]');
-    if (slotElement) {
-      const slotId = slotElement.getAttribute('data-slot-id');
-      setDragOverSlotId(slotId);
-    } else {
-      setDragOverSlotId(null);
-    }
-  };
-
-  const handleTouchEndCard = (e, card) => {
-    if (dragOverSlotId && draggingCard) {
-      handleEquipCard(draggingCard, dragOverSlotId);
-    }
-    setDraggingCard(null);
-    setDragOverSlotId(null);
-    setTouchGhostPos(null);
+      return next;
+    });
+    showToast('⚡ Espaços vazios do deck preenchidos automaticamente!', 'success');
   };
 
   return (
-    <div className="game-app">
-      {/* 1. ABA SUPERIOR PEQUENA DE NAVEGAÇÃO GERAL */}
-      <TopNavigation
-        school={school}
-        remainingBudget={remainingBudget}
-        totalScore={totalScore}
-        equippedCount={equippedCount}
-        totalSlots={SLOTS_CONFIG.length}
-        onOpenRules={() => setIsRulesModalOpen(true)}
-        onStartDesfile={() => setIsDesfileModalOpen(true)}
-        onResetFormation={handleResetFormation}
-      />
-
-      {/* ÁREA PRINCIPAL DO JOGO: TELA DE MONTAGEM */}
-      <main className="assembly-arena">
-        <div className="arena-split-stage">
-          {/* 2. PARTE SUPERIOR ESQUERDA: ELEMENTO GRÁFICO SELECIONADO */}
-          <section className="stage-panel stage-left" aria-label="Visualizador do Elemento Selecionado">
-            <div className="panel-tab-title">
-              <span className="dot-indicator" /> Elemento Visual em Destaque
-            </div>
-            <CardVisualizer
-              selectedCard={activeDisplayCard}
-              selectedSlotConfig={selectedSlotConfig}
-              isOverview={!activeDisplayCard && !selectedSlotConfig}
-            />
-          </section>
-
-          {/* 3. PARTE SUPERIOR DIREITA: ATRIBUTOS DETALHADOS DO SELECIONADO */}
-          <section className="stage-panel stage-right" aria-label="Atributos e Ficha Técnica">
-            <div className="panel-tab-title">
-              <span className="dot-indicator green" /> Detalhes & Atributos Oficiais
-            </div>
-            <CardDetails
-              selectedCard={activeDisplayCard}
-              selectedSlotConfig={selectedSlotConfig}
-              isSlotEquipped={isSlotEquipped}
-              onEquipCard={handleEquipCard}
-              onUnequipCard={handleUnequipCard}
-            />
-          </section>
+    <div className="game-container">
+      {/* Top Navbar */}
+      <header className="game-navbar">
+        <div className="nav-brand">
+          <span className="brand-logo">🎭</span>
+          <div className="brand-titles">
+            <h1 className="brand-name">ESTANDARTE TCG</h1>
+            <span className="brand-tagline">Dinâmica de Montagem do Desfile</span>
+          </div>
         </div>
 
-        {/* 4. ABA INFERIOR: LOCAIS VAGOS / SLOTS DE MONTAGEM + GAVETA DE CARTAS */}
-        <footer className="assembly-bottom-dock">
-          {/* Linha dos 6 Slots de Montagem da Escola */}
-          <SlotsBar
-            slotsConfig={SLOTS_CONFIG}
-            equippedSlots={equippedSlots}
-            selectedSlotId={selectedSlotId}
-            dragOverSlotId={dragOverSlotId}
-            onSelectSlot={handleSelectSlot}
-            onDropOnSlot={handleDropOnSlot}
-            onDragOverSlot={handleDragOverSlot}
-            onDragLeaveSlot={handleDragLeaveSlot}
-            onUnequipSlot={handleUnequipCard}
-          />
+        <div className="nav-controls">
+          <button
+            type="button"
+            className="btn-nav-apuracao"
+            onClick={() => setIsApuracaoOpen(true)}
+          >
+            🏆 Executar Apuração
+          </button>
+          <button
+            type="button"
+            className="btn-nav-action"
+            onClick={fetchSorteio}
+            disabled={loading}
+          >
+            {loading ? '⏳ Sorteando...' : '🎲 Novo Sorteio (3 por tipo)'}
+          </button>
+        </div>
+      </header>
 
-          {/* Banco / Gaveta de Cartas para Arrastar com Mouse ou Touch */}
-          <CardDeck
-            cards={cards}
-            equippedCardIds={equippedList.map((c) => c.id)}
-            selectedCardId={selectedCard?.id}
-            onSelectCard={handleSelectCard}
-            onDragStartCard={handleDragStartCard}
-            onTouchStartCard={handleTouchStartCard}
-            onTouchMoveCard={handleTouchMoveCard}
-            onTouchEndCard={handleTouchEndCard}
-          />
-        </footer>
+      {/* Main Split Layout: Left Inventory, Right Deck */}
+      <main className="game-main-layout">
+        {/* Left Side: Inventory Panel */}
+        <InventoryPanel
+          inventory={inventory}
+          deck={deck}
+          slotsConfig={slotsConfig}
+          onEquipCard={handleEquipCard}
+          onUnequipCard={handleUnequipCard}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+          onNovoSorteio={fetchSorteio}
+          loading={loading}
+        />
+
+        {/* Right Side: 9-Slot Deck Board */}
+        <DeckBoard
+          slotsConfig={slotsConfig}
+          deck={deck}
+          onDropCard={handleDropCard}
+          onUnequipSlot={handleUnequipSlot}
+          onSlotClick={handleSlotClick}
+          onClearDeck={handleClearDeck}
+          onOpenApuracao={() => setIsApuracaoOpen(true)}
+          onAutoFillDeck={handleAutoFillDeck}
+          draggedCard={draggedCard}
+        />
       </main>
 
-      {/* GHOST FLUTUANTE PARA O TOUCH DRAG EM DISPOSITIVOS MÓVEIS */}
-      {touchGhostPos && draggingCard && (
-        <div
-          ref={touchGhostRef}
-          className="touch-drag-ghost"
-          style={{
-            transform: `translate3d(${touchGhostPos.x - 45}px, ${touchGhostPos.y - 45}px, 0)`
-          }}
-        >
-          <div className="ghost-icon">{getRoleIcon(draggingCard.role)}</div>
-          <span className="ghost-name">{draggingCard.name}</span>
+      {/* Janela Modal de Apuração dos 10 Quesitos */}
+      <ApuracaoModal
+        isOpen={isApuracaoOpen}
+        onClose={() => setIsApuracaoOpen(false)}
+        deck={deck}
+        slotsConfig={slotsConfig}
+        catalogo={catalogoCompleto}
+      />
+
+      {/* Interactive Toast Alerts */}
+      {toast && (
+        <div className={`toast-notification toast-${toast.type}`}>
+          <span className="toast-icon">
+            {toast.type === 'success' && '✅'}
+            {toast.type === 'error' && '🚫'}
+            {toast.type === 'info' && 'ℹ️'}
+          </span>
+          <span className="toast-text">{toast.message}</span>
+          <button
+            type="button"
+            className="toast-close"
+            onClick={() => setToast(null)}
+          >
+            ✕
+          </button>
         </div>
       )}
-
-      {/* TOAST FLUTUANTE DE FEEDBACK */}
-      {toastMessage && <div className="game-toast">{toastMessage}</div>}
-
-      {/* MODAL DE DESFILE & APURAÇÃO */}
-      <DesfileModal
-        isOpen={isDesfileModalOpen}
-        onClose={() => setIsDesfileModalOpen(false)}
-        school={school}
-        equippedSlots={equippedSlots}
-        slotsConfig={SLOTS_CONFIG}
-      />
-
-      {/* MODAL DE REGRAS E AJUDA */}
-      <RulesModal
-        isOpen={isRulesModalOpen}
-        onClose={() => setIsRulesModalOpen(false)}
-      />
     </div>
   );
-}
-
-function getRoleLabel(role) {
-  const map = {
-    carnavalesco: 'Carnavalesco',
-    interprete: 'Intérprete',
-    diretor_harmonia: 'Diretor de Harmonia',
-    coreografo: 'Coreógrafo',
-    mestre_bateria: 'Mestre de Bateria',
-    casal_ms_pb: 'Casal de Mestre-Sala e Porta-Bandeira'
-  };
-  return map[role] || role;
-}
-
-function getRoleIcon(role) {
-  const map = {
-    carnavalesco: '🎨',
-    interprete: '🎤',
-    diretor_harmonia: '⏱️',
-    coreografo: '✨',
-    mestre_bateria: '🥁',
-    casal_ms_pb: '🚩'
-  };
-  return map[role] || '🎭';
 }
