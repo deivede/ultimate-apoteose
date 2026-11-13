@@ -1,0 +1,15 @@
+"""
+Pacote de rotas (Blueprints) da API REST do Estandarte TCG.
+"""
+from routes.items_routes import items_bp
+from routes.cartas_routes import cartas_bp
+from routes.jogo_routes import jogo_bp
+
+
+def register_routes(app):
+    """
+    Registra todos os Blueprints da aplicação Flask.
+    """
+    app.register_blueprint(items_bp)
+    app.register_blueprint(cartas_bp)
+    app.register_blueprint(jogo_bp)
