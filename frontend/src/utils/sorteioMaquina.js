@@ -1,0 +1,133 @@
+import { calculateDeckStats } from './synergy';
+
+// Lista padrão de nomes de escolas caso o catálogo ainda não tenha sido carregado
+export const ESCOLAS_FALLBACK_NOMES = [
+  { id: 101, nome: 'Estação Primeira de Mangueira', estilo: 'clássico', estilo2: 'irreverente e pomposo' },
+  { id: 102, nome: 'Acadêmicos do Salgueiro', estilo: 'moderno e clássico', estilo2: 'pomposo' },
+  { id: 103, nome: 'Portela', estilo: 'clássico', estilo2: 'pomposo' },
+  { id: 104, nome: 'Beija-Flor de Nilópolis', estilo: 'clássico', estilo2: 'pomposo' },
+  { id: 105, nome: 'Imperatriz Leopoldinense', estilo: 'clássico', estilo2: 'pomposo' },
+  { id: 106, nome: 'Unidos do Viradouro', estilo: 'moderno', estilo2: 'pomposo' },
+  { id: 107, nome: 'Acadêmicos do Grande Rio', estilo: 'moderno', estilo2: 'irreverente e pomposo' },
+  { id: 108, nome: 'Unidos da Tijuca', estilo: 'moderno', estilo2: 'irreverente' },
+  { id: 109, nome: 'Unidos de Vila Isabel', estilo: 'moderno e clássico', estilo2: 'pomposo' },
+  { id: 110, nome: 'Mocidade Independente de Padre Miguel', estilo: 'moderno', estilo2: 'irreverente' },
+  { id: 111, nome: 'União da Ilha do Governador', estilo: 'moderno', estilo2: 'irreverente' },
+  { id: 112, nome: 'Paraíso do Tuiuti', estilo: 'moderno', estilo2: 'irreverente' }
+];
+
+/**
+ * Embaralha uma cópia de um array (Fisher-Yates)
+ */
+export function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+/**
+ * Sorteia 11 decks completos para as 11 escolas adversárias comandadas pela máquina.
+ * Para cada escola da máquina:
+ * - Atribui uma CartaEscola única (diferente da escola escolhida pelo jogador).
+ * - Faz o sorteio das cartas de cada um dos outros 8 espaços a partir do catálogo completo do banco
+ *   (simulando o sorteio de 3 cartas por tipo e escolhendo a combinação para o deck da máquina).
+ */
+export function sortearDecksMaquina(deckJogador, catalogoCompleto, slotsConfig) {
+  const tipos = [
+    'escola',
+    'carnavalesco',
+    'enredo',
+    'samba',
+    'interprete',
+    'coreografo',
+    'mestre_bateria',
+    'diretor_carnaval',
+    'casal_mspb'
+  ];
+
+  // Garante que temos listas de cartas para todos os 9 tipos
+  const poolPorTipo = {};
+  tipos.forEach((t) => {
+    poolPorTipo[t] =
+      catalogoCompleto && Array.isArray(catalogoCompleto[t]) && catalogoCompleto[t].length > 0
+        ? catalogoCompleto[t]
+        : [];
+  });
+
+  // Seleciona 11 escolas distintas da escola equipada pelo jogador
+  const nomeEscolaJogador = deckJogador?.escola?.nome?.trim().toLowerCase() || '';
+  let escolasDisponiveis = poolPorTipo.escola.filter(
+    (e) => (e.nome || '').trim().toLowerCase() !== nomeEscolaJogador
+  );
+
+  if (escolasDisponiveis.length < 11) {
+    escolasDisponiveis = ESCOLAS_FALLBACK_NOMES.filter(
+      (e) => e.nome.trim().toLowerCase() !== nomeEscolaJogador
+    ).map((e) => ({
+      ...e,
+      uid: `escola_${e.id}`,
+      tipo: 'escola',
+      tipoLabel: 'Escola',
+      icone: '🏛️',
+      isProfissional: false
+    }));
+  }
+
+  const escolasSorteadas = shuffleArray(escolasDisponiveis).slice(0, 11);
+
+  // Para cada uma das 11 escolas da máquina, realiza o sorteio de seu deck
+  return escolasSorteadas.map((cartaEscola, idx) => {
+    const cpuDeck = {
+      escola: cartaEscola,
+      carnavalesco: null,
+      enredo: null,
+      samba: null,
+      interprete: null,
+      coreografo: null,
+      mestre_bateria: null,
+      diretor_carnaval: null,
+      casal_mspb: null
+    };
+
+    // Sorteia 3 cartas de cada tipo (como no inventário do jogador) e escolhe 1 para equipar
+    const outrosTipos = tipos.filter((t) => t !== 'escola');
+    outrosTipos.forEach((tipo) => {
+      const lista = poolPorTipo[tipo];
+      if (lista.length > 0) {
+        const tresOpcoes = shuffleArray(lista).slice(0, Math.min(3, lista.length));
+        // A máquina avalia as 3 opções sorteadas para aquele slot (com uma leve chance de escolha aleatória
+        // para gerar diversidade natural entre as 11 escolas da máquina)
+        if (Math.random() < 0.65) {
+          let melhorCarta = tresOpcoes[0];
+          let melhorScore = -1;
+          tresOpcoes.forEach((candidata) => {
+            const deckTeste = { ...cpuDeck, [tipo]: candidata };
+            const statsTeste = calculateDeckStats(deckTeste, slotsConfig);
+            const score =
+              (Number(candidata.geral) || 78) + statsTeste.totalSynergyPoints * 1.5;
+            if (score > melhorScore) {
+              melhorScore = score;
+              melhorCarta = candidata;
+            }
+          });
+          cpuDeck[tipo] = melhorCarta;
+        } else {
+          cpuDeck[tipo] = tresOpcoes[Math.floor(Math.random() * tresOpcoes.length)];
+        }
+      }
+    });
+
+    return {
+      idParticipante: `cpu_${idx + 1}`,
+      isPlayer: false,
+      comandoLabel: '🤖 Máquina',
+      escolaNome: cartaEscola.nome,
+      deck: cpuDeck
+    };
+  });
+}
