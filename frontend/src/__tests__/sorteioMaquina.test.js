@@ -1,0 +1,53 @@
+import { describe, it, expect } from 'bun:test';
+import {
+  shuffleArray,
+  sortearDecksMaquina,
+  ESCOLAS_FALLBACK_NOMES
+} from '../utils/sorteioMaquina';
+
+const SLOTS_CONFIG = [
+  { tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', ordem: 1, isProfissional: false },
+  { tipo: 'carnavalesco', tipoLabel: 'Carnavalesco', icone: '🎨', ordem: 2, isProfissional: true },
+  { tipo: 'enredo', tipoLabel: 'Enredo', icone: '📜', ordem: 3, isProfissional: false },
+  { tipo: 'samba', tipoLabel: 'Samba-Enredo', icone: '🎵', ordem: 4, isProfissional: false },
+  { tipo: 'interprete', tipoLabel: 'Intérprete', icone: '🎤', ordem: 5, isProfissional: true },
+  { tipo: 'coreografo', tipoLabel: 'Coreógrafo', icone: '🎭', ordem: 6, isProfissional: true },
+  { tipo: 'mestre_bateria', tipoLabel: 'Mestre de Bateria', icone: '🥁', ordem: 7, isProfissional: true },
+  { tipo: 'diretor_carnaval', tipoLabel: 'Diretor de Carnaval', icone: '📋', ordem: 8, isProfissional: true },
+  { tipo: 'casal_mspb', tipoLabel: 'Mestre-Sala e Porta-Bandeira', icone: '💃🕺', ordem: 9, isProfissional: true }
+];
+
+describe('sorteioMaquina.js - Sorteio das 11 Escolas da Máquina', () => {
+  it('shuffleArray mantém os mesmos elementos sem mutar o array original', () => {
+    const original = [1, 2, 3, 4, 5, 6];
+    const copia = [...original];
+    const embaralhado = shuffleArray(original);
+
+    expect(original).toEqual(copia);
+    expect(embaralhado).toHaveLength(original.length);
+    expect([...embaralhado].sort()).toEqual(original);
+  });
+
+  it('sortearDecksMaquina gera 11 escolas únicas e exclui a escola do jogador', () => {
+    const escolaJogador = ESCOLAS_FALLBACK_NOMES[0].nome;
+    const deckJogador = {
+      escola: { uid: 'escola_1', tipo: 'escola', nome: escolaJogador }
+    };
+
+    const decksMaquina = sortearDecksMaquina(deckJogador, null, SLOTS_CONFIG);
+    expect(decksMaquina).toHaveLength(11);
+
+    const nomes = decksMaquina.map((d) => d.escolaNome);
+    expect(nomes).not.toContain(escolaJogador);
+    expect(new Set(nomes).size).toBe(11);
+
+    decksMaquina.forEach((participante, idx) => {
+      expect(participante.idParticipante).toBe(`cpu_${idx + 1}`);
+      expect(participante.isPlayer).toBe(false);
+      expect(participante.deck).toBeDefined();
+      SLOTS_CONFIG.forEach((slot) => {
+        expect(participante.deck[slot.tipo]).toBeTruthy();
+      });
+    });
+  });
+});

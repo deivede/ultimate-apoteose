@@ -1,0 +1,169 @@
+import { describe, it, expect } from 'bun:test';
+import {
+  getCardSchools,
+  calculateCardBonuses,
+  calculateDeckStats
+} from '../utils/synergy';
+
+const SLOTS_CONFIG = [
+  { tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', ordem: 1, isProfissional: false },
+  { tipo: 'carnavalesco', tipoLabel: 'Carnavalesco', icone: '🎨', ordem: 2, isProfissional: true },
+  { tipo: 'enredo', tipoLabel: 'Enredo', icone: '📜', ordem: 3, isProfissional: false },
+  { tipo: 'samba', tipoLabel: 'Samba-Enredo', icone: '🎵', ordem: 4, isProfissional: false },
+  { tipo: 'interprete', tipoLabel: 'Intérprete', icone: '🎤', ordem: 5, isProfissional: true },
+  { tipo: 'coreografo', tipoLabel: 'Coreógrafo', icone: '🎭', ordem: 6, isProfissional: true },
+  { tipo: 'mestre_bateria', tipoLabel: 'Mestre de Bateria', icone: '🥁', ordem: 7, isProfissional: true },
+  { tipo: 'diretor_carnaval', tipoLabel: 'Diretor de Carnaval', icone: '📋', ordem: 8, isProfissional: true },
+  { tipo: 'casal_mspb', tipoLabel: 'Mestre-Sala e Porta-Bandeira', icone: '💃🕺', ordem: 9, isProfissional: true }
+];
+
+describe('synergy.js - Motor de Sinergias do Deck', () => {
+  it('getCardSchools retorna corretamente as escolas para cada tipo de carta', () => {
+    expect(getCardSchools(null)).toEqual([]);
+    expect(getCardSchools({ tipo: 'escola', nome: 'Portela' })).toEqual(['Portela']);
+    expect(getCardSchools({ tipo: 'enredo', escola: 'Mangueira' })).toEqual(['Mangueira']);
+    expect(getCardSchools({ tipo: 'samba', escola: 'Salgueiro' })).toEqual(['Salgueiro']);
+    expect(
+      getCardSchools({ tipo: 'carnavalesco', escolas: ['Viradouro', 'Imperatriz'] })
+    ).toEqual(['Viradouro', 'Imperatriz']);
+  });
+
+  it('calculateCardBonuses retorna hasGeral=false para cartas sem atributo geral', () => {
+    const escola = { uid: 'escola_1', tipo: 'escola', nome: 'Mangueira', geral: null };
+    const res = calculateCardBonuses(escola, { escola });
+    expect(res.hasGeral).toBe(false);
+    expect(res.bonusTotal).toBe(0);
+    expect(res.finalGeral).toBeNull();
+  });
+
+  it('calcula todas as harmonias e congruências do Carnavalesco com Escola e Enredo', () => {
+    const deck = {
+      escola: {
+        uid: 'escola_1',
+        tipo: 'escola',
+        tipoLabel: 'Escola',
+        nome: 'Estação Primeira de Mangueira',
+        estilo: 'moderno e clássico',
+        estilo2: 'irreverente e pomposo'
+      },
+      carnavalesco: {
+        uid: 'carnavalesco_1',
+        tipo: 'carnavalesco',
+        tipoLabel: 'Carnavalesco',
+        nome: 'Leandro Vieira',
+        geral: 84,
+        estilo: 'clássico',
+        estilo2: 'pomposo',
+        estilo3: 'fantasioso',
+        escolas: ['Estação Primeira de Mangueira']
+      },
+      enredo: {
+        uid: 'enredo_1',
+        tipo: 'enredo',
+        tipoLabel: 'Enredo',
+        nome: 'História pra Ninar Gente Grande',
+        estilo: 'clássico',
+        estilo2: 'fantasioso',
+        escola: 'Estação Primeira de Mangueira'
+      },
+      samba: {
+        uid: 'samba_1',
+        tipo: 'samba',
+        tipoLabel: 'Samba-Enredo',
+        nome: 'Samba da Mangueira',
+        estilo: 'lírico',
+        escola: 'Estação Primeira de Mangueira'
+      }
+    };
+
+    const bonus = calculateCardBonuses(deck.carnavalesco, deck);
+    expect(bonus.hasGeral).toBe(true);
+    // Escola em comum com CartaEscola (+1) e CartaEnredo (+1). CartaSamba não bonifica Carnavalesco.
+    expect(bonus.bonusEscolas).toBe(2);
+    // Harmonia visual + estética com a Escola (+2)
+    expect(bonus.bonusHarmoniaEscola).toBe(2);
+    // Congruência visual + temática com o Enredo (+2)
+    expect(bonus.bonusCongruenciasEnredo).toBe(2);
+    expect(bonus.bonusTotal).toBe(6);
+    expect(bonus.bonusPoints).toBe(6);
+    expect(bonus.finalGeral).toBe(90);
+  });
+
+  it('respeita restrições de Samba (só Intérprete) e Enredo (só Carnavalesco)', () => {
+    const deck = {
+      enredo: {
+        uid: 'enredo_1',
+        tipo: 'enredo',
+        tipoLabel: 'Enredo',
+        nome: 'Enredo Portela',
+        escola: 'Portela'
+      },
+      samba: {
+        uid: 'samba_1',
+        tipo: 'samba',
+        tipoLabel: 'Samba-Enredo',
+        nome: 'Samba Portela',
+        estilo: 'oba-oba',
+        escola: 'Portela'
+      },
+      interprete: {
+        uid: 'interprete_1',
+        tipo: 'interprete',
+        tipoLabel: 'Intérprete',
+        nome: 'Gilsinho',
+        geral: 85,
+        estilo: 'oba-oba',
+        escolas: ['Portela']
+      },
+      mestre_bateria: {
+        uid: 'mestre_1',
+        tipo: 'mestre_bateria',
+        tipoLabel: 'Mestre de Bateria',
+        nome: 'Mestre Nilo Sérgio',
+        geral: 86,
+        escolas: ['Portela']
+      }
+    };
+
+    const bonusInterprete = calculateCardBonuses(deck.interprete, deck);
+    // Recebe escola de Samba (+1) e Mestre (+1), mais +1 de estilo com o Samba
+    expect(bonusInterprete.bonusEscolas).toBe(2);
+    expect(bonusInterprete.bonusEstilo).toBe(1);
+    expect(bonusInterprete.bonusTotal).toBe(3);
+    expect(bonusInterprete.finalGeral).toBe(88);
+
+    const bonusMestre = calculateCardBonuses(deck.mestre_bateria, deck);
+    // Recebe escola apenas do Intérprete (+1); Enredo e Samba são restritos
+    expect(bonusMestre.bonusEscolas).toBe(1);
+    expect(bonusMestre.bonusTotal).toBe(1);
+    expect(bonusMestre.finalGeral).toBe(87);
+  });
+
+  it('calculateDeckStats consolida estatísticas do deck completo e parcial', () => {
+    const emptyDeck = {};
+    const emptyStats = calculateDeckStats(emptyDeck, SLOTS_CONFIG);
+    expect(emptyStats.filledCount).toBe(0);
+    expect(emptyStats.isComplete).toBe(false);
+    expect(emptyStats.averageFinalGeral).toBeNull();
+
+    const fullDeck = {
+      escola: { uid: 'e1', tipo: 'escola', nome: 'Portela' },
+      carnavalesco: { uid: 'c1', tipo: 'carnavalesco', nome: 'Carn 1', geral: 80, escolas: ['Portela'] },
+      enredo: { uid: 'en1', tipo: 'enredo', nome: 'Enredo 1', escola: 'Portela' },
+      samba: { uid: 's1', tipo: 'samba', nome: 'Samba 1', estilo: 'lírico', escola: 'Portela' },
+      interprete: { uid: 'i1', tipo: 'interprete', nome: 'Int 1', geral: 80, estilo: 'lírico', escolas: ['Portela'] },
+      coreografo: { uid: 'co1', tipo: 'coreografo', nome: 'Cor 1', geral: 80, escolas: [] },
+      mestre_bateria: { uid: 'm1', tipo: 'mestre_bateria', nome: 'Mes 1', geral: 80, escolas: [] },
+      diretor_carnaval: { uid: 'd1', tipo: 'diretor_carnaval', nome: 'Dir 1', geral: 80, escolas: [] },
+      casal_mspb: { uid: 'ca1', tipo: 'casal_mspb', nome: 'Cas 1', geral: 80, escolas: [] }
+    };
+
+    const fullStats = calculateDeckStats(fullDeck, SLOTS_CONFIG);
+    expect(fullStats.filledCount).toBe(9);
+    expect(fullStats.isComplete).toBe(true);
+    expect(fullStats.geralCount).toBe(6);
+    expect(fullStats.totalSynergyPoints).toBeGreaterThan(0);
+    expect(Number(fullStats.averageBaseGeral)).toBe(80.0);
+    expect(Number(fullStats.averageFinalGeral)).toBeGreaterThan(80.0);
+  });
+});
