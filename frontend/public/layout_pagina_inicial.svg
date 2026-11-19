@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 1060" width="1440" height="1060">
+  <defs>
+    <linearGradient id="gradGreenBtn" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="gradAmberBtn" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+  <g id="01_Background_Canvas">
+    <rect id="Page_Canvas_Background" x="0" y="0" width="1440" height="1060" fill="rgb(248, 250, 252)" />
+  </g>
+  <g id="02_Top_Navbar">
+    <rect id="Navbar_Bg_game_navbar_1" x="0" y="0" width="1440" height="68.5" fill="rgb(255, 255, 255)" />
+    <line id="Navbar_BorderBottom_game_navbar_2" x1="0" y1="68.50" x2="1440.00" y2="68.50" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <text id="brand-logo_Text_3" x="24" y="43.61" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="28" font-weight="400">🎭</text>
+    <text id="brand-name_Text_ESTANDARTE_TCG_4" x="74.45" y="31.72" fill="#ea580c" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="18" font-weight="800">ESTANDARTE TCG</text>
+    <text id="brand-tagline_Text_Dinamica_de_Montagem_do_Desfile_5" x="74.45" y="50.7" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="500">Dinâmica de Montagem do Desfile</text>
+    <g id="btn-nav-apuracao_Executar_Apuracao_6">
+      <rect id="btn-nav-apuracao_btn_nav_apuracao_7" x="1036.66" y="17.25" width="166.78" height="33" rx="8.0" fill="url(#gradGreenBtn)" />
+      <text id="btn-nav-apuracao_Text_Executar_Apuracao_8" x="1052.66" y="38.51" fill="rgb(255, 255, 255)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="700">🏆 Executar Apuração</text>
+    </g>
+    <g id="btn-nav-action_Novo_Sorteio_3_por_tipo_9">
+      <rect id="btn-nav-action_btn_nav_action_10" x="1215.44" y="17.25" width="200.56" height="33" rx="8.0" fill="url(#gradAmberBtn)" />
+      <text id="btn-nav-action_Text_Novo_Sorteio_3_por_tipo_11" x="1231.44" y="38.51" fill="rgb(255, 255, 255)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="600">🎲 Novo Sorteio (3 por tipo)</text>
+    </g>
+  </g>
+  <g id="03_Left_Inventory_Panel">
+    <rect id="Inventory_Bg_inventory_panel_12" x="0" y="68.5" width="420" height="991.5" fill="rgb(255, 255, 255)" />
+    <line id="Inventory_BorderRight_inventory_panel_13" x1="420.00" y1="68.5" x2="420.00" y2="1060.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <line id="panel-header_BorderBottom_panel_header_14" x1="0" y1="190.00" x2="419.00" y2="190.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <rect id="panel-badge_panel_badge_15" x="20" y="88.5" width="104.89" height="21" rx="10.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+    <text id="badge-icon_Text_16" x="29" y="102.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🎒</text>
+    <text id="badge-title_Text_INVENTARIO_17" x="49.34" y="102.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">INVENTÁRIO</text>
+    <text id="panel-heading_Text_Cartas_Disponiveis_18" x="20" y="133.66" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="17" font-weight="700">Cartas Disponíveis</text>
+    <text id="panel-sub_Text_3_cartas_sorteadas_de_cada_um_do_19" x="20" y="155.7" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="400">3 cartas sorteadas de cada um dos 9 tipos (</text>
+    <text id="panel-sub_Text_27_20" x="229.8" y="155.7" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="400">27</text>
+    <text id="panel-sub_Text_cartas_no_total_21" x="20" y="172.2" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="400">cartas no total)</text>
+    <g id="btn-action_Novo_Sorteio_22">
+      <rect id="btn-action_btn_action_btn_sorteio_23" x="282.64" y="84.5" width="116.36" height="30" rx="8.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-action_Text_Novo_Sorteio_24" x="295.64" y="103.98" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="600">🎲 Novo Sorteio</text>
+    </g>
+    <rect id="inventory-stats-bar_Bg_inventory_stats_bar_25" x="0" y="190" width="419" height="72" fill="rgb(248, 250, 252)" />
+    <line id="inventory-stats-bar_BorderBottom_inventory_stats_bar_26" x1="0" y1="262.00" x2="419.00" y2="262.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <rect id="inv-stat-item_inv_stat_item_27" x="20" y="200" width="121" height="51" rx="6.0" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <text id="inv-stat-num_Text_27_28" x="72.11" y="222.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="800">27</text>
+    <text id="inv-stat-label_Text_Total_de_Cartas_29" x="47.95" y="239.92" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="400">Total de Cartas</text>
+    <rect id="inv-stat-item_inv_stat_item_highlight_30" x="149" y="200" width="121" height="51" rx="6.0" fill="rgb(255, 251, 235)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+    <text id="inv-stat-num_Text_0_31" x="193.84" y="222.82" fill="rgb(180, 83, 9)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="800">0</text>
+    <text id="inv-stat-num_Text_9_32" x="202.23" y="222.82" fill="rgb(180, 83, 9)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="800">/ 9</text>
+    <text id="inv-stat-label_Text_No_Deck_33" x="190.53" y="239.92" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="400">No Deck</text>
+    <rect id="inv-stat-item_inv_stat_item_34" x="278" y="200" width="121" height="51" rx="6.0" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <text id="inv-stat-num_Text_27_35" x="330.11" y="222.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="800">27</text>
+    <text id="inv-stat-label_Text_Em_Reserva_36" x="313.42" y="239.92" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="400">Em Reserva</text>
+    <rect id="inventory-search_Bg_inventory_search_37" x="0" y="262" width="419" height="55" fill="rgb(255, 255, 255)" />
+    <line id="inventory-search_BorderBottom_inventory_search_38" x1="0" y1="317.00" x2="419.00" y2="317.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <text id="search-icon_Text_39" x="30" y="293.51" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="400">🔍</text>
+    <rect id="search-input_search_input_40" x="20" y="272" width="379" height="34" rx="8.0" fill="rgb(248, 250, 252)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <text id="search-input_Placeholder_Buscar_por_profissional_escola_o_41" x="52" y="293.2" fill="#94a3b8" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="400">Buscar por profissional, escola ou estilo...</text>
+    <rect id="category-scroll-container_Bg_category_scroll_container_42" x="0" y="317" width="419" height="44" fill="rgb(248, 250, 252)" />
+    <line id="category-scroll-container_BorderBottom_category_scroll_container_43" x1="0" y1="361.00" x2="419.00" y2="361.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <g id="cat-tab_Todas_27_44">
+      <rect id="cat-tab_cat_tab_cat_tab_active_45" x="16" y="325" width="91.17" height="27" rx="13.5" fill="rgb(254, 243, 199)" stroke="rgb(245, 158, 11)" stroke-width="1" />
+      <text id="cat-tab_Text_Todas_46" x="27" y="342.7" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">✨ Todas (</text>
+      <text id="cat-tab_Text_27_47" x="80.5" y="342.7" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">27</text>
+      <text id="cat-tab_Text_48" x="92.52" y="342.7" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">)</text>
+    </g>
+    <g id="cat-tab_49">
+      <rect id="cat-tab_cat_tab_50" x="113.17" y="325" width="93.09" height="27" rx="13.5" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="cat-tab_Text_51" x="124.17" y="342.7" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">🏛️</text>
+      <text id="cat-tab_Text_Escola_52" x="144.28" y="342.7" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">Escola</text>
+      <rect id="tab-count_tab_count_53" x="180.08" y="331.5" width="15.19" height="14" rx="7.0" fill="rgb(241, 245, 249)" />
+      <text id="tab-count_Text_3_54" x="185.08" y="341.86" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="700">3</text>
+    </g>
+    <g id="cat-tab_55">
+      <rect id="cat-tab_cat_tab_56" x="212.27" y="325" width="127.45" height="27" rx="13.5" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="cat-tab_Text_57" x="223.27" y="342.7" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">🎨</text>
+      <text id="cat-tab_Text_Carnavalesco_58" x="243.38" y="342.7" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">Carnavalesco</text>
+      <rect id="tab-count_tab_count_59" x="313.53" y="331.5" width="15.19" height="14" rx="7.0" fill="rgb(241, 245, 249)" />
+      <text id="tab-count_Text_3_60" x="318.53" y="341.86" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="700">3</text>
+    </g>
+    <g id="cat-tab_61">
+      <rect id="cat-tab_cat_tab_62" x="345.72" y="325" width="97.44" height="27" rx="13.5" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="cat-tab_Text_63" x="356.72" y="342.7" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">📜</text>
+      <text id="cat-tab_Text_Enredo_64" x="376.83" y="342.7" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">Enredo</text>
+    </g>
+    <rect id="cards-scroll-area_cards_scroll_area_65" x="0" y="361" width="419" height="699" fill="rgb(248, 250, 252)" />
+    <g id="carnaval-card_66">
+      <rect id="carnaval-card_carnaval_card_67" x="16" y="375" width="387" height="146" rx="14.0" fill="#ffffff" stroke="rgb(245, 158, 11)" stroke-width="1" />
+      <rect id="card-type-pill_card_type_pill_68" x="31" y="388" width="68.41" height="21" rx="10.5" fill="rgb(254, 243, 199)" stroke="rgba(0, 0, 0, 0.05)" stroke-width="1" />
+      <text id="type-icon_Text_69" x="40" y="401.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🏛️</text>
+      <text id="type-label_Text_Escola_70" x="59.14" y="401.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Escola</text>
+      <rect id="rating-shield_rating_shield_non_prof_71" x="31" y="417" width="48" height="52" rx="8.0" fill="none" stroke="rgb(203, 213, 225)" stroke-width="2" />
+      <text id="rating-icon_Text_72" x="44.02" y="442.13" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="16" font-weight="400">🏛️</text>
+      <text id="rating-label_Text_OFICIAL_73" x="38.45" y="454.55" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="7" font-weight="800">OFICIAL</text>
+      <text id="card-title_Text_Paraiso_do_Tuiuti_74" x="91" y="436.06" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="700">Paraíso do Tuiuti</text>
+      <rect id="card-chip_card_chip_chip_estilo_75" x="91" y="444.69" width="46.36" height="17.5" rx="4.0" fill="rgb(241, 245, 249)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="card-chip_Text_classico_76" x="98" y="456.05" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">clássico</text>
+      <rect id="card-chip_card_chip_77" x="141.36" y="444.69" width="52.36" height="17.5" rx="4.0" fill="rgb(241, 245, 249)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="card-chip_Text_pomposo_78" x="148.36" y="456.05" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">pomposo</text>
+      <g id="btn-card-action_Equipar_no_Espaco_79">
+        <rect id="btn-card-action_btn_card_action_btn_equip_80" x="31" y="479" width="357" height="29" rx="6.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+        <text id="btn-card-action_Text_Equipar_no_Espaco_81" x="154.73" y="497.7" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">➕ Equipar no Espaço</text>
+      </g>
+    </g>
+    <g id="carnaval-card_82">
+      <rect id="carnaval-card_carnaval_card_83" x="16" y="531" width="387" height="146" rx="14.0" fill="#ffffff" stroke="rgb(245, 158, 11)" stroke-width="1" />
+      <rect id="card-type-pill_card_type_pill_84" x="31" y="544" width="68.41" height="21" rx="10.5" fill="rgb(254, 243, 199)" stroke="rgba(0, 0, 0, 0.05)" stroke-width="1" />
+      <text id="type-icon_Text_85" x="40" y="557.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🏛️</text>
+      <text id="type-label_Text_Escola_86" x="59.14" y="557.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Escola</text>
+      <rect id="rating-shield_rating_shield_non_prof_87" x="31" y="573" width="48" height="52" rx="8.0" fill="none" stroke="rgb(203, 213, 225)" stroke-width="2" />
+      <text id="rating-icon_Text_88" x="44.02" y="598.13" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="16" font-weight="400">🏛️</text>
+      <text id="rating-label_Text_OFICIAL_89" x="38.45" y="610.55" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="7" font-weight="800">OFICIAL</text>
+      <text id="card-title_Text_Portela_90" x="91" y="592.06" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="700">Portela</text>
+      <rect id="card-chip_card_chip_chip_estilo_91" x="91" y="600.69" width="93.83" height="17.5" rx="4.0" fill="rgb(241, 245, 249)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="card-chip_Text_moderno_e_classico_92" x="98" y="612.05" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">moderno e clássico</text>
+      <rect id="card-chip_card_chip_93" x="188.83" y="600.69" width="52.36" height="17.5" rx="4.0" fill="rgb(241, 245, 249)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="card-chip_Text_pomposo_94" x="195.83" y="612.05" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">pomposo</text>
+      <g id="btn-card-action_Equipar_no_Espaco_95">
+        <rect id="btn-card-action_btn_card_action_btn_equip_96" x="31" y="635" width="357" height="29" rx="6.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+        <text id="btn-card-action_Text_Equipar_no_Espaco_97" x="154.73" y="653.7" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">➕ Equipar no Espaço</text>
+      </g>
+    </g>
+    <g id="carnaval-card_98">
+      <rect id="carnaval-card_carnaval_card_99" x="16" y="687" width="387" height="146" rx="14.0" fill="#ffffff" stroke="rgb(245, 158, 11)" stroke-width="1" />
+      <rect id="card-type-pill_card_type_pill_100" x="31" y="700" width="68.41" height="21" rx="10.5" fill="rgb(254, 243, 199)" stroke="rgba(0, 0, 0, 0.05)" stroke-width="1" />
+      <text id="type-icon_Text_101" x="40" y="713.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🏛️</text>
+      <text id="type-label_Text_Escola_102" x="59.14" y="713.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Escola</text>
+      <rect id="rating-shield_rating_shield_non_prof_103" x="31" y="729" width="48" height="52" rx="8.0" fill="none" stroke="rgb(203, 213, 225)" stroke-width="2" />
+      <text id="rating-icon_Text_104" x="44.02" y="754.13" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="16" font-weight="400">🏛️</text>
+      <text id="rating-label_Text_OFICIAL_105" x="38.45" y="766.55" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="7" font-weight="800">OFICIAL</text>
+      <text id="card-title_Text_Beija_Flor_de_Nilopolis_106" x="91" y="748.06" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="700">Beija-Flor de Nilópolis</text>
+      <rect id="card-chip_card_chip_chip_estilo_107" x="91" y="756.69" width="46.36" height="17.5" rx="4.0" fill="rgb(241, 245, 249)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="card-chip_Text_classico_108" x="98" y="768.05" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">clássico</text>
+      <rect id="card-chip_card_chip_109" x="141.36" y="756.69" width="52.36" height="17.5" rx="4.0" fill="rgb(241, 245, 249)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="card-chip_Text_pomposo_110" x="148.36" y="768.05" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">pomposo</text>
+      <g id="btn-card-action_Equipar_no_Espaco_111">
+        <rect id="btn-card-action_btn_card_action_btn_equip_112" x="31" y="791" width="357" height="29" rx="6.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+        <text id="btn-card-action_Text_Equipar_no_Espaco_113" x="154.73" y="809.7" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">➕ Equipar no Espaço</text>
+      </g>
+    </g>
+    <g id="carnaval-card_114">
+      <rect id="carnaval-card_carnaval_card_115" x="16" y="843" width="387" height="146" rx="14.0" fill="#ffffff" stroke="rgb(236, 72, 153)" stroke-width="1" />
+      <rect id="card-type-pill_card_type_pill_116" x="31" y="856" width="103.22" height="21" rx="10.5" fill="rgb(252, 231, 243)" stroke="rgba(0, 0, 0, 0.05)" stroke-width="1" />
+      <text id="type-icon_Text_117" x="40" y="869.92" fill="rgb(157, 23, 77)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🎨</text>
+      <text id="type-label_Text_Carnavalesco_118" x="59.14" y="869.92" fill="rgb(157, 23, 77)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Carnavalesco</text>
+      <rect id="rating-shield_rating_shield_119" x="31" y="885" width="48" height="52" rx="8.0" fill="none" stroke="rgb(245, 158, 11)" stroke-width="2" />
+      <text id="rating-number_Text_75_120" x="43.52" y="911.81" fill="rgb(120, 53, 15)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="20" font-weight="900">75</text>
+      <text id="rating-label_Text_GERAL_121" x="41.61" y="924.55" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="7" font-weight="800">GERAL</text>
+      <text id="card-title_Text_Guilherme_Estevao_e_Annik_Salmon_122" x="91" y="904.06" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="13" font-weight="700">Guilherme Estevão e Annik Salmon</text>
+      <rect id="card-chip_card_chip_chip_estilo_123" x="91" y="912.69" width="46.36" height="17.5" rx="4.0" fill="rgb(241, 245, 249)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="card-chip_Text_classico_124" x="98" y="924.05" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">clássico</text>
+      <rect id="card-chip_card_chip_125" x="141.36" y="912.69" width="52.36" height="17.5" rx="4.0" fill="rgb(241, 245, 249)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <text id="card-chip_Text_pomposo_126" x="148.36" y="924.05" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">pomposo</text>
+      <rect id="card-chip_card_chip_chip_estilo3_127" x="197.72" y="912.69" width="48.84" height="17.5" rx="4.0" fill="rgb(253, 242, 248)" stroke="rgb(251, 207, 232)" stroke-width="1" />
+      <text id="card-chip_Text_objetivo_128" x="204.72" y="924.05" fill="rgb(157, 23, 77)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">objetivo</text>
+      <rect id="card-chip_card_chip_school_chip_129" x="250.56" y="912.69" width="65.08" height="17.5" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="card-chip_Text_130" x="257.56" y="924.05" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">🏫</text>
+      <text id="card-chip_Text_2_escolas_131" x="272.09" y="924.05" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="9" font-weight="600">2 escolas</text>
+      <g id="btn-card-action_Equipar_no_Espaco_132">
+        <rect id="btn-card-action_btn_card_action_btn_equip_133" x="31" y="947" width="357" height="29" rx="6.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+        <text id="btn-card-action_Text_Equipar_no_Espaco_134" x="154.73" y="965.7" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="600">➕ Equipar no Espaço</text>
+      </g>
+    </g>
+  </g>
+  <g id="04_Right_Deck_Board_9_Slots">
+    <rect id="DeckBoard_deck_board_135" x="420" y="68.5" width="1020" height="991.5" fill="rgb(248, 250, 252)" />
+    <rect id="deck-badge_deck_badge_136" x="444" y="92.5" width="146.23" height="21" rx="10.5" fill="rgb(220, 252, 231)" stroke="rgb(187, 247, 208)" stroke-width="1" />
+    <text id="deck-badge-icon_Text_137" x="453" y="106.42" fill="rgb(22, 101, 52)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🎪</text>
+    <text id="deck-badge-text_Text_ESCALACAO_OFICIAL_138" x="473.34" y="106.42" fill="rgb(22, 101, 52)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">ESCALAÇÃO OFICIAL</text>
+    <text id="deck-heading_Text_Deck_do_Carnaval_9_Espacos_139" x="444" y="141.56" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="20" font-weight="800">Deck do Carnaval (9 Espaços)</text>
+    <text id="deck-sub_Text_De_Escola_a_Mestre_Sala_e_Porta__140" x="444" y="165.98" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="400">De Escola a Mestre-Sala e Porta-Bandeira — cartas no deck ativam bônus de escola e harmonia de estilo.</text>
+    <g id="btn-action_Completar_Deck_141">
+      <rect id="btn-action_btn_action_btn_autofill_deck_142" x="1035.31" y="88.5" width="136.2" height="34" rx="8.0" fill="rgb(239, 246, 255)" stroke="rgb(191, 219, 254)" stroke-width="1" />
+      <text id="btn-action_Text_Completar_Deck_143" x="1050.31" y="109.98" fill="rgb(29, 78, 216)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="600">⚡ Completar Deck</text>
+    </g>
+    <g id="btn-action_Executar_Apuracao_10_Quesitos_144">
+      <rect id="btn-action_btn_action_btn_open_apuracao_145" x="1181.52" y="89.5" width="234.48" height="32" rx="8.0" fill="url(#gradGreenBtn)" />
+      <text id="btn-action_Text_Executar_Apuracao_10_Quesitos_146" x="1197.52" y="109.98" fill="rgb(255, 255, 255)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">🏆 Executar Apuração (10 Quesitos)</text>
+    </g>
+    <rect id="deck-scoreboard_deck_scoreboard_147" x="444" y="186.5" width="972" height="70.5" rx="12.0" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1" />
+    <g id="score-item_ESPACOS_PREENCHIDOS_148">
+      <text id="score-label_Text_ESPACOS_PREENCHIDOS_149" x="463" y="210.42" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">ESPAÇOS PREENCHIDOS</text>
+      <text id="score-main-value_Text_0_150" x="463" y="236.66" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="17" font-weight="800">0</text>
+      <text id="score-main-value_Text_151" x="473.19" y="236.66" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="17" font-weight="800">/</text>
+      <text id="score-main-value_Text_9_152" x="490.83" y="236.66" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="17" font-weight="800">9</text>
+      <rect id="mini-progress-bar_mini_progress_bar_153" x="511.02" y="228.25" width="100" height="6" rx="3.0" fill="rgb(226, 232, 240)" />
+    </g>
+    <g id="score-item_MEDIA_GERAL_DOS_PROFISSIONAIS_154">
+      <text id="score-label_Text_MEDIA_GERAL_DOS_PROFISSIONAIS_155" x="699.5" y="210.42" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">MÉDIA GERAL DOS PROFISSIONAIS</text>
+      <text id="score-main-value_Text_156" x="699.5" y="236.66" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="17" font-weight="800">—</text>
+      <text id="score-unit_Text_0_profissionais_157" x="721.23" y="237.2" fill="rgb(71, 85, 105)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="500">(0 profissionais)</text>
+    </g>
+    <g id="score-item_SINERGIAS_ATIVAS_NO_DECK_158">
+      <text id="score-label_Text_SINERGIAS_ATIVAS_NO_DECK_159" x="936" y="210.42" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">SINERGIAS ATIVAS NO DECK</text>
+      <text id="score-dim_Text_Nenhum_bonus_ativo_ainda_160" x="936" y="235.88" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="16" font-weight="400">Nenhum bônus ativo ainda</text>
+    </g>
+    <g id="score-item_STATUS_DO_DESFILE_161">
+      <text id="score-label_Text_STATUS_DO_DESFILE_162" x="1172.5" y="210.42" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">STATUS DO DESFILE</text>
+      <rect id="status-pill-badge_status_pill_badge_in_progress_163" x="1172.5" y="218.5" width="175.73" height="24.5" rx="6.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="status-pill-badge_Text_Em_Montagem_164" x="1181.5" y="234.2" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">⏳ Em Montagem (</text>
+      <text id="status-pill-badge_Text_9_165" x="1278.8" y="234.2" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">9</text>
+      <text id="status-pill-badge_Text_restantes_166" x="1285.13" y="234.2" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">restantes)</text>
+    </g>
+    <g id="deck-slot_1_167">
+      <rect id="deck-slot_deck_slot_slot_empty_168" x="444" y="277" width="314.66" height="231" rx="14.0" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1" stroke-dasharray="6 4" />
+      <line id="slot-header_BorderBottom_slot_header_169" x1="457" y1="318.00" x2="745.66" y2="318.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <rect id="slot-order_slot_order_170" x="457" y="291" width="22.84" height="19" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="slot-order_Text_171" x="463" y="303.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">#</text>
+      <text id="slot-order_Text_1_172" x="469" y="303.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">1</text>
+      <text id="slot-icon_Text_173" x="485.84" y="305.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="400">🏛️</text>
+      <text id="slot-name_Text_ESCOLA_174" x="511.08" y="303.95" fill="rgb(51, 65, 85)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">ESCOLA</text>
+      <text id="empty-slot-icon_Text_175" x="579.36" y="388.04" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="32" font-weight="400">🏛️</text>
+      <text id="empty-slot-title_Text_Espaco_176" x="563.06" y="419.98" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Espaço</text>
+      <text id="empty-slot-title_Text_Escola_177" x="604.92" y="419.98" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Escola</text>
+      <text id="empty-slot-hint_HintLine1_Escola_178" x="601.32" y="434.7" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">Arraste ou clique numa carta de <tspan font-weight="700" fill="#475569">Escola</tspan></text>
+      <text id="empty-slot-hint_HintLine2_Escola_179" x="601.32" y="445.7" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">do inventário</text>
+      <rect id="btn-select-hint_btn_select_hint_180" x="548.83" y="447.5" width="105" height="23" rx="11.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-select-hint_Text_Escolher_181" x="557.83" y="462.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🔍 Escolher</text>
+      <text id="btn-select-hint_Text_Escola_182" x="615.97" y="462.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Escola</text>
+    </g>
+    <g id="deck-slot_2_183">
+      <rect id="deck-slot_deck_slot_slot_empty_184" x="772.66" y="277" width="314.67" height="231" rx="14.0" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1" stroke-dasharray="6 4" />
+      <line id="slot-header_BorderBottom_slot_header_185" x1="785.66" y1="318.00" x2="1074.33" y2="318.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <rect id="slot-order_slot_order_186" x="785.66" y="291" width="24" height="19" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="slot-order_Text_187" x="791.66" y="303.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">#</text>
+      <text id="slot-order_Text_2_188" x="797.66" y="303.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">2</text>
+      <text id="slot-icon_Text_189" x="815.66" y="305.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="400">🎨</text>
+      <text id="slot-name_Text_CARNAVALESCO_190" x="840.89" y="303.95" fill="rgb(51, 65, 85)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">CARNAVALESCO</text>
+      <text id="empty-slot-icon_Text_191" x="908.02" y="381.54" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="32" font-weight="400">🎨</text>
+      <text id="empty-slot-title_Text_Espaco_192" x="872.3" y="413.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Espaço</text>
+      <text id="empty-slot-title_Text_Carnavalesco_193" x="914.16" y="413.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Carnavalesco</text>
+      <text id="empty-slot-hint_HintLine1_Carnavalesco_194" x="929.99" y="428.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">Arraste ou clique numa carta de <tspan font-weight="700" fill="#475569">Carnavalesco</tspan></text>
+      <text id="empty-slot-hint_HintLine2_Carnavalesco_195" x="929.99" y="439.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">do inventário</text>
+      <rect id="btn-select-hint_btn_select_hint_196" x="861.28" y="454" width="137.42" height="23" rx="11.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-select-hint_Text_Escolher_197" x="870.28" y="468.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🔍 Escolher</text>
+      <text id="btn-select-hint_Text_Carnavalesco_198" x="928.42" y="468.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Carnavalesco</text>
+    </g>
+    <g id="deck-slot_3_199">
+      <rect id="deck-slot_deck_slot_slot_empty_200" x="1101.33" y="277" width="314.66" height="231" rx="14.0" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1" stroke-dasharray="6 4" />
+      <line id="slot-header_BorderBottom_slot_header_201" x1="1114.33" y1="318.00" x2="1402.99" y2="318.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <rect id="slot-order_slot_order_202" x="1114.33" y="291" width="24" height="19" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="slot-order_Text_203" x="1120.33" y="303.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">#</text>
+      <text id="slot-order_Text_3_204" x="1126.33" y="303.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">3</text>
+      <text id="slot-icon_Text_205" x="1144.33" y="305.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="400">📜</text>
+      <text id="slot-name_Text_ENREDO_206" x="1169.56" y="303.95" fill="rgb(51, 65, 85)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">ENREDO</text>
+      <text id="empty-slot-icon_Text_207" x="1236.69" y="388.04" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="32" font-weight="400">📜</text>
+      <text id="empty-slot-title_Text_Espaco_208" x="1217.91" y="419.98" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Espaço</text>
+      <text id="empty-slot-title_Text_Enredo_209" x="1259.77" y="419.98" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Enredo</text>
+      <text id="empty-slot-hint_HintLine1_Enredo_210" x="1258.66" y="434.7" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">Arraste ou clique numa carta de <tspan font-weight="700" fill="#475569">Enredo</tspan></text>
+      <text id="empty-slot-hint_HintLine2_Enredo_211" x="1258.66" y="445.7" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">do inventário</text>
+      <rect id="btn-select-hint_btn_select_hint_212" x="1204.06" y="447.5" width="109.17" height="23" rx="11.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-select-hint_Text_Escolher_213" x="1213.06" y="462.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🔍 Escolher</text>
+      <text id="btn-select-hint_Text_Enredo_214" x="1271.2" y="462.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Enredo</text>
+    </g>
+    <g id="deck-slot_4_215">
+      <rect id="deck-slot_deck_slot_slot_empty_216" x="444" y="522" width="314.66" height="231" rx="14.0" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1" stroke-dasharray="6 4" />
+      <line id="slot-header_BorderBottom_slot_header_217" x1="457" y1="563.00" x2="745.66" y2="563.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <rect id="slot-order_slot_order_218" x="457" y="536" width="24.22" height="19" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="slot-order_Text_219" x="463" y="548.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">#</text>
+      <text id="slot-order_Text_4_220" x="469" y="548.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">4</text>
+      <text id="slot-icon_Text_221" x="487.22" y="550.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="400">🎵</text>
+      <text id="slot-name_Text_SAMBA_ENREDO_222" x="512.36" y="548.95" fill="rgb(51, 65, 85)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">SAMBA-ENREDO</text>
+      <text id="empty-slot-icon_Text_223" x="579.47" y="626.54" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="32" font-weight="400">🎵</text>
+      <text id="empty-slot-title_Text_Espaco_224" x="539.17" y="658.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Espaço</text>
+      <text id="empty-slot-title_Text_Samba_Enredo_225" x="581.03" y="658.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Samba-Enredo</text>
+      <text id="empty-slot-hint_HintLine1_Samba_Enredo_226" x="601.33" y="673.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">Arraste ou clique numa carta de <tspan font-weight="700" fill="#475569">Samba-Enredo</tspan></text>
+      <text id="empty-slot-hint_HintLine2_Samba_Enredo_227" x="601.33" y="684.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">do inventário</text>
+      <rect id="btn-select-hint_btn_select_hint_228" x="528.91" y="699" width="144.84" height="23" rx="11.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-select-hint_Text_Escolher_229" x="537.91" y="713.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🔍 Escolher</text>
+      <text id="btn-select-hint_Text_Samba_Enredo_230" x="596.05" y="713.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Samba-Enredo</text>
+    </g>
+    <g id="deck-slot_5_231">
+      <rect id="deck-slot_deck_slot_slot_empty_232" x="772.66" y="522" width="314.67" height="231" rx="14.0" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1" stroke-dasharray="6 4" />
+      <line id="slot-header_BorderBottom_slot_header_233" x1="785.66" y1="563.00" x2="1074.33" y2="563.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <rect id="slot-order_slot_order_234" x="785.66" y="536" width="24" height="19" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="slot-order_Text_235" x="791.66" y="548.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">#</text>
+      <text id="slot-order_Text_5_236" x="797.66" y="548.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">5</text>
+      <text id="slot-icon_Text_237" x="815.66" y="550.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="400">🎤</text>
+      <text id="slot-name_Text_INTERPRETE_238" x="840.89" y="548.95" fill="rgb(51, 65, 85)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">INTÉRPRETE</text>
+      <text id="empty-slot-icon_Text_239" x="908.02" y="633.04" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="32" font-weight="400">🎤</text>
+      <text id="empty-slot-title_Text_Espaco_240" x="880.69" y="664.98" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Espaço</text>
+      <text id="empty-slot-title_Text_Interprete_241" x="922.55" y="664.98" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Intérprete</text>
+      <text id="empty-slot-hint_HintLine1_Interprete_242" x="929.98" y="679.7" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">Arraste ou clique numa carta de <tspan font-weight="700" fill="#475569">Intérprete</tspan></text>
+      <text id="empty-slot-hint_HintLine2_Interprete_243" x="929.98" y="690.7" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">do inventário</text>
+      <rect id="btn-select-hint_btn_select_hint_244" x="868.28" y="692.5" width="123.42" height="23" rx="11.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-select-hint_Text_Escolher_245" x="877.28" y="707.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🔍 Escolher</text>
+      <text id="btn-select-hint_Text_Interprete_246" x="935.42" y="707.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Intérprete</text>
+    </g>
+    <g id="deck-slot_6_247">
+      <rect id="deck-slot_deck_slot_slot_empty_248" x="1101.33" y="522" width="314.66" height="231" rx="14.0" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1" stroke-dasharray="6 4" />
+      <line id="slot-header_BorderBottom_slot_header_249" x1="1114.33" y1="563.00" x2="1402.99" y2="563.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <rect id="slot-order_slot_order_250" x="1114.33" y="536" width="24" height="19" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="slot-order_Text_251" x="1120.33" y="548.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">#</text>
+      <text id="slot-order_Text_6_252" x="1126.33" y="548.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">6</text>
+      <text id="slot-icon_Text_253" x="1144.33" y="550.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="400">🎭</text>
+      <text id="slot-name_Text_COREOGRAFO_254" x="1169.56" y="548.95" fill="rgb(51, 65, 85)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">COREÓGRAFO</text>
+      <text id="empty-slot-icon_Text_255" x="1236.69" y="633.04" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="32" font-weight="400">🎭</text>
+      <text id="empty-slot-title_Text_Espaco_256" x="1205.73" y="664.98" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Espaço</text>
+      <text id="empty-slot-title_Text_Coreografo_257" x="1247.59" y="664.98" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Coreógrafo</text>
+      <text id="empty-slot-hint_HintLine1_Coreografo_258" x="1258.66" y="679.7" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">Arraste ou clique numa carta de <tspan font-weight="700" fill="#475569">Coreógrafo</tspan></text>
+      <text id="empty-slot-hint_HintLine2_Coreografo_259" x="1258.66" y="690.7" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">do inventário</text>
+      <rect id="btn-select-hint_btn_select_hint_260" x="1193.92" y="692.5" width="129.45" height="23" rx="11.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-select-hint_Text_Escolher_261" x="1202.92" y="707.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🔍 Escolher</text>
+      <text id="btn-select-hint_Text_Coreografo_262" x="1261.06" y="707.42" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Coreógrafo</text>
+    </g>
+    <g id="deck-slot_7_263">
+      <rect id="deck-slot_deck_slot_slot_empty_264" x="444" y="767" width="314.66" height="231" rx="14.0" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1" stroke-dasharray="6 4" />
+      <line id="slot-header_BorderBottom_slot_header_265" x1="457" y1="808.00" x2="745.66" y2="808.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <rect id="slot-order_slot_order_266" x="457" y="781" width="24" height="19" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="slot-order_Text_267" x="463" y="793.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">#</text>
+      <text id="slot-order_Text_7_268" x="469" y="793.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">7</text>
+      <text id="slot-icon_Text_269" x="487" y="795.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="400">🥁</text>
+      <text id="slot-name_Text_MESTRE_DE_BATERIA_270" x="510.27" y="793.95" fill="rgb(51, 65, 85)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">MESTRE DE BATERIA</text>
+      <text id="empty-slot-icon_Text_271" x="581.59" y="871.54" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="32" font-weight="400">🥁</text>
+      <text id="empty-slot-title_Text_Espaco_272" x="530.56" y="903.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Espaço</text>
+      <text id="empty-slot-title_Text_Mestre_de_Bateria_273" x="572.42" y="903.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Mestre de Bateria</text>
+      <text id="empty-slot-hint_HintLine1_Mestre_de_Bateria_274" x="601.33" y="918.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">Arraste ou clique numa carta de <tspan font-weight="700" fill="#475569">Mestre de Bateria</tspan></text>
+      <text id="empty-slot-hint_HintLine2_Mestre_de_Bateria_275" x="601.33" y="929.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">do inventário</text>
+      <rect id="btn-select-hint_btn_select_hint_276" x="521.73" y="944" width="159.19" height="23" rx="11.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-select-hint_Text_Escolher_277" x="530.73" y="958.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🔍 Escolher</text>
+      <text id="btn-select-hint_Text_Mestre_de_Bateria_278" x="588.88" y="958.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Mestre de Bateria</text>
+    </g>
+    <g id="deck-slot_8_279">
+      <rect id="deck-slot_deck_slot_slot_empty_280" x="772.66" y="767" width="314.67" height="231" rx="14.0" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1" stroke-dasharray="6 4" />
+      <line id="slot-header_BorderBottom_slot_header_281" x1="785.66" y1="808.00" x2="1074.33" y2="808.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <rect id="slot-order_slot_order_282" x="785.66" y="781" width="24" height="19" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="slot-order_Text_283" x="791.66" y="793.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">#</text>
+      <text id="slot-order_Text_8_284" x="797.66" y="793.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">8</text>
+      <text id="slot-icon_Text_285" x="815.66" y="795.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="400">📋</text>
+      <text id="slot-name_Text_DIRETOR_DE_CARNAVAL_286" x="837.94" y="793.95" fill="rgb(51, 65, 85)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">DIRETOR DE CARNAVAL</text>
+      <text id="empty-slot-icon_Text_287" x="911.39" y="871.54" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="32" font-weight="400">📋</text>
+      <text id="empty-slot-title_Text_Espaco_288" x="854.34" y="903.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Espaço</text>
+      <text id="empty-slot-title_Text_Diretor_de_Carnaval_289" x="896.2" y="903.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Diretor de Carnaval</text>
+      <text id="empty-slot-hint_HintLine1_Diretor_de_Carnaval_290" x="929.99" y="918.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">Arraste ou clique numa carta de <tspan font-weight="700" fill="#475569">Diretor de Carnaval</tspan></text>
+      <text id="empty-slot-hint_HintLine2_Diretor_de_Carnaval_291" x="929.99" y="929.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">do inventário</text>
+      <rect id="btn-select-hint_btn_select_hint_292" x="846.33" y="944" width="167.33" height="23" rx="11.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-select-hint_Text_Escolher_293" x="855.33" y="958.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🔍 Escolher</text>
+      <text id="btn-select-hint_Text_Diretor_de_Carnaval_294" x="913.47" y="958.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Diretor de Carnaval</text>
+    </g>
+    <g id="deck-slot_9_295">
+      <rect id="deck-slot_deck_slot_slot_empty_296" x="1101.33" y="767" width="314.66" height="231" rx="14.0" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1" stroke-dasharray="6 4" />
+      <line id="slot-header_BorderBottom_slot_header_297" x1="1114.33" y1="808.00" x2="1402.99" y2="808.00" stroke="rgb(226, 232, 240)" stroke-width="1" />
+      <rect id="slot-order_slot_order_298" x="1114.33" y="781" width="24" height="19" rx="4.0" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="slot-order_Text_299" x="1120.33" y="793.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">#</text>
+      <text id="slot-order_Text_9_300" x="1126.33" y="793.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="800">9</text>
+      <text id="slot-icon_Text_301" x="1144.33" y="795.82" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="14" font-weight="400">💃🕺</text>
+      <text id="slot-name_Text_MESTRE_SALA_E_PORTA_BANDEIRA_302" x="1178.77" y="793.95" fill="rgb(51, 65, 85)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="11" font-weight="700">MESTRE-SALA E PORTA-BANDEIRA</text>
+      <text id="empty-slot-icon_Text_303" x="1226.16" y="871.54" fill="rgb(15, 23, 42)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="32" font-weight="400">💃🕺</text>
+      <text id="empty-slot-title_Text_Espaco_304" x="1154.92" y="903.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Espaço</text>
+      <text id="empty-slot-title_Text_Mestre_Sala_e_Porta_Bandeira_305" x="1196.78" y="903.48" fill="rgb(30, 41, 59)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="12" font-weight="700">Mestre-Sala e Porta-Bandeira</text>
+      <text id="empty-slot-hint_HintLine1_Mestre_Sala_e_Porta_Bandeira_306" x="1258.66" y="918.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">Arraste ou clique numa carta de <tspan font-weight="700" fill="#475569">Mestre-Sala e Porta-Bandeira</tspan></text>
+      <text id="empty-slot-hint_HintLine2_Mestre_Sala_e_Porta_Bandeira_307" x="1258.66" y="929.2" fill="rgb(100, 116, 139)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" text-anchor="middle">do inventário</text>
+      <rect id="btn-select-hint_btn_select_hint_308" x="1151.58" y="944" width="214.14" height="23" rx="11.5" fill="rgb(254, 243, 199)" stroke="rgb(253, 230, 138)" stroke-width="1" />
+      <text id="btn-select-hint_Text_Escolher_309" x="1160.58" y="958.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">🔍 Escolher</text>
+      <text id="btn-select-hint_Text_Mestre_Sala_e_Porta_Bandeira_310" x="1218.72" y="958.92" fill="rgb(146, 64, 14)" font-family="Segoe UI, Inter, Roboto, Arial, sans-serif" font-size="10" font-weight="700">Mestre-Sala e Porta-Bandeira</text>
+    </g>
+  </g>
+</svg>

@@ -1,4 +1,5 @@
 import { calculateDeckStats } from './synergy';
+import catalogoFallback from '../data/catalogoFallback.json';
 
 // Lista padrão de nomes de escolas caso o catálogo ainda não tenha sido carregado
 export const ESCOLAS_FALLBACK_NOMES = [
@@ -51,11 +52,14 @@ export function sortearDecksMaquina(deckJogador, catalogoCompleto, slotsConfig) 
   ];
 
   // Garante que temos listas de cartas para todos os 9 tipos
+  const fonteCatalogo = catalogoCompleto || catalogoFallback;
   const poolPorTipo = {};
   tipos.forEach((t) => {
     poolPorTipo[t] =
-      catalogoCompleto && Array.isArray(catalogoCompleto[t]) && catalogoCompleto[t].length > 0
-        ? catalogoCompleto[t]
+      fonteCatalogo && Array.isArray(fonteCatalogo[t]) && fonteCatalogo[t].length > 0
+        ? fonteCatalogo[t]
+        : Array.isArray(catalogoFallback?.[t])
+        ? catalogoFallback[t]
         : [];
   });
 

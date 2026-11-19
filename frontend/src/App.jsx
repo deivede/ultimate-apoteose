@@ -2,7 +2,26 @@ import React, { useState, useEffect, useCallback } from 'react';
 import InventoryPanel from './components/InventoryPanel';
 import DeckBoard from './components/DeckBoard';
 import ApuracaoModal from './components/ApuracaoModal';
+import catalogoFallback from './data/catalogoFallback.json';
 import './App.css';
+
+// Sorteia localmente 3 cartas aleatórias de cada um dos 9 tipos a partir do catálogo
+function sortearInventarioLocal(catalogo, slots) {
+  const resultado = [];
+  slots.forEach((slot) => {
+    const lista = Array.isArray(catalogo?.[slot.tipo]) ? [...catalogo[slot.tipo]] : [];
+    // Embaralha (Fisher-Yates)
+    for (let i = lista.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = lista[i];
+      lista[i] = lista[j];
+      lista[j] = tmp;
+    }
+    const escolhidas = lista.slice(0, Math.min(3, lista.length));
+    resultado.push(...escolhidas);
+  });
+  return resultado;
+}
 
 const DEFAULT_SLOTS = [
   { tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', ordem: 1, isProfissional: false, descricao: 'A agremiação que desfilará na Marquês de Sapucaí' },
@@ -35,7 +54,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [draggedCard, setDraggedCard] = useState(null);
   const [isApuracaoOpen, setIsApuracaoOpen] = useState(false);
-  const [catalogoCompleto, setCatalogoCompleto] = useState(null);
+  const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoFallback);
 
   const showToast = useCallback((message, type = 'info') => {
     setToast({ message, type });
@@ -44,38 +63,41 @@ export default function App() {
     }, 3500);
   }, []);
 
-  // Fetch 3 random cards for each of the 9 types from the Flask API
+  // Fetch 3 random cards for each of the 9 types from the Flask API (with local fallback)
   const fetchSorteio = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/sorteio');
+      const res = await fetch(`/api/sorteio?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         setInventory(data.inventory || []);
         if (data.slots && data.slots.length > 0) {
           setSlotsConfig(data.slots);
         }
-        // Reset deck when performing a new drawing
-        setDeck({
-          escola: null,
-          carnavalesco: null,
-          enredo: null,
-          samba: null,
-          interprete: null,
-          coreografo: null,
-          mestre_bateria: null,
-          diretor_carnaval: null,
-          casal_mspb: null
-        });
-        showToast('🎲 27 cartas sorteadas com sucesso! (3 de cada tipo)', 'success');
       } else {
-        showToast('Erro ao carregar sorteio do servidor. Verifique o backend.', 'error');
+        // Fallback local caso o backend retorne erro
+        const localCards = sortearInventarioLocal(catalogoFallback, DEFAULT_SLOTS);
+        setInventory(localCards);
       }
-    } catch (err) {
-      console.error('Erro na requisição /api/sorteio:', err);
-      showToast('Falha na conexão com o backend Flask na porta 5000.', 'error');
+    } catch {
+      // Fallback local caso o servidor Flask esteja desligado/reiniciando
+      const localCards = sortearInventarioLocal(catalogoFallback, DEFAULT_SLOTS);
+      setInventory(localCards);
     } finally {
+      // Reset deck when performing a new drawing
+      setDeck({
+        escola: null,
+        carnavalesco: null,
+        enredo: null,
+        samba: null,
+        interprete: null,
+        coreografo: null,
+        mestre_bateria: null,
+        diretor_carnaval: null,
+        casal_mspb: null
+      });
       setLoading(false);
+      showToast('🎲 27 cartas sorteadas com sucesso! (3 de cada tipo)', 'success');
     }
   }, [showToast]);
 

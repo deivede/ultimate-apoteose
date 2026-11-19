@@ -1,4 +1,5 @@
 import { calculateDeckStats } from './synergy';
+import catalogoFallback from '../data/catalogoFallback.json';
 import { sortearDecksMaquina, shuffleArray } from './sorteioMaquina';
 
 export { sortearDecksMaquina };
@@ -222,7 +223,7 @@ export function calcularMediasQuesitosDoDeck(deck, slotsConfig) {
 
     const bonusInfo = deckStats.cardBonusesMap[carta.uid];
     const baseGeral = Number(carta.geral) || FALLBACK_EMPTY_GERAL;
-    const bonusPoints = bonusInfo ? bonusInfo.bonusPoints : 0;
+    const bonusPoints = bonusInfo ? (bonusInfo.bonusTotal ?? bonusInfo.bonusPoints ?? 0) : 0;
     const finalGeral = bonusInfo ? bonusInfo.finalGeral : baseGeral;
 
     return {

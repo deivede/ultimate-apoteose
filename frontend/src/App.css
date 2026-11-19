@@ -2400,3 +2400,1026 @@
   border-color: #b45309;
   color: #ffffff;
 }
+
+/* ==========================================================================
+   NOVO LAYOUT MINIMALISTA: CARTAS DE BARALHO E MOSTRADORES AO LADO NO DECK
+   ========================================================================== */
+
+/* Aba Esquerda: Inventário Limpo */
+.inventory-panel {
+  background: #fff5ba !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-right: 1px solid #e5d896 !important;
+}
+
+.inventory-top-controls {
+  background: #ffffff;
+  padding: 14px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid #f1e6b2;
+}
+
+.inventory-search {
+  margin: 0 !important;
+}
+
+.cards-scroll-area {
+  background: #fff5ba;
+  padding: 18px 14px !important;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Grade de 3 colunas de cartas em proporção de baralho na aba esquerda */
+.playing-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 10px;
+  justify-items: center;
+  align-items: start;
+}
+
+/* Cena 3D da Carta de Baralho com Animação de Flip (Proporção ~ 5:7) */
+.playing-card-scene {
+  width: 102px;
+  height: 144px;
+  perspective: 700px;
+  cursor: grab;
+  user-select: none;
+}
+
+.playing-card-scene:hover .playing-card-inner:not(.flipped) {
+  transform: translateY(-3px);
+}
+
+.playing-card-scene:hover .playing-card-inner.flipped {
+  transform: rotateY(180deg) translateY(-3px);
+}
+
+.playing-card-scene:active {
+  cursor: grabbing;
+}
+
+.playing-card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.playing-card-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+.playing-card {
+  width: 102px;
+  height: 144px;
+  background: linear-gradient(180deg, #ecd078 0%, #e4c062 100%);
+  border: 1.5px solid #cfa33e;
+  border-radius: 6px;
+  padding: 10px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+}
+
+.playing-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.playing-card-front {
+  z-index: 2;
+  transform: rotateY(0deg);
+}
+
+.playing-card-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg, #f7e4a3 0%, #ebd078 100%);
+  border: 1.5px solid #b4831f;
+  padding: 22px 6px 6px;
+  justify-content: flex-start;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+/* Botão Flip no Canto Superior Direito da Carta */
+.btn-card-flip {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(17, 24, 39, 0.72);
+  color: #fef08a;
+  border: 1px solid rgba(254, 240, 138, 0.6);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  z-index: 5;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.btn-card-flip:hover {
+  background: #111827;
+  color: #ffffff;
+  transform: scale(1.14);
+}
+
+/* Conteúdo do Verso da Carta (Estilos e Escolas) */
+.card-back-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  padding-right: 1px;
+  text-align: left;
+}
+
+.card-back-content::-webkit-scrollbar {
+  width: 3px;
+}
+
+.card-back-content::-webkit-scrollbar-thumb {
+  background: rgba(146, 64, 14, 0.35);
+  border-radius: 3px;
+}
+
+.card-back-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-back-heading {
+  font-size: 7.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #78350f;
+  letter-spacing: 0.4px;
+  border-bottom: 1px solid rgba(180, 131, 31, 0.35);
+  padding-bottom: 1px;
+}
+
+.card-back-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.card-back-style-pill {
+  background: #ffffff;
+  border: 1px solid #d97706;
+  color: #92400e;
+  font-size: 7.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 4px;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.card-back-schools-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-back-school-item {
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #1f2937;
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 3px;
+  padding: 1.5px 4px;
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.playing-card-logo-wrap {
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.generic-logo-svg {
+  width: 64px;
+  height: 64px;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
+}
+
+.playing-card-name-wrap {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 2px;
+}
+
+.playing-card-name {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #111827;
+  text-transform: uppercase;
+  line-height: 1.18;
+  letter-spacing: 0.2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* Área Direita: Tabuleiro do Deck (Fundo Areia/Dourado Suave) */
+.deck-board {
+  background: #f5df9d !important;
+  padding: 18px 24px 24px !important;
+  gap: 16px !important;
+}
+
+.deck-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 78px;
+  padding: 0 8px 4px;
+}
+
+.deck-mascot-wrap {
+  display: flex;
+  align-items: center;
+  padding-left: 44px;
+}
+
+.carnival-mask-svg {
+  width: 120px;
+  height: 74px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+
+/* Espaços do Deck (3x3) */
+.deck-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px !important;
+}
+
+.deck-slot {
+  background: #f5ead6 !important;
+  border: 1.5px dashed #d8c6a8 !important;
+  border-radius: 12px !important;
+  padding: 12px 14px 16px !important;
+  min-height: 224px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.deck-slot .slot-header {
+  border-bottom: none !important;
+  padding-bottom: 4px !important;
+  margin-bottom: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+}
+
+.deck-slot .slot-order {
+  background: #f7e19c;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.deck-slot .slot-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e293b;
+  letter-spacing: 0.3px;
+}
+
+/* Palco Central do Slot */
+.slot-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Quando Vazio: Apenas a Moldura em Proporção de Carta de Baralho */
+.slot-empty-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.empty-card-outline {
+  width: 102px;
+  height: 144px;
+  border: 1.5px solid #eca345;
+  border-radius: 6px;
+  background: transparent;
+  transition: all 0.18s ease;
+}
+
+.deck-slot.slot-drag-accept {
+  background: #eef7e8 !important;
+  border-color: #16a34a !important;
+}
+
+.deck-slot.slot-drag-accept .empty-card-outline {
+  border-color: #16a34a;
+  border-width: 2px;
+  background: rgba(22, 163, 74, 0.08);
+  transform: scale(1.05);
+}
+
+.deck-slot.slot-drag-reject {
+  background: #fef2f2 !important;
+  border-color: #ef4444 !important;
+}
+
+@keyframes cardClickSnap {
+  0% { transform: scale(1.08); }
+  60% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+.deck-slot.slot-snapped .filled-frame {
+  animation: cardClickSnap 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Quando Preenchido: [ Geral à Esquerda ] + [ Carta no Centro ] + [ Características à Direita ] */
+.slot-filled-layout {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+.slot-side-left {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 4px;
+}
+
+.slot-geral-number {
+  font-size: 44px;
+  font-weight: 800;
+  color: #16a34a;
+  line-height: 1;
+  letter-spacing: -1.5px;
+}
+
+.slot-card-frame.filled-frame {
+  width: 102px;
+  height: 144px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slot-side-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+}
+
+.deck-trait-pill {
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 999px;
+  padding: 3px 10px;
+  min-width: 96px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.trait-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.trait-bonus {
+  font-size: 11px;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+/* ==========================================================================
+   TELA PRÉ-APURAÇÃO (SELETOR DE NOTAS 10) E QUADRO DE APURAÇÃO PADRÃO TV
+   ========================================================================== */
+
+.apuracao-modal-window.tv-setup-mode {
+  max-width: 560px;
+  max-height: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px 32px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.apuracao-pre-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  text-align: center;
+}
+
+.pre-setup-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pre-setup-icon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.pre-setup-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.pre-setup-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.pre-setup-selector-box {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.pre-setup-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pre-setup-highlight {
+  display: inline-block;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  align-self: center;
+}
+
+.pre-setup-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pre-setup-hint {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pre-setup-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-cancel-setup {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-start-tv-broadcast {
+  flex: 1;
+  background: linear-gradient(135deg, #059669, #047857);
+  border: none;
+  color: #ffffff;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-start-tv-broadcast:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* ==================== MODO TRANSMISSÃO DE TV ==================== */
+.apuracao-modal-window.tv-broadcast-mode {
+  max-width: 980px;
+  width: 96vw;
+  max-height: 94vh;
+  background: #1e293b;
+  border: 2px solid #94a3b8;
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+}
+
+.tv-broadcast-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Barra de Controles de Velocidade e Abas no Topo */
+.tv-control-bar {
+  background: #0f172a;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #334155;
+  flex-wrap: wrap;
+}
+
+.tv-tabs-group {
+  display: flex;
+  gap: 6px;
+}
+
+.tv-tab-btn {
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #cbd5e1;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tv-tab-btn.active {
+  background: #eab308;
+  border-color: #facc15;
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.tv-speed-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.tv-play-btn {
+  background: #10b981;
+  border: none;
+  color: #ffffff;
+  padding: 5px 11px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tv-play-btn.playing {
+  background: #f59e0b;
+  color: #0f172a;
+}
+
+.tv-speed-btn {
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #cbd5e1;
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tv-speed-btn.active {
+  background: #38bdf8;
+  border-color: #7dd3fc;
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.tv-skip-btn {
+  background: #334155;
+  border: 1px solid #64748b;
+  color: #f8fafc;
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tv-close-btn {
+  background: #ef4444;
+  border: none;
+  color: #ffffff;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+/* Faixa de Seleção dos 10 Quesitos */
+.tv-quesitos-strip {
+  background: #172133;
+  padding: 6px 14px;
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  border-bottom: 1px solid #334155;
+}
+
+.tv-quesito-pill {
+  background: #26354d;
+  border: 1px solid #475569;
+  color: #94a3b8;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.tv-quesito-pill.done {
+  color: #e2e8f0;
+  border-color: #64748b;
+}
+
+.tv-quesito-pill.live {
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.tv-quesito-pill.viewed {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+/* ==================== PALCO PRINCIPAL ESTILO TV GLOBO ==================== */
+.tv-screen-stage {
+  background: linear-gradient(180deg, #2b425b 0%, #1c2d40 100%);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cabeçalho Superior Azul Metálico com Nome do Quesito e Foto do Jurado */
+.tv-broadcast-header {
+  background: linear-gradient(
+    90deg,
+    rgba(44, 68, 99, 0.92) 0%,
+    rgba(62, 92, 128, 0.96) 55%,
+    rgba(44, 68, 99, 0.95) 100%
+  );
+  padding: 10px 24px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.tv-header-left-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tv-quesito-counter {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fef08a;
+  letter-spacing: 0.8px;
+}
+
+.tv-jurado-counter {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.tv-header-right-juror {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tv-quesito-and-juror {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.tv-quesito-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.8px;
+  line-height: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.tv-juror-name {
+  margin-top: 3px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #f1f5f9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.tv-juror-photo-frame {
+  width: 62px;
+  height: 62px;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  background: #334155;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.tv-juror-avatar-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Faixa Dourada com Rótulo TOTAL */
+.tv-gold-bar {
+  background: linear-gradient(90deg, #b48a3e 0%, #eab308 45%, #fef08a 75%, #ca8a04 100%);
+  height: 22px;
+  display: grid;
+  grid-template-columns: 1fr 136px;
+  align-items: center;
+  padding: 0 30px;
+  border-bottom: 2px solid #f8fafc;
+}
+
+.tv-gold-bar-labels {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+
+.tv-col-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: #475569;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Painel Metálico das 12 Escolas */
+.tv-board-panel {
+  margin: 8px 18px 14px;
+  background: linear-gradient(180deg, rgba(68, 90, 115, 0.9) 0%, rgba(45, 63, 84, 0.95) 100%);
+  border: 2.5px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 8px 10px;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.tv-rows-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tv-school-row {
+  display: grid;
+  grid-template-columns: 1fr repeat(4, 92px) 136px;
+  gap: 6px;
+  align-items: stretch;
+  height: 36px;
+}
+
+/* Box Chanfrado do Nome da Escola */
+.tv-school-name-cell {
+  background: linear-gradient(180deg, #5c748c 0%, #44596f 100%);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 3px 10px 3px 3px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.tv-school-row.is-player-school .tv-school-name-cell {
+  background: linear-gradient(180deg, #3b6998 0%, #264a70 100%);
+  border-color: #facc15;
+}
+
+.tv-school-name-text {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tv-you-tag {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 900;
+  background: #facc15;
+  color: #0f172a;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* Células das 4 Notas e do Descarte */
+.tv-note-cell {
+  background: linear-gradient(180deg, #5c748c 0%, #44596f 100%);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.tv-descarte-cell {
+  background: linear-gradient(180deg, #52687e 0%, #3b4e62 100%);
+}
+
+.tv-note-value {
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+/* Célula do TOTAL Acumulado à Direita */
+.tv-total-cell {
+  background: linear-gradient(180deg, #4c6682 0%, #354c66 100%);
+  border: 1.5px solid #94a3b8;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.tv-total-value {
+  font-size: 23px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* Brilho / Lens Flare da TV na Célula Sendo Lida */
+.tv-flare-active,
+.tv-total-flare {
+  border-color: #7dd3fc !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+}
+
+.tv-lens-flare {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle at 55% 50%,
+    #ffffff 0%,
+    #bae6fd 22%,
+    #0284c7 52%,
+    transparent 75%
+  );
+  animation: pulseTvFlare 0.6s ease-in-out infinite alternate;
+}
+
+.tv-lens-flare-dim {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle at 65% 55%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(125, 211, 252, 0.45) 25%,
+    transparent 65%
+  );
+}
+
+@keyframes pulseTvFlare {
+  from { transform: scale(0.92); opacity: 0.85; }
+  to { transform: scale(1.12); opacity: 1; }
+}
+
+/* Rodapé MIN abaixo da Coluna de Descarte */
+.tv-board-footer {
+  display: grid;
+  grid-template-columns: 1fr repeat(4, 82px) 82px 124px;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tv-min-tag {
+  grid-column: 6;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-size: 11px;
+  font-weight: 900;
+  text-align: center;
+  padding: 1px 0;
+  border-radius: 2px;
+  letter-spacing: 0.8px;
+}
+
+/* Tabela de Classificação na Aba 2 */
+.tv-standings-wrapper {
+  background: #f8fafc;
+  padding: 14px 18px;
+  flex: 1;
+  overflow-y: auto;
+}

@@ -1,0 +1,964 @@
+/* ==========================================================================
+   LOGOS MINIMALISTAS DAS ESCOLAS DE SAMBA 100% EM CSS PURO (SEM SVG / IMG)
+   ========================================================================== */
+
+.css-school-crest {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25), inset 0 0 0 2px #d4af37;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.crest-rays {
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.crest-core {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px #facc15, 0 2px 4px rgba(0, 0, 0, 0.3);
+  background: #ffffff;
+  overflow: visible;
+}
+
+/* ==========================================================================
+   1. PORTELA (Azul e Branco - Águia Altaneira de Asas Abertas + Estrela)
+   ========================================================================== */
+.crest-portela .crest-rays {
+  background: repeating-conic-gradient(from -7.5deg, #0284c7 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-portela .crest-core {
+  background: radial-gradient(circle, #e0f2fe 0%, #bae6fd 100%);
+  box-shadow: 0 0 0 2px #0284c7, 0 0 0 3.5px #ffffff;
+}
+
+.art-portela {
+  position: relative;
+  width: 64px;
+  height: 46px;
+}
+
+.art-portela .wing-left {
+  position: absolute;
+  left: -5px;
+  top: 6px;
+  width: 30px;
+  height: 26px;
+  background: linear-gradient(135deg, #ffffff 35%, #0284c7 100%);
+  clip-path: polygon(0% 10%, 100% 45%, 88% 92%, 18% 72%, 6% 42%);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.art-portela .wing-right {
+  position: absolute;
+  right: -5px;
+  top: 6px;
+  width: 30px;
+  height: 26px;
+  background: linear-gradient(225deg, #ffffff 35%, #0284c7 100%);
+  clip-path: polygon(100% 10%, 0% 45%, 12% 92%, 82% 72%, 94% 42%);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.art-portela .eagle-body {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 24px;
+  background: #0369a1;
+  border-radius: 50% 50% 45% 45%;
+  border: 1.5px solid #ffffff;
+}
+
+.art-portela .eagle-head {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 11px;
+  background: #ffffff;
+  border-radius: 50% 50% 20% 20%;
+  border: 1px solid #0284c7;
+}
+
+.art-portela .eagle-head::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 3px;
+  width: 5px;
+  height: 4px;
+  background: #facc15;
+  clip-path: polygon(0 0, 100% 40%, 0 100%);
+}
+
+.art-portela .eagle-star {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 11px;
+  background: #ffffff;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+/* ==========================================================================
+   2. ESTAÇÃO PRIMEIRA DE MANGUEIRA (Verde e Rosa - Coroa + Surdo + Baquetas)
+   ========================================================================== */
+.crest-mangueira .crest-rays {
+  background: repeating-conic-gradient(from 0deg, #16a34a 0deg 15deg, #f472b6 15deg 30deg);
+}
+
+.crest-mangueira .crest-core {
+  background: #ffffff;
+  box-shadow: 0 0 0 2px #15803d, 0 0 0 3.5px #facc15;
+}
+
+.art-mangueira {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-mangueira .mang-crown {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 11px;
+  background: linear-gradient(180deg, #fde047, #ca8a04);
+  clip-path: polygon(8% 100%, 0% 20%, 28% 58%, 50% 0%, 72% 58%, 100% 20%, 92% 100%);
+}
+
+.art-mangueira .mang-surdo {
+  position: absolute;
+  left: 50%;
+  top: 17px;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 21px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #16a34a 0 5px, #f472b6 5px 10px);
+  border-top: 3px solid #facc15;
+  border-bottom: 3px solid #facc15;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.art-mangueira .mang-stick-1,
+.art-mangueira .mang-stick-2 {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 30px;
+  height: 2.5px;
+  background: #ca8a04;
+  border-radius: 2px;
+}
+
+.art-mangueira .mang-stick-1 {
+  transform: translateX(-50%) rotate(32deg);
+}
+
+.art-mangueira .mang-stick-2 {
+  transform: translateX(-50%) rotate(-32deg);
+}
+
+/* ==========================================================================
+   3. BEIJA-FLOR DE NILÓPOLIS (Azul e Branco - Beija-Flor + Flor)
+   ========================================================================== */
+.crest-beija-flor .crest-rays {
+  background: repeating-conic-gradient(from -7.5deg, #1d4ed8 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-beija-flor .crest-core {
+  background: radial-gradient(circle, #ffffff 30%, #dbeafe 100%);
+  box-shadow: 0 0 0 2px #1e40af;
+}
+
+.art-beija-flor {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-beija-flor .bf-wing-back {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 20px;
+  height: 16px;
+  background: #2563eb;
+  clip-path: polygon(0% 0%, 100% 55%, 55% 100%);
+}
+
+.art-beija-flor .bf-wing-front {
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 22px;
+  height: 15px;
+  background: linear-gradient(135deg, #1d4ed8, #38bdf8);
+  clip-path: polygon(0% 15%, 100% 45%, 45% 100%);
+}
+
+.art-beija-flor .bf-body {
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  width: 14px;
+  height: 9px;
+  background: #1e3a8a;
+  border-radius: 50%;
+  transform: rotate(-18deg);
+}
+
+.art-beija-flor .bf-tail {
+  position: absolute;
+  left: 5px;
+  top: 23px;
+  width: 13px;
+  height: 11px;
+  background: #1d4ed8;
+  clip-path: polygon(100% 0%, 0% 65%, 35% 65%, 20% 100%, 100% 35%);
+}
+
+.art-beija-flor .bf-beak {
+  position: absolute;
+  left: 26px;
+  top: 16px;
+  width: 11px;
+  height: 3px;
+  background: #ca8a04;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.art-beija-flor .bf-flower {
+  position: absolute;
+  right: 3px;
+  top: 11px;
+  width: 11px;
+  height: 11px;
+  background: radial-gradient(circle, #facc15 28%, #ef4444 32%);
+  border-radius: 50%;
+}
+
+/* ==========================================================================
+   4. ACADÊMICOS DO SALGUEIRO (Vermelho e Branco - Tamborins e Pandeiro)
+   ========================================================================== */
+.crest-salgueiro .crest-rays {
+  background: repeating-conic-gradient(from 0deg, #dc2626 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-salgueiro .crest-core {
+  background: #dc2626;
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4px #dc2626;
+}
+
+.art-salgueiro {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-salgueiro .salg-diamond {
+  position: absolute;
+  inset: 5px;
+  background: #ffffff;
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.art-salgueiro .salg-pandeiro {
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fef2f2;
+  border: 2.5px solid #dc2626;
+  box-shadow: 0 0 0 1px #facc15;
+}
+
+.art-salgueiro .salg-tamborim {
+  position: absolute;
+  right: 8px;
+  top: 15px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #dc2626;
+  border: 2px solid #facc15;
+}
+
+.art-salgueiro .salg-stick {
+  position: absolute;
+  left: 8px;
+  top: 21px;
+  width: 28px;
+  height: 2.5px;
+  background: #b45309;
+  transform: rotate(-28deg);
+}
+
+/* ==========================================================================
+   5. MOCIDADE INDEPENDENTE DE PADRE MIGUEL (Verde e Branco - Estrela Guia)
+   ========================================================================== */
+.crest-mocidade .crest-rays {
+  background: repeating-conic-gradient(from -9deg, #16a34a 0deg 18deg, #ffffff 18deg 36deg);
+}
+
+.crest-mocidade .crest-core {
+  background: #ffffff;
+  box-shadow: 0 0 0 2.5px #15803d, 0 0 0 4px #facc15;
+}
+
+.art-mocidade {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.art-mocidade .moc-orbit {
+  position: absolute;
+  width: 38px;
+  height: 16px;
+  border: 1.5px solid #eab308;
+  border-radius: 50%;
+  transform: rotate(-22deg);
+}
+
+.art-mocidade .moc-star-outer {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.art-mocidade .moc-star-inner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+/* ==========================================================================
+   6. IMPERATRIZ LEOPOLDINENSE (Verde, Branco e Ouro - Coroa e Ramos)
+   ========================================================================== */
+.crest-imperatriz .crest-rays {
+  background: repeating-conic-gradient(from 0deg, #15803d 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-imperatriz .crest-core {
+  background: radial-gradient(circle, #ffffff 40%, #dcfce7 100%);
+  box-shadow: 0 0 0 3px #d97706;
+}
+
+.art-imperatriz {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-imperatriz .imp-wreath-l,
+.art-imperatriz .imp-wreath-r {
+  position: absolute;
+  top: 8px;
+  width: 16px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+}
+
+.art-imperatriz .imp-wreath-l {
+  left: 4px;
+  border-left-color: #15803d;
+  border-bottom-color: #15803d;
+}
+
+.art-imperatriz .imp-wreath-r {
+  right: 4px;
+  border-right-color: #15803d;
+  border-bottom-color: #15803d;
+}
+
+.art-imperatriz .imp-crown-velvet {
+  position: absolute;
+  left: 11px;
+  top: 13px;
+  width: 22px;
+  height: 14px;
+  background: #16a34a;
+  border-radius: 50% 50% 20% 20%;
+}
+
+.art-imperatriz .imp-crown-gold {
+  position: absolute;
+  left: 9px;
+  top: 11px;
+  width: 26px;
+  height: 17px;
+  background: linear-gradient(180deg, #fde047, #b45309);
+  clip-path: polygon(8% 100%, 0% 22%, 26% 62%, 50% 5%, 74% 62%, 100% 22%, 92% 100%);
+}
+
+.art-imperatriz .imp-gem {
+  position: absolute;
+  left: 19px;
+  top: 23px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #15803d;
+  border: 1px solid #ffffff;
+}
+
+/* ==========================================================================
+   7. UNIDOS DA TIJUCA (Azul Pavão e Amarelo Ouro - Pavão Real)
+   ========================================================================== */
+.crest-tijuca .crest-rays {
+  background: repeating-conic-gradient(from -7.5deg, #1e3a8a 0deg 15deg, #facc15 15deg 30deg);
+}
+
+.crest-tijuca .crest-core {
+  background: #fef9c3;
+  box-shadow: 0 0 0 2.5px #1e3a8a, 0 0 0 4px #facc15;
+}
+
+.art-tijuca {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-tijuca .tij-fan {
+  position: absolute;
+  left: 5px;
+  top: 7px;
+  width: 34px;
+  height: 24px;
+  border-radius: 34px 34px 6px 6px;
+  background: repeating-conic-gradient(from -80deg at 50% 100%, #1e3a8a 0deg 16deg, #eab308 16deg 32deg);
+  border: 1.5px solid #1e3a8a;
+}
+
+.art-tijuca .tij-peacock-body {
+  position: absolute;
+  left: 18px;
+  top: 15px;
+  width: 8px;
+  height: 21px;
+  background: #1d4ed8;
+  border-radius: 50% 50% 40% 40%;
+  border: 1px solid #fef08a;
+}
+
+.art-tijuca .tij-peacock-crest {
+  position: absolute;
+  left: 20px;
+  top: 10px;
+  width: 4px;
+  height: 5px;
+  background: #facc15;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.art-tijuca .tij-eyespot-1,
+.art-tijuca .tij-eyespot-2,
+.art-tijuca .tij-eyespot-3 {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 1px solid #fef08a;
+}
+
+.art-tijuca .tij-eyespot-1 { left: 9px; top: 15px; }
+.art-tijuca .tij-eyespot-2 { left: 19.5px; top: 8px; }
+.art-tijuca .tij-eyespot-3 { right: 9px; top: 15px; }
+
+/* ==========================================================================
+   8. UNIDOS DE VILA ISABEL (Azul Celeste e Branco - Coroa + Nota Musical)
+   ========================================================================== */
+.crest-vila-isabel .crest-rays {
+  background: repeating-conic-gradient(from 0deg, #0284c7 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-vila-isabel .crest-core {
+  background: #ffffff;
+  box-shadow: 0 0 0 2.5px #0284c7;
+}
+
+.art-vila-isabel {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-vila-isabel .vila-crown {
+  position: absolute;
+  left: 10px;
+  top: 5px;
+  width: 24px;
+  height: 11px;
+  background: linear-gradient(180deg, #facc15, #ca8a04);
+  clip-path: polygon(10% 100%, 0% 25%, 28% 60%, 50% 0%, 72% 60%, 100% 25%, 90% 100%);
+}
+
+.art-vila-isabel .vila-note-head {
+  position: absolute;
+  left: 13px;
+  top: 29px;
+  width: 11px;
+  height: 8px;
+  background: #0284c7;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+
+.art-vila-isabel .vila-note-stem {
+  position: absolute;
+  left: 21px;
+  top: 17px;
+  width: 3px;
+  height: 15px;
+  background: #0284c7;
+}
+
+.art-vila-isabel .vila-note-flag {
+  position: absolute;
+  left: 23px;
+  top: 17px;
+  width: 8px;
+  height: 8px;
+  border-top: 3px solid #0284c7;
+  border-right: 3px solid #0284c7;
+  border-radius: 0 6px 0 0;
+}
+
+/* ==========================================================================
+   9. ACADÊMICOS DO GRANDE RIO (Verde, Vermelho e Branco - Coroa e Elos)
+   ========================================================================== */
+.crest-grande-rio .crest-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #16a34a 0deg 12deg,
+    #ffffff 12deg 24deg,
+    #dc2626 24deg 36deg
+  );
+}
+
+.crest-grande-rio .crest-core {
+  background: #ffffff;
+  box-shadow: 0 0 0 2.5px #16a34a, 0 0 0 4px #dc2626;
+}
+
+.art-grande-rio {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-grande-rio .gr-crown {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  width: 24px;
+  height: 12px;
+  background: linear-gradient(90deg, #16a34a 0 33%, #facc15 33% 66%, #dc2626 66% 100%);
+  clip-path: polygon(8% 100%, 0% 20%, 28% 60%, 50% 0%, 72% 60%, 100% 20%, 92% 100%);
+}
+
+.art-grande-rio .gr-ring-green,
+.art-grande-rio .gr-ring-red,
+.art-grande-rio .gr-ring-gold {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid;
+}
+
+.art-grande-rio .gr-ring-green {
+  left: 8px;
+  top: 21px;
+  border-color: #16a34a;
+}
+
+.art-grande-rio .gr-ring-red {
+  right: 8px;
+  top: 21px;
+  border-color: #dc2626;
+}
+
+.art-grande-rio .gr-ring-gold {
+  left: 15px;
+  top: 17px;
+  border-color: #eab308;
+}
+
+/* ==========================================================================
+   10. UNIDOS DO VIRADOURO (Vermelho e Branco - Coroa Real e Escudo)
+   ========================================================================== */
+.crest-viradouro .crest-rays {
+  background: repeating-conic-gradient(from -7.5deg, #dc2626 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-viradouro .crest-core {
+  background: #ffffff;
+  box-shadow: 0 0 0 2.5px #b91c1c, 0 0 0 4px #facc15;
+}
+
+.art-viradouro {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-viradouro .vir-crown {
+  position: absolute;
+  left: 9px;
+  top: 5px;
+  width: 26px;
+  height: 12px;
+  background: linear-gradient(180deg, #fde047, #d97706);
+  clip-path: polygon(8% 100%, 0% 20%, 28% 58%, 50% 0%, 72% 58%, 100% 20%, 92% 100%);
+}
+
+.art-viradouro .vir-shield {
+  position: absolute;
+  left: 12px;
+  top: 18px;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #dc2626 50%, #991b1b 50%);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 60%, 50% 100%, 0% 60%);
+}
+
+.art-viradouro .vir-star {
+  position: absolute;
+  left: 17px;
+  top: 21px;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+/* ==========================================================================
+   11. PARAÍSO DO TUIUTI (Azul e Amarelo - Lira Dourada Imperial e Raios)
+   ========================================================================== */
+.crest-tuiuti {
+  border-radius: 6px;
+}
+
+.crest-tuiuti .crest-rays {
+  background: repeating-conic-gradient(from -9deg, #1e3a8a 0deg 18deg, #facc15 18deg 36deg);
+}
+
+.crest-tuiuti .crest-core {
+  background: #1e3a8a;
+  box-shadow: 0 0 0 2.5px #facc15, inset 0 0 0 1.5px #ffffff;
+}
+
+.art-tuiuti {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-tuiuti .tui-crown {
+  position: absolute;
+  left: 13px;
+  top: 4px;
+  width: 18px;
+  height: 8px;
+  background: #facc15;
+  clip-path: polygon(10% 100%, 0% 20%, 30% 60%, 50% 0%, 70% 60%, 100% 20%, 90% 100%);
+}
+
+.art-tuiuti .tui-lyre-outer {
+  position: absolute;
+  left: 11px;
+  top: 13px;
+  width: 22px;
+  height: 22px;
+  border: 3.5px solid #facc15;
+  border-top: none;
+  border-radius: 4px 4px 12px 12px;
+  box-sizing: border-box;
+}
+
+.art-tuiuti .tui-lyre-strings {
+  position: absolute;
+  left: 18px;
+  top: 13px;
+  width: 8px;
+  height: 19px;
+  background: repeating-linear-gradient(90deg, #fef08a 0 1.5px, transparent 1.5px 3px);
+}
+
+.art-tuiuti .tui-lyre-base {
+  position: absolute;
+  left: 15px;
+  top: 35px;
+  width: 14px;
+  height: 4px;
+  background: #facc15;
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   12. UNIDOS DO PORTO DA PEDRA (Vermelho, Branco e Preto - O Tigre)
+   ========================================================================== */
+.crest-porto-da-pedra .crest-rays {
+  background: repeating-conic-gradient(from 0deg, #dc2626 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-porto-da-pedra .crest-core {
+  background: #991b1b;
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4px #111827;
+}
+
+.art-porto-da-pedra {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-porto-da-pedra .pdp-ear-l,
+.art-porto-da-pedra .pdp-ear-r {
+  position: absolute;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  background: #f59e0b;
+  border: 1.5px solid #111827;
+  border-radius: 50%;
+}
+
+.art-porto-da-pedra .pdp-ear-l { left: 8px; }
+.art-porto-da-pedra .pdp-ear-r { right: 8px; }
+
+.art-porto-da-pedra .pdp-tiger-head {
+  position: absolute;
+  left: 9px;
+  top: 10px;
+  width: 26px;
+  height: 25px;
+  background: linear-gradient(180deg, #f59e0b 0%, #ea580c 75%, #ffffff 100%);
+  border: 1.5px solid #111827;
+  clip-path: polygon(15% 0%, 85% 0%, 100% 45%, 80% 100%, 20% 100%, 0% 45%);
+}
+
+.art-porto-da-pedra .pdp-stripe-l,
+.art-porto-da-pedra .pdp-stripe-r {
+  position: absolute;
+  top: 15px;
+  width: 6px;
+  height: 3px;
+  background: #111827;
+}
+
+.art-porto-da-pedra .pdp-stripe-l { left: 10px; transform: rotate(15deg); }
+.art-porto-da-pedra .pdp-stripe-r { right: 10px; transform: rotate(-15deg); }
+
+.art-porto-da-pedra .pdp-eye-l,
+.art-porto-da-pedra .pdp-eye-r {
+  position: absolute;
+  top: 19px;
+  width: 5px;
+  height: 3.5px;
+  background: #fef08a;
+  border: 1px solid #111827;
+  border-radius: 50%;
+}
+
+.art-porto-da-pedra .pdp-eye-l { left: 13px; transform: rotate(12deg); }
+.art-porto-da-pedra .pdp-eye-r { right: 13px; transform: rotate(-12deg); }
+
+.art-porto-da-pedra .pdp-muzzle {
+  position: absolute;
+  left: 19px;
+  top: 25px;
+  width: 6px;
+  height: 5px;
+  background: #111827;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* ==========================================================================
+   13. UNIÃO DA ILHA DO GOVERNADOR (Azul, Vermelho e Branco - Cavalo-Marinho)
+   ========================================================================== */
+.crest-uniao-da-ilha .crest-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #1d4ed8 0deg 12deg,
+    #ffffff 12deg 24deg,
+    #dc2626 24deg 36deg
+  );
+}
+
+.crest-uniao-da-ilha .crest-core {
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px #1d4ed8, 0 0 0 3.5px #dc2626;
+  overflow: hidden;
+}
+
+.art-uniao-da-ilha {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-uniao-da-ilha .ilha-sun {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #facc15;
+}
+
+.art-uniao-da-ilha .ilha-seahorse {
+  position: absolute;
+  left: 13px;
+  top: 7px;
+  width: 16px;
+  height: 26px;
+  background: linear-gradient(180deg, #dc2626, #1d4ed8);
+  clip-path: polygon(
+    35% 0%,
+    85% 8%,
+    100% 22%,
+    60% 26%,
+    82% 48%,
+    55% 75%,
+    75% 92%,
+    35% 100%,
+    15% 82%,
+    35% 62%,
+    15% 38%
+  );
+}
+
+.art-uniao-da-ilha .ilha-wave-1 {
+  position: absolute;
+  left: -4px;
+  bottom: 2px;
+  width: 52px;
+  height: 9px;
+  background: #1d4ed8;
+  border-radius: 50% 50% 0 0;
+}
+
+.art-uniao-da-ilha .ilha-wave-2 {
+  position: absolute;
+  left: -4px;
+  bottom: -2px;
+  width: 52px;
+  height: 8px;
+  background: #dc2626;
+  border-radius: 50% 50% 0 0;
+}
+
+/* ==========================================================================
+   14. UNIÃO DE MARICÁ (Vermelho, Branco e Ouro - Sol Nascente, Ondas e Estrela)
+   ========================================================================== */
+.crest-uniao-de-marica .crest-rays {
+  background: repeating-conic-gradient(from 0deg, #dc2626 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-uniao-de-marica .crest-core {
+  background: #ffffff;
+  box-shadow: 0 0 0 2.5px #dc2626, 0 0 0 4px #facc15;
+  overflow: hidden;
+}
+
+.art-uniao-de-marica {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-uniao-de-marica .mar-sun {
+  position: absolute;
+  left: 9px;
+  top: 13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #facc15, #ea580c);
+}
+
+.art-uniao-de-marica .mar-star {
+  position: absolute;
+  left: 16px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  background: #dc2626;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.art-uniao-de-marica .mar-wave-1 {
+  position: absolute;
+  left: -4px;
+  bottom: 4px;
+  width: 52px;
+  height: 10px;
+  background: #dc2626;
+  border-radius: 40% 60% 0 0;
+}
+
+.art-uniao-de-marica .mar-wave-2 {
+  position: absolute;
+  left: -4px;
+  bottom: -2px;
+  width: 52px;
+  height: 9px;
+  background: #ffffff;
+  border-top: 2px solid #facc15;
+  border-radius: 60% 40% 0 0;
+}
+
+/* Fallback Clássico em CSS */
+.crest-default-escola .crest-rays {
+  background: repeating-conic-gradient(from 0deg, #1e3a8a 0deg 15deg, #facc15 15deg 30deg);
+}
+
+.art-default-crest .def-star {
+  display: block;
+  width: 28px;
+  height: 28px;
+  background: #eab308;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}

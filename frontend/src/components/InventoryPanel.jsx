@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import CardItem from './CardItem';
-import { calculateCardBonuses } from '../utils/synergy';
 
 export default function InventoryPanel({
   inventory,
@@ -9,13 +8,11 @@ export default function InventoryPanel({
   onEquipCard,
   onUnequipCard,
   selectedCategory,
-  onSelectCategory,
-  onNovoSorteio,
-  loading
+  onSelectCategory
 }) {
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Map equipped UIDs for fast lookup
+  // Mapa de cartas atualmente posicionadas no deck
   const equippedUidMap = useMemo(() => {
     const map = new Set();
     Object.values(deck).forEach((card) => {
@@ -26,9 +23,12 @@ export default function InventoryPanel({
     return map;
   }, [deck]);
 
-  // Filter cards by category and search term
+  // Filtra cartas disponíveis na bandeja esquerda (remove as que já estão encaixadas no deck)
   const filteredCards = useMemo(() => {
     return inventory.filter((card) => {
+      if (equippedUidMap.has(card.uid)) {
+        return false;
+      }
       if (selectedCategory !== 'todas' && card.tipo !== selectedCategory) {
         return false;
       }
@@ -41,140 +41,80 @@ export default function InventoryPanel({
       }
       return true;
     });
-  }, [inventory, selectedCategory, searchTerm]);
+  }, [inventory, equippedUidMap, selectedCategory, searchTerm]);
 
-  // Count available and equipped
-  const totalEquipped = equippedUidMap.size;
   const totalCards = inventory.length;
 
   return (
     <aside className="inventory-panel">
-      {/* Panel Header */}
-      <div className="panel-header">
-        <div className="panel-title-area">
-          <div className="panel-badge">
-            <span className="badge-icon">🎒</span>
-            <span className="badge-title">INVENTÁRIO</span>
+      {/* Topo Branco: Busca e Abas de Categoria (sem mostradores numéricos extras) */}
+      <div className="inventory-top-controls">
+        <div className="inventory-search">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Buscar por profissional, escola ou estilo..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              className="btn-clear-search"
+              onClick={() => setSearchTerm('')}
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        {/* Abas de Filtro por Tipo */}
+        <div className="category-scroll-container">
+          <div className="category-tabs">
+            <button
+              type="button"
+              className={`cat-tab ${selectedCategory === 'todas' ? 'cat-tab-active' : ''}`}
+              onClick={() => onSelectCategory('todas')}
+            >
+              <span>✨ Todas ( {totalCards})</span>
+            </button>
+
+            {slotsConfig.map((slot) => {
+              const countForType = inventory.filter((c) => c.tipo === slot.tipo).length;
+
+              return (
+                <button
+                  key={slot.tipo}
+                  type="button"
+                  className={`cat-tab ${selectedCategory === slot.tipo ? 'cat-tab-active' : ''}`}
+                  onClick={() => onSelectCategory(slot.tipo)}
+                >
+                  <span>{slot.tipoLabel}</span>
+                  <span className="tab-count">{countForType}</span>
+                </button>
+              );
+            })}
           </div>
-          <h2 className="panel-heading">Cartas Disponíveis</h2>
-          <p className="panel-sub">
-            3 cartas sorteadas de cada um dos 9 tipos ({totalCards} cartas no total)
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="btn-action btn-sorteio"
-          onClick={onNovoSorteio}
-          disabled={loading}
-          title="Sortear 3 novas cartas aleatórias para cada um dos 9 tipos"
-        >
-          {loading ? '⏳ Sorteando...' : '🎲 Novo Sorteio'}
-        </button>
-      </div>
-
-      {/* Stats Counter */}
-      <div className="inventory-stats-bar">
-        <div className="inv-stat-item">
-          <span className="inv-stat-num">{totalCards}</span>
-          <span className="inv-stat-label">Total de Cartas</span>
-        </div>
-        <div className="inv-stat-item highlight">
-          <span className="inv-stat-num">{totalEquipped} / 9</span>
-          <span className="inv-stat-label">No Deck</span>
-        </div>
-        <div className="inv-stat-item">
-          <span className="inv-stat-num">{totalCards - totalEquipped}</span>
-          <span className="inv-stat-label">Em Reserva</span>
         </div>
       </div>
 
-      {/* Search Input */}
-      <div className="inventory-search">
-        <span className="search-icon">🔍</span>
-        <input
-          type="text"
-          className="search-input"
-          placeholder="Buscar por profissional, escola ou estilo..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-        {searchTerm && (
-          <button
-            type="button"
-            className="btn-clear-search"
-            onClick={() => setSearchTerm('')}
-          >
-            ✕
-          </button>
-        )}
-      </div>
-
-      {/* Category Filter Tabs */}
-      <div className="category-scroll-container">
-        <div className="category-tabs">
-          <button
-            type="button"
-            className={`cat-tab ${selectedCategory === 'todas' ? 'cat-tab-active' : ''}`}
-            onClick={() => onSelectCategory('todas')}
-          >
-            ✨ Todas ({totalCards})
-          </button>
-
-          {slotsConfig.map((slot) => {
-            const countForType = inventory.filter((c) => c.tipo === slot.tipo).length;
-            const isSlotEquipped = deck[slot.tipo] !== null;
-
-            return (
-              <button
-                key={slot.tipo}
-                type="button"
-                className={`cat-tab ${selectedCategory === slot.tipo ? 'cat-tab-active' : ''}`}
-                onClick={() => onSelectCategory(slot.tipo)}
-              >
-                <span>{slot.icone}</span>
-                <span>{slot.tipoLabel}</span>
-                <span className={`tab-count ${isSlotEquipped ? 'has-equipped' : ''}`}>
-                  {countForType}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Cards List */}
+      {/* Grade de Cartas em Proporção de Baralho */}
       <div className="cards-scroll-area">
         {filteredCards.length === 0 ? (
           <div className="empty-inventory-state">
-            <span className="empty-icon">📭</span>
-            <p className="empty-title">Nenhuma carta encontrada</p>
-            <p className="empty-desc">
-              Tente mudar o filtro de categoria ou a busca por texto.
-            </p>
+            <p className="empty-title">Nenhuma carta disponível nesta visão</p>
           </div>
         ) : (
-          <div className="cards-grid-list">
-            {filteredCards.map((card) => {
-              const isEquipped = equippedUidMap.has(card.uid);
-              const bonusInfo = isEquipped ? calculateCardBonuses(card, deck) : null;
-              const potentialBonus = !isEquipped
-                ? calculateCardBonuses(card, { ...deck, [card.tipo]: card })
-                : null;
-
-              return (
-                <CardItem
-                  key={card.uid}
-                  card={card}
-                  bonusInfo={bonusInfo}
-                  potentialBonus={potentialBonus}
-                  isEquipped={isEquipped}
-                  onEquip={onEquipCard}
-                  onUnequip={onUnequipCard}
-                  showEquipAction={true}
-                />
-              );
-            })}
+          <div className="playing-cards-grid">
+            {filteredCards.map((card) => (
+              <CardItem
+                key={card.uid}
+                card={card}
+                isEquipped={false}
+                onEquip={onEquipCard}
+                onUnequip={onUnequipCard}
+              />
+            ))}
           </div>
         )}
       </div>

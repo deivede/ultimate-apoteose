@@ -13,27 +13,66 @@ export default function DeckBoard({
   onAutoFillDeck,
   draggedCard
 }) {
-  // Calculate dynamic stats and synergy bonuses
+  // Calcula os bônus de sinergia de cada carta posicionada no deck
   const stats = useMemo(() => {
     return calculateDeckStats(deck, slotsConfig);
   }, [deck, slotsConfig]);
 
   return (
     <section className="deck-board">
-      {/* Deck Header */}
-      <div className="deck-header">
-        <div className="deck-title-area">
-          <div className="deck-badge">
-            <span className="deck-badge-icon">🎪</span>
-            <span className="deck-badge-text">ESCALAÇÃO OFICIAL</span>
-          </div>
-          <h2 className="deck-heading">Deck do Carnaval (9 Espaços)</h2>
-          <p className="deck-sub">
-            De Escola a Mestre-Sala e Porta-Bandeira — cartas no deck ativam bônus de escola e harmonia de estilo.
-          </p>
+      {/* Barra Superior Limpa (Máscara de Carnaval à esquerda + Botões à direita, sem mostradores numéricos) */}
+      <div className="deck-top-bar">
+        <div className="deck-mascot-wrap">
+          <svg
+            className="carnival-mask-svg"
+            viewBox="0 0 140 85"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Adorno superior dourado da máscara */}
+            <path
+              d="M35 35 Q48 8 62 28 Q70 5 78 28 Q92 8 105 35"
+              fill="none"
+              stroke="#b48a3e"
+              strokeWidth="1.5"
+            />
+            {/* Corpo da Máscara Veneziana */}
+            <path
+              d="M18 32 C32 22, 55 26, 70 38 C85 26, 108 22, 122 32 C125 54, 104 68, 86 64 C78 62, 73 54, 70 54 C67 54, 62 62, 54 64 C36 68, 15 54, 18 32 Z"
+              fill="#111827"
+              stroke="#d4af37"
+              strokeWidth="2"
+            />
+            {/* Detalhe prateado superior na máscara */}
+            <path
+              d="M22 33 C34 26, 54 29, 70 40 C86 29, 106 26, 118 33 C112 40, 92 38, 70 44 C48 38, 28 40, 22 33 Z"
+              fill="#e5e7eb"
+              opacity="0.85"
+            />
+            {/* Olho Esquerdo */}
+            <ellipse
+              cx="45"
+              cy="47"
+              rx="12"
+              ry="7"
+              transform="rotate(8 45 47)"
+              fill="#f5df9d"
+              stroke="#d4af37"
+              strokeWidth="1.5"
+            />
+            {/* Olho Direito */}
+            <ellipse
+              cx="95"
+              cy="47"
+              rx="12"
+              ry="7"
+              transform="rotate(-8 95 47)"
+              fill="#f5df9d"
+              stroke="#d4af37"
+              strokeWidth="1.5"
+            />
+          </svg>
         </div>
 
-        {/* Action buttons */}
         <div className="deck-actions">
           {!stats.isComplete && onAutoFillDeck && (
             <button
@@ -49,7 +88,7 @@ export default function DeckBoard({
             type="button"
             className="btn-action btn-open-apuracao"
             onClick={onOpenApuracao}
-            title="Abrir a janela de Apuração dos 10 Quesitos com base no Geral das cartas do deck"
+            title="Abrir a janela de Apuração dos 10 Quesitos"
           >
             🏆 Executar Apuração (10 Quesitos)
           </button>
@@ -58,7 +97,7 @@ export default function DeckBoard({
               type="button"
               className="btn-action btn-clear-deck"
               onClick={onClearDeck}
-              title="Remover todas as cartas do deck e devolver ao inventário"
+              title="Remover todas as cartas do deck"
             >
               🧹 Limpar Deck
             </button>
@@ -66,75 +105,7 @@ export default function DeckBoard({
         </div>
       </div>
 
-      {/* Summary Scoreboard Bar */}
-      <div className="deck-scoreboard">
-        <div className="score-item">
-          <span className="score-label">Espaços Preenchidos</span>
-          <div className="score-value-row">
-            <span className="score-main-value">
-              {stats.filledCount} / {stats.totalSlots}
-            </span>
-            <div className="mini-progress-bar">
-              <div
-                className="mini-progress-fill"
-                style={{ width: `${(stats.filledCount / stats.totalSlots) * 100}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="score-item highlight-score">
-          <span className="score-label">Média Geral dos Profissionais</span>
-          <div className="score-value-row">
-            {stats.averageFinalGeral ? (
-              <span className="score-main-value rating-gold">
-                ⭐ {stats.averageFinalGeral} <small className="score-unit">pts ({stats.geralCount}/6)</small>
-                {stats.averageBonusGain > 0 && (
-                  <span className="avg-bonus-tag" title="Ganho médio decorrente dos bônus ativos">
-                    (+{stats.averageBonusGain} bônus)
-                  </span>
-                )}
-              </span>
-            ) : (
-              <span className="score-main-value score-dim">
-                — <small className="score-unit">(0 profissionais)</small>
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="score-item">
-          <span className="score-label">Sinergias Ativas no Deck</span>
-          <div className="score-value-row">
-            {stats.totalSynergyPoints > 0 ? (
-              <span className="synergy-active-badge">
-                🔥 <strong>+{stats.totalSynergyPoints} pts</strong> extras no total
-              </span>
-            ) : (
-              <span className="score-dim">
-                Nenhum bônus ativo ainda
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="score-item">
-          <span className="score-label">Status do Desfile</span>
-          <div className="score-value-row">
-            {stats.isComplete ? (
-              <span className="status-pill-badge complete">
-                🎉 Desfile Pronto para a Sapucaí!
-              </span>
-            ) : (
-              <span className="status-pill-badge in-progress">
-                ⏳ Em Montagem ({stats.totalSlots - stats.filledCount} restantes)
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 9 Dedicated Deck Slots Grid */}
+      {/* Grade 3x3 dos 9 Espaços do Deck */}
       <div className="deck-slots-grid">
         {slotsConfig.map((slot) => {
           const equippedCard = deck[slot.tipo] || null;

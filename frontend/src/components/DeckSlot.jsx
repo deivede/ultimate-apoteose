@@ -1,6 +1,62 @@
 import React, { useState } from 'react';
 import CardItem from './CardItem';
 
+/**
+ * Monta a lista de características exibidas ao lado direito da carta no deck,
+ * incluindo o indicador de bônus (+1, +2) quando ativo.
+ */
+function getCardTraitPills(card, bonusInfo) {
+  if (!card) return [];
+  const pills = [];
+  const styleBonuses = bonusInfo?.styleBonuses || [];
+  const schoolBonuses = bonusInfo?.schoolBonuses || [];
+
+  const capitalize = (str) =>
+    str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
+
+  const rawTraits = [card.estilo, card.estilo2, card.estilo3].filter(Boolean);
+
+  rawTraits.forEach((trait) => {
+    const normTrait = trait.toLowerCase().trim();
+    let pts = 0;
+    styleBonuses.forEach((b) => {
+      if (b.value && b.value.toLowerCase().trim() === normTrait) {
+        pts += b.points || 1;
+      } else if (
+        b.type === 'estilo_samba' &&
+        normTrait === (card.estilo || '').toLowerCase().trim()
+      ) {
+        pts += b.points || 1;
+      }
+    });
+    pills.push({
+      label: capitalize(trait),
+      bonus: pts
+    });
+  });
+
+  if (schoolBonuses.length > 0) {
+    const bySchool = {};
+    schoolBonuses.forEach((sb) => {
+      const sName = sb.school || 'Escola';
+      bySchool[sName] = (bySchool[sName] || 0) + (sb.points || 1);
+    });
+    Object.entries(bySchool).forEach(([schoolName, pts]) => {
+      pills.push({
+        label: schoolName,
+        bonus: pts
+      });
+    });
+  } else if ((card.tipo === 'enredo' || card.tipo === 'samba') && card.escola) {
+    pills.push({
+      label: card.escola,
+      bonus: 0
+    });
+  }
+
+  return pills;
+}
+
 export default function DeckSlot({
   slotConfig,
   equippedCard,
@@ -11,15 +67,14 @@ export default function DeckSlot({
   draggedCard
 }) {
   const [isDragOver, setIsDragOver] = useState(false);
-  const [dropError, setDropError] = useState(null);
+  const [justSnapped, setJustSnapped] = useState(false);
 
-  const { tipo, tipoLabel, icone, ordem, isProfissional, descricao } = slotConfig;
-
+  const { tipo, tipoLabel, ordem } = slotConfig;
   const isCompatible = draggedCard ? draggedCard.tipo === tipo : true;
 
   const handleDragOver = (e) => {
     e.preventDefault();
-    e.dataTransfer.dropEffect = 'copy';
+    e.dataTransfer.dropEffect = 'copyMove';
     if (!isDragOver) setIsDragOver(true);
   };
 
@@ -39,106 +94,97 @@ export default function DeckSlot({
         droppedData = JSON.parse(json);
       }
     } catch {
-      // ignore parse error
+      // ignore
     }
 
-    if (!droppedData) {
-      // fallback to plain text if json wasn't provided
-      const rawTipo = e.dataTransfer.getData('text/plain');
-      if (rawTipo && draggedCard) {
-        droppedData = draggedCard;
-      }
+    if (!droppedData && draggedCard) {
+      droppedData = draggedCard;
     }
 
-    if (!droppedData) return;
-
-    if (droppedData.tipo !== tipo) {
-      setDropError(`Apenas cartas do tipo "${tipoLabel}" são permitidas neste espaço!`);
-      setTimeout(() => setDropError(null), 3000);
+    if (!droppedData || droppedData.tipo !== tipo) {
       return;
     }
 
-    setDropError(null);
+    setJustSnapped(true);
+    setTimeout(() => setJustSnapped(false), 350);
     onDropCard(droppedData, tipo);
   };
 
-  const hasBonus = bonusInfo && bonusInfo.bonusTotal > 0;
+  const hasGeral =
+    equippedCard && equippedCard.geral !== null && equippedCard.geral !== undefined;
+  const displayGeral = hasGeral
+    ? bonusInfo && bonusInfo.finalGeral !== null
+      ? bonusInfo.finalGeral
+      : equippedCard.geral
+    : null;
+
+  const traitPills = getCardTraitPills(equippedCard, bonusInfo);
 
   return (
     <div
       className={`deck-slot ${equippedCard ? 'slot-filled' : 'slot-empty'} ${
         isDragOver ? (isCompatible ? 'slot-drag-accept' : 'slot-drag-reject') : ''
-      } ${hasBonus ? 'slot-with-bonus' : ''}`}
+      } ${justSnapped ? 'slot-snapped' : ''}`}
+      data-slot-tipo={tipo}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
+      onClick={() => !equippedCard && onSlotClick && onSlotClick(tipo)}
     >
-      {/* Slot Header */}
+      {/* Topo Minimalista do Espaço */}
       <div className="slot-header">
-        <div className="slot-badge">
-          <span className="slot-order">#{ordem}</span>
-          <span className="slot-icon">{icone}</span>
-          <span className="slot-name">{tipoLabel}</span>
-        </div>
-
-        <div className="slot-header-actions">
-          {hasBonus && (
-            <span className="slot-bonus-pill" title={`Esta carta ganhou +${bonusInfo.bonusTotal} pts de bônus no Geral!`}>
-              ⭐ +{bonusInfo.bonusTotal} bônus
-            </span>
-          )}
-
-          {equippedCard && (
-            <button
-              type="button"
-              className="btn-slot-remove"
-              title="Desequipar deste espaço"
-              onClick={() => onUnequip(tipo)}
-            >
-              ✕ Desequipar
-            </button>
-          )}
-        </div>
+        <span className="slot-order">#{ordem}</span>
+        <span className="slot-name">{tipoLabel.toUpperCase()}</span>
       </div>
 
-      {/* Slot Body */}
-      <div className="slot-content">
+      {/* Área Central do Espaço: Moldura da Carta + Geral à Esquerda + Características à Direita */}
+      <div className="slot-stage">
         {equippedCard ? (
-          <div className="equipped-card-wrapper">
-            <CardItem
-              card={equippedCard}
-              bonusInfo={bonusInfo}
-              isEquipped={true}
-              onUnequip={() => onUnequip(tipo)}
-              showEquipAction={false}
-            />
+          <div className="slot-filled-layout">
+            {/* Lado Esquerdo: Mostrador do Geral da Carta */}
+            <div className="slot-side-left">
+              {displayGeral !== null && (
+                <span
+                  className="slot-geral-number"
+                  title={
+                    bonusInfo && bonusInfo.bonusTotal > 0
+                      ? `Base: ${bonusInfo.baseGeral} | Bônus: +${bonusInfo.bonusTotal}`
+                      : `Geral: ${displayGeral}`
+                  }
+                >
+                  {displayGeral}
+                </span>
+              )}
+            </div>
+
+            {/* Centro: A Carta Encaixada no Formato de Baralho */}
+            <div className="slot-card-frame filled-frame">
+              <CardItem
+                card={equippedCard}
+                isEquipped={true}
+                onUnequip={() => onUnequip && onUnequip(tipo)}
+              />
+            </div>
+
+            {/* Lado Direito: Características / Estilos da Carta */}
+            <div className="slot-side-right">
+              {traitPills.map((pill, idx) => (
+                <div key={idx} className="deck-trait-pill">
+                  <span className="trait-label">{pill.label}</span>
+                  {pill.bonus > 0 && (
+                    <span className="trait-bonus">+{pill.bonus}</span>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         ) : (
-          <div
-            className="empty-slot-placeholder"
-            onClick={() => onSlotClick && onSlotClick(tipo)}
-            title={`Clique para filtrar ${tipoLabel} no inventário`}
-          >
-            <div className="empty-slot-icon">{icone}</div>
-            <div className="empty-slot-prompt">
-              <span className="empty-slot-title">Espaço {tipoLabel}</span>
-              <span className="empty-slot-hint">
-                Arraste ou clique numa carta de <strong>{tipoLabel}</strong> do inventário
-              </span>
-            </div>
-            <span className="btn-select-hint">
-              🔍 Escolher {tipoLabel}
-            </span>
+          /* Estado Vazio: Apenas o Formato da Carta de Baralho Vazio Esperando a Carta */
+          <div className="slot-empty-layout">
+            <div className="slot-card-frame empty-card-outline" />
           </div>
         )}
       </div>
-
-      {/* Error alert if dropped invalid type */}
-      {dropError && (
-        <div className="slot-error-banner">
-          ⚠️ {dropError}
-        </div>
-      )}
     </div>
   );
 }
