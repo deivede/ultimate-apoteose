@@ -43,7 +43,7 @@ def create_item():
 
 @items_bp.route('/api/items/<int:item_id>', methods=['DELETE'])
 def delete_item(item_id):
-    item = Item.query.get(item_id)
+    item = db.session.get(Item, item_id)
     if not item:
         return jsonify({'error': 'Item not found'}), 404
 
