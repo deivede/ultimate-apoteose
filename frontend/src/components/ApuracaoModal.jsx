@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { gerarApuracaoCompleta, QUESITOS_CONFIG } from '../utils/apuracao';
+import DesfileAnimation from './DesfileAnimation';
 
 /**
  * Nomes fictícios/tradicionais dos 4 jurados de cada um dos 10 quesitos para o cabeçalho da TV
@@ -140,10 +141,20 @@ export default function ApuracaoModal({ isOpen, onClose, deck, slotsConfig, cata
 
   if (!isOpen) return null;
 
-  // Inicia a apuração a partir da tela de configuração
-  const handleStartBroadcast = () => {
+  // 1. Calcula o resultado oficial e inicia a animação 2D do Desfile antes da apuração
+  const handleStartDesfile = () => {
     const novo = gerarApuracaoCompleta(deck, slotsConfig, mediaNotasDez, null, catalogo);
     setResultado(novo);
+    setPhase('desfile');
+    setCurrentStep(0);
+    setViewedQuesitoIdx(0);
+    setFollowLiveQuesito(true);
+    setAbaAtiva('tv_quesito');
+    setIsPlaying(false);
+  };
+
+  // 2. Após o fim do desfile, segue para a transmissão da apuração na TV usando o mesmo resultado
+  const handleProceedToBroadcast = () => {
     setPhase('broadcast');
     setCurrentStep(0);
     setViewedQuesitoIdx(0);
@@ -151,6 +162,8 @@ export default function ApuracaoModal({ isOpen, onClose, deck, slotsConfig, cata
     setAbaAtiva('tv_quesito');
     setIsPlaying(true);
   };
+
+  const playerResult = resultado?.classificacaoFinal?.find((e) => e.isPlayer) || null;
 
   // Calcula os dados do quadro da TV para o quesito visualizado e o total acumulado até `currentStep`
   const quesitoConfigAtual = QUESITOS_CONFIG[viewedQuesitoIdx] || QUESITOS_CONFIG[0];
@@ -231,17 +244,23 @@ export default function ApuracaoModal({ isOpen, onClose, deck, slotsConfig, cata
   return (
     <div className="apuracao-modal-overlay" onClick={onClose}>
       <div
-        className={`apuracao-modal-window ${phase === 'broadcast' ? 'tv-broadcast-mode' : 'tv-setup-mode'}`}
+        className={`apuracao-modal-window ${
+          phase === 'broadcast'
+            ? 'tv-broadcast-mode'
+            : phase === 'desfile'
+            ? 'desfile-modal-mode'
+            : 'tv-setup-mode'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* ==================== ETAPA 1: SELETOR ANTES DA APURAÇÃO ==================== */}
+        {/* ==================== ETAPA 1: SELETOR ANTES DO DESFILE E APURAÇÃO ==================== */}
         {phase === 'setup' && (
           <div className="apuracao-pre-setup">
             <div className="pre-setup-header">
-              <span className="pre-setup-icon">📺</span>
-              <h2>Configuração da Transmissão da Apuração</h2>
+              <span className="pre-setup-icon">🥁</span>
+              <h2>Preparação para o Desfile &amp; Apuração</h2>
               <p>
-                Defina a média de notas 10 por jurado antes de iniciar a leitura oficial nota a nota.
+                Defina a média de notas 10 por jurado antes de entrar na Marquês de Sapucaí.
               </p>
             </div>
 
@@ -282,15 +301,24 @@ export default function ApuracaoModal({ isOpen, onClose, deck, slotsConfig, cata
               <button
                 type="button"
                 className="btn-start-tv-broadcast"
-                onClick={handleStartBroadcast}
+                onClick={handleStartDesfile}
               >
-                🏆 Iniciar Apuração Nota a Nota
+                🥁 Iniciar Desfile na Sapucaí
               </button>
             </div>
           </div>
         )}
 
-        {/* ==================== ETAPA 2: TRANSMISSÃO DE TV NOTA A NOTA ==================== */}
+        {/* ==================== ETAPA 2: ANIMAÇÃO 2D DO DESFILE + COMENTÁRIOS ==================== */}
+        {phase === 'desfile' && resultado && (
+          <DesfileAnimation
+            playerResult={playerResult}
+            onFinishToApuracao={handleProceedToBroadcast}
+            onClose={onClose}
+          />
+        )}
+
+        {/* ==================== ETAPA 3: TRANSMISSÃO DE TV NOTA A NOTA ==================== */}
         {phase === 'broadcast' && resultado && (
           <div className="tv-broadcast-container">
             {/* Barra de Controles da Transmissão (Velocidade, Progresso e Abas) */}

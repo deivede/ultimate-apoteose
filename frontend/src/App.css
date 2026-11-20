@@ -3423,3 +3423,326 @@
   flex: 1;
   overflow-y: auto;
 }
+
+/* ==========================================================================
+   ANIMAÇÃO 2D DO DESFILE (VISTA DE CIMA) + CAIXA DE COMENTÁRIOS
+   ========================================================================== */
+
+.apuracao-modal-window.desfile-modal-mode {
+  max-width: 1120px;
+  width: 96vw;
+  max-height: 92vh;
+  background: #0f172a;
+  border: 2px solid #eab308;
+  border-radius: 14px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+}
+
+.desfile-stage-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: #f8fafc;
+}
+
+.desfile-top-bar {
+  background: #0b1120;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #334155;
+  gap: 12px;
+}
+
+.desfile-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.desfile-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: blinkLive 1s infinite;
+}
+
+@keyframes blinkLive {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.desfile-live-badge {
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.7px;
+}
+
+.desfile-school-heading {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fef08a;
+}
+
+.desfile-top-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.desfile-speed-btn {
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.desfile-speed-btn.active {
+  background: #eab308;
+  border-color: #facc15;
+  color: #0f172a;
+}
+
+.desfile-skip-btn {
+  background: #334155;
+  border: 1px solid #64748b;
+  color: #f8fafc;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Corpo Dividido: Esquerda = Sambódromo 2D | Direita = Comentários */
+.desfile-split-body {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  height: 540px;
+  max-height: calc(90vh - 54px);
+  overflow: hidden;
+}
+
+.desfile-avenue-panel {
+  background: #1e293b;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  border-right: 1px solid #334155;
+}
+
+.sambodromo-svg {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1.5px solid #475569;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: block;
+}
+
+.desfile-progress-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.desfile-progress-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fef08a;
+  white-space: nowrap;
+}
+
+.desfile-progress-track {
+  flex: 1;
+  height: 8px;
+  background: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.desfile-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #eab308);
+  transition: width 0.08s linear;
+}
+
+.desfile-progress-pct {
+  font-size: 12px;
+  font-weight: 800;
+  color: #cbd5e1;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ==================== CAIXA DE COMENTÁRIOS (DIREITA) ==================== */
+.desfile-commentary-panel {
+  background: #111827;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.commentary-header {
+  background: #1e293b;
+  padding: 12px 14px;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.commentary-mic-icon {
+  font-size: 22px;
+}
+
+.commentary-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.commentary-header span {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.commentary-messages-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.commentary-messages-feed::-webkit-scrollbar {
+  width: 5px;
+}
+
+.commentary-messages-feed::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+.commentary-bubble {
+  background: #1e293b;
+  border-left: 3.5px solid #94a3b8;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: slideInBubble 0.28s ease-out;
+}
+
+@keyframes slideInBubble {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.commentary-bubble.mood-great {
+  background: rgba(16, 185, 129, 0.14);
+  border-left-color: #10b981;
+}
+
+.commentary-bubble.mood-good {
+  background: rgba(56, 189, 248, 0.12);
+  border-left-color: #38bdf8;
+}
+
+.commentary-bubble.mood-bad {
+  background: rgba(239, 68, 68, 0.14);
+  border-left-color: #ef4444;
+}
+
+.commentary-bubble.mood-neutral {
+  background: rgba(234, 179, 8, 0.12);
+  border-left-color: #eab308;
+}
+
+.bubble-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  color: #fef08a;
+  text-transform: uppercase;
+}
+
+.commentary-bubble.mood-great .bubble-tag {
+  color: #34d399;
+}
+
+.commentary-bubble.mood-bad .bubble-tag {
+  color: #fca5a5;
+}
+
+.bubble-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #e2e8f0;
+}
+
+.commentary-footer {
+  padding: 12px;
+  background: #0b1120;
+  border-top: 1px solid #334155;
+}
+
+.commentary-waiting-hint {
+  font-size: 11.5px;
+  color: #94a3b8;
+  text-align: center;
+  padding: 6px 4px;
+}
+
+.btn-go-to-apuracao {
+  width: 100%;
+  background: linear-gradient(135deg, #eab308, #ca8a04);
+  color: #0f172a;
+  border: none;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(234, 179, 8, 0.45);
+  animation: pulseGold 1.8s infinite;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-go-to-apuracao:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
