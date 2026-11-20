@@ -87,9 +87,10 @@ export const QUESITOS_CONFIG = [
     nome: 'Evolução',
     nomeCompleto: 'Evolução',
     icone: '🏃',
-    formulaLabel: 'Geral do Diretor de Carnaval (peso 1)',
+    formulaLabel: 'Diretor de Carnaval (peso 2) + Intérprete (peso 1) ÷ 3',
     componentes: [
-      { tipo: 'diretor_carnaval', label: 'Diretor de Carnaval', peso: 1 }
+      { tipo: 'diretor_carnaval', label: 'Diretor de Carnaval', peso: 2 },
+      { tipo: 'interprete', label: 'Intérprete', peso: 1 }
     ]
   },
   {
@@ -111,9 +112,10 @@ export const QUESITOS_CONFIG = [
     nome: 'Comissão de Frente',
     nomeCompleto: 'Comissão de Frente',
     icone: '🎭',
-    formulaLabel: 'Geral do Coreógrafo (peso 1)',
+    formulaLabel: 'Coreógrafo (peso 2) + Carnavalesco (peso 1) ÷ 3',
     componentes: [
-      { tipo: 'coreografo', label: 'Coreógrafo', peso: 1 }
+      { tipo: 'coreografo', label: 'Coreógrafo', peso: 2 },
+      { tipo: 'carnavalesco', label: 'Carnavalesco', peso: 1 }
     ]
   },
   {

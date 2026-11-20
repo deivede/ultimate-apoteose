@@ -21,12 +21,12 @@ function getCardTraitPills(card, bonusInfo) {
     let pts = 0;
     styleBonuses.forEach((b) => {
       if (b.value && b.value.toLowerCase().trim() === normTrait) {
-        pts += b.points || 1;
+        pts += b.points !== undefined ? b.points : 1;
       } else if (
-        b.type === 'estilo_samba' &&
+        (b.type === 'estilo_samba' || b.type === 'conflito_estilo_samba') &&
         normTrait === (card.estilo || '').toLowerCase().trim()
       ) {
-        pts += b.points || 1;
+        pts += b.points !== undefined ? b.points : 1;
       }
     });
     pills.push({
@@ -145,10 +145,14 @@ export default function DeckSlot({
             <div className="slot-side-left">
               {displayGeral !== null && (
                 <span
-                  className="slot-geral-number"
+                  className={`slot-geral-number ${
+                    bonusInfo && bonusInfo.bonusTotal < 0 ? 'slot-geral-penalty' : ''
+                  }`}
                   title={
-                    bonusInfo && bonusInfo.bonusTotal > 0
-                      ? `Base: ${bonusInfo.baseGeral} | Bônus: +${bonusInfo.bonusTotal}`
+                    bonusInfo && bonusInfo.bonusTotal !== 0
+                      ? `Base: ${bonusInfo.baseGeral} | Ajuste: ${
+                          bonusInfo.bonusTotal > 0 ? `+${bonusInfo.bonusTotal}` : bonusInfo.bonusTotal
+                        }`
                       : `Geral: ${displayGeral}`
                   }
                 >
@@ -171,8 +175,10 @@ export default function DeckSlot({
               {traitPills.map((pill, idx) => (
                 <div key={idx} className="deck-trait-pill">
                   <span className="trait-label">{pill.label}</span>
-                  {pill.bonus > 0 && (
-                    <span className="trait-bonus">+{pill.bonus}</span>
+                  {pill.bonus !== 0 && (
+                    <span className={pill.bonus > 0 ? 'trait-bonus' : 'trait-penalty'}>
+                      {pill.bonus > 0 ? `+${pill.bonus}` : pill.bonus}
+                    </span>
                   )}
                 </div>
               ))}

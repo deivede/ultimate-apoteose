@@ -2807,6 +2807,10 @@
   letter-spacing: -1.5px;
 }
 
+.slot-geral-number.slot-geral-penalty {
+  color: #dc2626;
+}
+
 .slot-card-frame.filled-frame {
   width: 102px;
   height: 144px;
@@ -2847,6 +2851,12 @@
   font-size: 11px;
   font-weight: 800;
   color: #2563eb;
+}
+
+.trait-penalty {
+  font-size: 11px;
+  font-weight: 800;
+  color: #dc2626;
 }
 
 /* ==========================================================================
