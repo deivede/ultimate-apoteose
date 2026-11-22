@@ -2,11 +2,12 @@
 Módulo responsável pelo cálculo das sinergias e bônus de Geral do deck.
 
 Regras:
-1. Para cada outra carta no deck que compartilha escola (+1 pt no Geral),
+1. Para cada outra carta no deck que compartilha escola (+1 pt no Geral, ou +2 pt para
+   a escola com menos integrantes em sinergia quando houver múltiplas escolas),
    respeitando as restrições de Samba (só bonifica Intérprete) e Enredo (só bonifica Carnavalesco).
-2. Carnavalesco alinhado com estilo visual e estética da Escola (+1 pt cada)
-   e congruências temáticas/visuais com o Enredo (+1 pt cada).
-3. Intérprete alinhado com o estilo do Samba-Enredo (+1 pt).
+2. Carnavalesco alinhado com estilo visual/estética da Escola e estilo/enfoque do Enredo
+   (+1 pt se compatível, -1 pt se conflitante).
+3. Intérprete alinhado com o estilo do Samba-Enredo (+1 pt se compatível, -1 pt se conflitante).
 """
 import unicodedata
 
@@ -47,6 +48,42 @@ def get_card_schools(card):
     return card.get('escolas', []) or []
 
 
+def _encontrar_escola_comum(schools_a, schools_b):
+    """
+    Retorna o primeiro nome de escola presente em ambas as listas (comparação normalizada).
+    """
+    norm_b = {normalize_str(s) for s in schools_b if s}
+    for school in schools_a:
+        if school and normalize_str(school) in norm_b:
+            return school
+    return None
+
+
+def _listar_pares_escola(card, deck):
+    """
+    Retorna pares (other_card, escola_em_comum) elegíveis para sinergia de escola com `card`.
+    """
+    card_schools = get_card_schools(card)
+    if not card_schools:
+        return []
+
+    pares = []
+    for other_card in deck.values():
+        if not other_card or other_card.get('uid') == card.get('uid'):
+            continue
+        # Samba só bonifica Intérprete; Enredo só bonifica Carnavalesco
+        if other_card.get('tipo') == 'samba' and card.get('tipo') != 'interprete':
+            continue
+        if other_card.get('tipo') == 'enredo' and card.get('tipo') != 'carnavalesco':
+            continue
+
+        common = _encontrar_escola_comum(card_schools, get_card_schools(other_card))
+        if common:
+            pares.append((other_card, common))
+
+    return pares
+
+
 def obter_escola_minoritaria_sinergia(deck):
     """
     Se mais de uma escola estiver provocando sinergia no deck, retorna o nome normalizado
@@ -57,47 +94,92 @@ def obter_escola_minoritaria_sinergia(deck):
 
     school_members = {}
 
-    for _, card_a in deck.items():
+    for card_a in deck.values():
         if not card_a or card_a.get('geral') is None:
             continue
-        schools_a = get_card_schools(card_a)
-        if not schools_a:
-            continue
-
-        for _, card_b in deck.items():
-            if not card_b or card_b.get('uid') == card_a.get('uid'):
-                continue
-            if card_b.get('tipo') == 'samba' and card_a.get('tipo') != 'interprete':
-                continue
-            if card_b.get('tipo') == 'enredo' and card_a.get('tipo') != 'carnavalesco':
-                continue
-
-            schools_b = get_card_schools(card_b)
-            common = None
-            for ms in schools_a:
-                for os_name in schools_b:
-                    if normalize_str(ms) == normalize_str(os_name):
-                        common = ms
-                        break
-                if common:
-                    break
-
-            if common:
-                norm_school = normalize_str(common)
-                if norm_school not in school_members:
-                    school_members[norm_school] = set()
-                school_members[norm_school].add(card_a.get('uid') or card_a.get('nome'))
-                school_members[norm_school].add(card_b.get('uid') or card_b.get('nome'))
+        for card_b, common in _listar_pares_escola(card_a, deck):
+            norm_school = normalize_str(common)
+            members = school_members.setdefault(norm_school, set())
+            members.add(card_a.get('uid') or card_a.get('nome'))
+            members.add(card_b.get('uid') or card_b.get('nome'))
 
     if len(school_members) <= 1:
         return None
 
-    counts = [(s, len(members)) for s, members in school_members.items()]
-    min_count = min(c for _, c in counts)
-    min_schools = [s for s, c in counts if c == min_count]
+    # Retorna a escola com menos integrantes; em caso de empate, a primeira encontrada
+    return min(school_members, key=lambda s: len(school_members[s]))
 
-    # Retorna a escola com menos integrantes; em caso de empate, a primeira a ter gerado sinergia
-    return min_schools[0]
+
+def _avaliar_estilo(card_val, target_val, ok_type, err_type, ok_desc, err_desc):
+    """
+    Avalia compatibilidade entre dois valores de estilo e retorna o dicionário de bônus (+1) ou conflito (-1).
+    """
+    if not card_val or not target_val:
+        return None
+
+    is_match = match_style(target_val, card_val)
+    return {
+        'points': 1 if is_match else -1,
+        'type': ok_type if is_match else err_type,
+        'value': card_val,
+        'description': ok_desc if is_match else err_desc,
+    }
+
+
+def _calcular_bonus_estilo(card, deck):
+    """
+    Calcula os bônus/conflitos de estilo para Carnavalesco (vs Escola/Enredo) e Intérprete (vs Samba).
+    """
+    bonuses = []
+    tipo = card.get('tipo')
+
+    if tipo == 'carnavalesco':
+        escola = deck.get('escola')
+        enredo = deck.get('enredo')
+        c1, c2, c3 = card.get('estilo'), card.get('estilo2'), card.get('estilo3')
+
+        regras = []
+        if escola:
+            e_nome = escola.get('nome')
+            regras.extend([
+                (c1, escola.get('estilo'), 'estilo_escola', 'conflito_estilo_escola',
+                 f'Harmonia de Estilo com a Escola ({e_nome}): "{c1}" compatível com "{escola.get("estilo")}"',
+                 f'Conflito de Estilo com a Escola ({e_nome}): "{c1}" diferente de "{escola.get("estilo")}"'),
+                (c2, escola.get('estilo2'), 'estilo_escola', 'conflito_estilo_escola',
+                 f'Harmonia Estética com a Escola ({e_nome}): "{c2}" compatível com "{escola.get("estilo2")}"',
+                 f'Conflito Estético com a Escola ({e_nome}): "{c2}" diferente de "{escola.get("estilo2")}"'),
+            ])
+        if enredo:
+            en_nome = enredo.get('nome')
+            regras.extend([
+                (c1, enredo.get('estilo'), 'congruencia_enredo', 'conflito_estilo_enredo',
+                 f'Congruência de Estilo com Enredo ("{en_nome}"): "{c1}"',
+                 f'Conflito de Estilo com Enredo ("{en_nome}"): "{c1}" diferente de "{enredo.get("estilo")}"'),
+                (c3, enredo.get('estilo2'), 'congruencia_enredo', 'conflito_estilo_enredo',
+                 f'Congruência Temática com Enredo ("{en_nome}"): "{c3}"',
+                 f'Conflito Temático com Enredo ("{en_nome}"): "{c3}" diferente de "{enredo.get("estilo2")}"'),
+            ])
+
+        for regra in regras:
+            item = _avaliar_estilo(*regra)
+            if item:
+                bonuses.append(item)
+
+    elif tipo == 'interprete' and card.get('estilo'):
+        samba = deck.get('samba')
+        if samba and samba.get('estilo'):
+            c_est = card.get('estilo')
+            s_est = samba.get('estilo')
+            item = _avaliar_estilo(
+                c_est, s_est,
+                'estilo_samba', 'conflito_estilo_samba',
+                f'Harmonia de Estilo com Samba-Enredo: "{c_est}"',
+                f'Conflito de Estilo com Samba-Enredo: "{c_est}" diferente de "{s_est}"',
+            )
+            if item:
+                bonuses.append(item)
+
+    return bonuses
 
 
 def calcular_bonus_carta(card, deck, minority_school=None):
@@ -109,170 +191,28 @@ def calcular_bonus_carta(card, deck, minority_school=None):
         return None
 
     base_geral = int(card['geral'])
-    card_schools = get_card_schools(card)
-    school_bonuses = []
-    style_bonuses = []
-
     if minority_school is None:
         minority_school = obter_escola_minoritaria_sinergia(deck)
 
-    # 1. Bônus de Escola
-    if card_schools:
-        for _, other_card in deck.items():
-            if not other_card or other_card.get('uid') == card.get('uid'):
-                continue
+    school_bonuses = []
+    for other_card, common in _listar_pares_escola(card, deck):
+        is_minority_boost = (
+            minority_school is not None and normalize_str(common) == minority_school
+        )
+        school_bonuses.append({
+            'points': 2 if is_minority_boost else 1,
+            'type': 'escola',
+            'school': common,
+            'isMinorityBoost': is_minority_boost,
+            'partnerName': other_card.get('nome') or other_card.get('nomeCarta'),
+            'partnerTipo': other_card.get('tipoLabel'),
+        })
 
-            # Regra: Carta Samba só aumenta bônus do Intérprete
-            if other_card.get('tipo') == 'samba' and card.get('tipo') != 'interprete':
-                continue
-
-            # Regra: Carta Enredo só aumenta bônus do Carnavalesco
-            if other_card.get('tipo') == 'enredo' and card.get('tipo') != 'carnavalesco':
-                continue
-
-            other_schools = get_card_schools(other_card)
-            common = None
-            for ms in card_schools:
-                for os_name in other_schools:
-                    if normalize_str(ms) == normalize_str(os_name):
-                        common = ms
-                        break
-                if common:
-                    break
-
-            if common:
-                is_minority_boost = (
-                    minority_school is not None and normalize_str(common) == minority_school
-                )
-                pts = 2 if is_minority_boost else 1
-                school_bonuses.append({
-                    'points': pts,
-                    'type': 'escola',
-                    'school': common,
-                    'isMinorityBoost': is_minority_boost,
-                    'partnerName': other_card.get('nome') or other_card.get('nomeCarta'),
-                    'partnerTipo': other_card.get('tipoLabel'),
-                })
-
-    # 2. Bônus do Carnavalesco (Harmonia com Escola e Congruências com Enredo)
-    if card.get('tipo') == 'carnavalesco':
-        c_estilo = card.get('estilo')
-        c_estilo2 = card.get('estilo2')
-        c_estilo3 = card.get('estilo3')
-        escola_card = deck.get('escola')
-        enredo_card = deck.get('enredo')
-
-        # Harmonia / Conflito com a Escola (Estilo Visual e Porte/Estética)
-        if escola_card:
-            if c_estilo and escola_card.get('estilo'):
-                if match_style(escola_card.get('estilo'), c_estilo):
-                    style_bonuses.append({
-                        'points': 1,
-                        'type': 'estilo_escola',
-                        'value': c_estilo,
-                        'description': (
-                            f'Harmonia de Estilo com a Escola ({escola_card.get("nome")}): '
-                            f'"{c_estilo}" compatível com "{escola_card.get("estilo")}"'
-                        ),
-                    })
-                else:
-                    style_bonuses.append({
-                        'points': -1,
-                        'type': 'conflito_estilo_escola',
-                        'value': c_estilo,
-                        'description': (
-                            f'Conflito de Estilo com a Escola ({escola_card.get("nome")}): '
-                            f'"{c_estilo}" diferente de "{escola_card.get("estilo")}"'
-                        ),
-                    })
-
-            if c_estilo2 and escola_card.get('estilo2'):
-                if match_style(escola_card.get('estilo2'), c_estilo2):
-                    style_bonuses.append({
-                        'points': 1,
-                        'type': 'estilo_escola',
-                        'value': c_estilo2,
-                        'description': (
-                            f'Harmonia Estética com a Escola ({escola_card.get("nome")}): '
-                            f'"{c_estilo2}" compatível com "{escola_card.get("estilo2")}"'
-                        ),
-                    })
-                else:
-                    style_bonuses.append({
-                        'points': -1,
-                        'type': 'conflito_estilo_escola',
-                        'value': c_estilo2,
-                        'description': (
-                            f'Conflito Estético com a Escola ({escola_card.get("nome")}): '
-                            f'"{c_estilo2}" diferente de "{escola_card.get("estilo2")}"'
-                        ),
-                    })
-
-        # Congruências / Conflitos com a carta Enredo: +1 ponto por congruência, -1 se diferente
-        if enredo_card:
-            if c_estilo and enredo_card.get('estilo'):
-                if match_style(enredo_card.get('estilo'), c_estilo):
-                    style_bonuses.append({
-                        'points': 1,
-                        'type': 'congruencia_enredo',
-                        'value': c_estilo,
-                        'description': f'Congruência de Estilo com Enredo ("{enredo_card.get("nome")}"): "{c_estilo}"',
-                    })
-                else:
-                    style_bonuses.append({
-                        'points': -1,
-                        'type': 'conflito_estilo_enredo',
-                        'value': c_estilo,
-                        'description': (
-                            f'Conflito de Estilo com Enredo ("{enredo_card.get("nome")}"): '
-                            f'"{c_estilo}" diferente de "{enredo_card.get("estilo")}"'
-                        ),
-                    })
-
-            if c_estilo3 and enredo_card.get('estilo2'):
-                if match_style(enredo_card.get('estilo2'), c_estilo3):
-                    style_bonuses.append({
-                        'points': 1,
-                        'type': 'congruencia_enredo',
-                        'value': c_estilo3,
-                        'description': f'Congruência Temática com Enredo ("{enredo_card.get("nome")}"): "{c_estilo3}"',
-                    })
-                else:
-                    style_bonuses.append({
-                        'points': -1,
-                        'type': 'conflito_estilo_enredo',
-                        'value': c_estilo3,
-                        'description': (
-                            f'Conflito Temático com Enredo ("{enredo_card.get("nome")}"): '
-                            f'"{c_estilo3}" diferente de "{enredo_card.get("estilo2")}"'
-                        ),
-                    })
-
-    # 3. Bônus / Conflito do Intérprete (Harmonia ou divergência com o Samba-Enredo)
-    if card.get('tipo') == 'interprete' and card.get('estilo'):
-        samba_card = deck.get('samba')
-        if samba_card and samba_card.get('estilo'):
-            if match_style(samba_card.get('estilo'), card.get('estilo')):
-                style_bonuses.append({
-                    'points': 1,
-                    'type': 'estilo_samba',
-                    'value': card.get('estilo'),
-                    'description': f'Harmonia de Estilo com Samba-Enredo: "{card.get("estilo")}"',
-                })
-            else:
-                style_bonuses.append({
-                    'points': -1,
-                    'type': 'conflito_estilo_samba',
-                    'value': card.get('estilo'),
-                    'description': (
-                        f'Conflito de Estilo com Samba-Enredo: '
-                        f'"{card.get("estilo")}" diferente de "{samba_card.get("estilo")}"'
-                    ),
-                })
-
-    school_points = sum(sb['points'] for sb in school_bonuses)
-    style_points = sum(sb['points'] for sb in style_bonuses)
-    bonus_total = school_points + style_points
+    style_bonuses = _calcular_bonus_estilo(card, deck)
+    bonus_total = (
+        sum(sb['points'] for sb in school_bonuses)
+        + sum(sb['points'] for sb in style_bonuses)
+    )
 
     return {
         'baseGeral': base_geral,
@@ -280,7 +220,7 @@ def calcular_bonus_carta(card, deck, minority_school=None):
         'finalGeral': base_geral + bonus_total,
         'schoolBonuses': school_bonuses,
         'styleBonuses': style_bonuses,
-        'styleBonus': style_bonuses[0] if len(style_bonuses) == 1 else (style_bonuses if style_bonuses else None),
+        'styleBonus': style_bonuses[0] if len(style_bonuses) == 1 else (style_bonuses or None),
     }
 
 
@@ -289,12 +229,11 @@ def calcular_sinergias_deck(deck):
     Calcula os bônus de sinergia para todas as cartas equipadas no deck.
     Retorna um dicionário com os resultados por carta e o total de pontos de sinergia.
     """
-    results = {}
-    total_synergy = 0
-
     if not isinstance(deck, dict):
         return {'cards': {}, 'totalSynergyPoints': 0}
 
+    results = {}
+    total_synergy = 0
     minority_school = obter_escola_minoritaria_sinergia(deck)
 
     for slot_tipo, card in deck.items():
@@ -303,8 +242,7 @@ def calcular_sinergias_deck(deck):
             continue
 
         total_synergy += card_result['bonusTotal']
-        uid_key = card.get('uid', slot_tipo)
-        results[uid_key] = card_result
+        results[card.get('uid', slot_tipo)] = card_result
 
     return {
         'cards': results,

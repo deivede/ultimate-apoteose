@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
+
 class Item(db.Model):
     __tablename__ = 'items'
 
@@ -21,43 +22,40 @@ class Item(db.Model):
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
 
+
 # ==================== TABELAS DE JUNÇÃO N:N ====================
 
-carnavalesco_escolas = db.Table(
-    'CarnavalescoEscolas',
-    db.Column('carnavalesco_id', db.Integer, db.ForeignKey('CartaCarnavalesco.id'), primary_key=True),
-    db.Column('escola_id', db.Integer, db.ForeignKey('CartaEscola.id'), primary_key=True)
-)
+def _criar_tabela_juncao_escola(nome_tabela, col_fk, fk_target):
+    return db.Table(
+        nome_tabela,
+        db.Column(col_fk, db.Integer, db.ForeignKey(fk_target), primary_key=True),
+        db.Column('escola_id', db.Integer, db.ForeignKey('CartaEscola.id'), primary_key=True),
+    )
 
-interprete_escolas = db.Table(
-    'InterpreteEscolas',
-    db.Column('interprete_id', db.Integer, db.ForeignKey('CartaInterprete.id'), primary_key=True),
-    db.Column('escola_id', db.Integer, db.ForeignKey('CartaEscola.id'), primary_key=True)
-)
 
-coreografo_escolas = db.Table(
-    'CoreografoEscolas',
-    db.Column('coreografo_id', db.Integer, db.ForeignKey('CartaCoreografo.id'), primary_key=True),
-    db.Column('escola_id', db.Integer, db.ForeignKey('CartaEscola.id'), primary_key=True)
-)
+carnavalesco_escolas = _criar_tabela_juncao_escola('CarnavalescoEscolas', 'carnavalesco_id', 'CartaCarnavalesco.id')
+interprete_escolas = _criar_tabela_juncao_escola('InterpreteEscolas', 'interprete_id', 'CartaInterprete.id')
+coreografo_escolas = _criar_tabela_juncao_escola('CoreografoEscolas', 'coreografo_id', 'CartaCoreografo.id')
+mestre_bateria_escolas = _criar_tabela_juncao_escola('MestreBateriaEscolas', 'mestre_id', 'CartaMestreBateria.id')
+diretor_carnaval_escolas = _criar_tabela_juncao_escola('DiretorCarnavalEscolas', 'diretor_id', 'CartaDiretorCarnaval.id')
+casal_mspb_escolas = _criar_tabela_juncao_escola('CasalMSPBEscolas', 'casal_id', 'CartaCasalMSPB.id')
 
-mestre_bateria_escolas = db.Table(
-    'MestreBateriaEscolas',
-    db.Column('mestre_id', db.Integer, db.ForeignKey('CartaMestreBateria.id'), primary_key=True),
-    db.Column('escola_id', db.Integer, db.ForeignKey('CartaEscola.id'), primary_key=True)
-)
 
-diretor_carnaval_escolas = db.Table(
-    'DiretorCarnavalEscolas',
-    db.Column('diretor_id', db.Integer, db.ForeignKey('CartaDiretorCarnaval.id'), primary_key=True),
-    db.Column('escola_id', db.Integer, db.ForeignKey('CartaEscola.id'), primary_key=True)
-)
+# ==================== MIXIN BASE PARA PROFISSIONAIS ====================
 
-casal_mspb_escolas = db.Table(
-    'CasalMSPBEscolas',
-    db.Column('casal_id', db.Integer, db.ForeignKey('CartaCasalMSPB.id'), primary_key=True),
-    db.Column('escola_id', db.Integer, db.ForeignKey('CartaEscola.id'), primary_key=True)
-)
+class ProfissionalBaseMixin:
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    nome = db.Column(db.String(150), nullable=False)
+    Geral = db.Column(db.Integer, nullable=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'nome': self.nome,
+            'Geral': self.Geral,
+            'escolas': [e.nomeCarta for e in self.escolas],
+        }
+
 
 # ==================== MODELOS ====================
 
@@ -82,12 +80,10 @@ class CartaEscola(db.Model):
             'estilo2': self.estilo2
         }
 
-class CartaCarnavalesco(db.Model):
+
+class CartaCarnavalesco(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaCarnavalesco'
 
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    nome = db.Column(db.String(150), nullable=False)
-    Geral = db.Column(db.Integer, nullable=True)
     estilo = db.Column(db.String(20), nullable=True)
     estilo2 = db.Column(db.String(30), nullable=True)
     estilo3 = db.Column(db.String(30), nullable=True)
@@ -102,15 +98,14 @@ class CartaCarnavalesco(db.Model):
                               backref=db.backref('carnavalescos', lazy=True))
 
     def to_dict(self):
-        return {
-            'id': self.id,
-            'nome': self.nome,
-            'Geral': self.Geral,
+        data = super().to_dict()
+        data.update({
             'estilo': self.estilo,
             'estilo2': self.estilo2,
             'estilo3': self.estilo3,
-            'escolas': [e.nomeCarta for e in self.escolas]
-        }
+        })
+        return data
+
 
 class CartaEnredo(db.Model):
     __tablename__ = 'CartaEnredo'
@@ -135,6 +130,7 @@ class CartaEnredo(db.Model):
             'escola': self.escola
         }
 
+
 class CartaSamba(db.Model):
     __tablename__ = 'CartaSamba'
 
@@ -155,12 +151,10 @@ class CartaSamba(db.Model):
             'escola': self.escola
         }
 
-class CartaInterprete(db.Model):
+
+class CartaInterprete(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaInterprete'
 
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    nome = db.Column(db.String(150), nullable=False)
-    Geral = db.Column(db.Integer, nullable=True)
     estilo = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
@@ -171,82 +165,34 @@ class CartaInterprete(db.Model):
                               backref=db.backref('interpretes', lazy=True))
 
     def to_dict(self):
-        return {
-            'id': self.id,
-            'nome': self.nome,
-            'Geral': self.Geral,
-            'estilo': self.estilo,
-            'escolas': [e.nomeCarta for e in self.escolas]
-        }
+        data = super().to_dict()
+        data['estilo'] = self.estilo
+        return data
 
-class CartaCoreografo(db.Model):
+
+class CartaCoreografo(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaCoreografo'
-
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    nome = db.Column(db.String(150), nullable=False)
-    Geral = db.Column(db.Integer, nullable=True)
 
     escolas = db.relationship('CartaEscola', secondary=coreografo_escolas, lazy='subquery',
                               backref=db.backref('coreografos', lazy=True))
 
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'nome': self.nome,
-            'Geral': self.Geral,
-            'escolas': [e.nomeCarta for e in self.escolas]
-        }
 
-class CartaMestreBateria(db.Model):
+class CartaMestreBateria(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaMestreBateria'
-
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    nome = db.Column(db.String(150), nullable=False)
-    Geral = db.Column(db.Integer, nullable=True)
 
     escolas = db.relationship('CartaEscola', secondary=mestre_bateria_escolas, lazy='subquery',
                               backref=db.backref('mestres_bateria', lazy=True))
 
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'nome': self.nome,
-            'Geral': self.Geral,
-            'escolas': [e.nomeCarta for e in self.escolas]
-        }
 
-class CartaDiretorCarnaval(db.Model):
+class CartaDiretorCarnaval(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaDiretorCarnaval'
-
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    nome = db.Column(db.String(150), nullable=False)
-    Geral = db.Column(db.Integer, nullable=True)
 
     escolas = db.relationship('CartaEscola', secondary=diretor_carnaval_escolas, lazy='subquery',
                               backref=db.backref('diretores_carnaval', lazy=True))
 
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'nome': self.nome,
-            'Geral': self.Geral,
-            'escolas': [e.nomeCarta for e in self.escolas]
-        }
 
-class CartaCasalMSPB(db.Model):
+class CartaCasalMSPB(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaCasalMSPB'
-
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    nome = db.Column(db.String(150), nullable=False)
-    Geral = db.Column(db.Integer, nullable=True)
 
     escolas = db.relationship('CartaEscola', secondary=casal_mspb_escolas, lazy='subquery',
                               backref=db.backref('casais_mspb', lazy=True))
-
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'nome': self.nome,
-            'Geral': self.Geral,
-            'escolas': [e.nomeCarta for e in self.escolas]
-        }
