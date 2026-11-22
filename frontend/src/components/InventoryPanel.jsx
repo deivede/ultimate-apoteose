@@ -111,7 +111,6 @@ export default function InventoryPanel({
                 key={card.uid}
                 card={card}
                 isEquipped={false}
-                onEquip={onEquipCard}
                 onUnequip={onUnequipCard}
               />
             ))}

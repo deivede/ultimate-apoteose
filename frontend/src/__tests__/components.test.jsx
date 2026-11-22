@@ -37,16 +37,23 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     const htmlBase = renderToStaticMarkup(<CardItem card={card} isEquipped={false} />);
     expect(htmlBase).toContain('playing-card');
     expect(htmlBase).toContain('generic-logo-svg');
+    expect(htmlBase).toContain('prof-role-badge');
+    expect(htmlBase).toContain('🎨');
+    expect(htmlBase).toContain('card-back-geral-bar');
+    expect(htmlBase).toContain('GERAL');
+    expect(htmlBase).toContain('84');
     expect(htmlBase).toContain('Leandro Vieira');
   });
 
-  it('DeckSlot renderiza moldura vazia e estado preenchido com Geral e Características ao lado', () => {
+  it('DeckSlot renderiza moldura vazia com ícone dourado e estado preenchido com escudo de Geral sem numeração #', () => {
     const slotConfig = SLOTS_CONFIG[1]; // Carnavalesco
     const emptyHtml = renderToStaticMarkup(
       <DeckSlot slotConfig={slotConfig} equippedCard={null} />
     );
     expect(emptyHtml).toContain('CARNAVALESCO');
     expect(emptyHtml).toContain('empty-card-outline');
+    expect(emptyHtml).toContain('slot-empty-role-icon');
+    expect(emptyHtml).not.toContain('#2');
 
     const bonusInfo = {
       hasGeral: true,
@@ -73,9 +80,11 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
       />
     );
     expect(filledHtml).toContain('Edson Pereira');
+    expect(filledHtml).toContain('slot-geral-shield');
     expect(filledHtml).toContain('82');
     expect(filledHtml).toContain('Moderno');
     expect(filledHtml).toContain('+1');
+    expect(filledHtml).not.toContain('#2');
   });
 
   it('DeckBoard renderiza máscara de carnaval, botões e os 9 slots com sinergias laterais', () => {

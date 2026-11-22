@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react';
 import dns from 'node:dns';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 // Força resolução IPv4 primeiro no Windows para evitar falha localhost -> ::1 (IPv6)
@@ -24,28 +23,6 @@ const SLOTS_META = [
   { tipo: 'casal_mspb', tipoLabel: 'Mestre-Sala e Porta-Bandeira', icone: '💃🕺', ordem: 9, isProfissional: true, descricao: 'Defensores do pavilhão oficial da escola' }
 ];
 
-let flaskSpawnAttempted = false;
-
-function tryAutoStartFlask() {
-  if (flaskSpawnAttempted) return;
-  flaskSpawnAttempted = true;
-  try {
-    const rootDir = path.resolve(__dirname, '..');
-    const pythonExe = path.resolve(rootDir, 'venv/Scripts/python.exe');
-    const appPy = path.resolve(rootDir, 'backend/app.py');
-    if (fs.existsSync(pythonExe) && fs.existsSync(appPy)) {
-      const child = spawn(pythonExe, [appPy], {
-        cwd: rootDir,
-        detached: true,
-        stdio: 'ignore'
-      });
-      child.unref();
-    }
-  } catch {
-    // fallback silencioso caso não consiga iniciar o processo
-  }
-}
-
 function loadCatalogoFallback() {
   try {
     return JSON.parse(fs.readFileSync(catalogoPath, 'utf-8'));
@@ -64,7 +41,7 @@ function gerarSorteioFallback() {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    inventory.push(...pool.slice(0, Math.min(3, pool.length)));
+    inventory.push(...pool.slice(0, Math.min(5, pool.length)));
   }
 
   return {
@@ -93,9 +70,6 @@ export default defineConfig({
         proxyTimeout: 4000,
         configure: (proxy) => {
           proxy.on('error', (_err, req, res) => {
-            // Tenta subir o backend Flask automaticamente em background se estiver parado
-            tryAutoStartFlask();
-
             if (!res || res.writableEnded) return;
 
             const url = req.url || '';

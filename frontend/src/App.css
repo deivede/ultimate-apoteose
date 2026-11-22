@@ -2506,10 +2506,42 @@
   transform: rotateY(180deg);
   background: linear-gradient(180deg, #f7e4a3 0%, #ebd078 100%);
   border: 1.5px solid #b4831f;
-  padding: 22px 6px 6px;
+  padding: 6px 6px 6px;
   justify-content: flex-start;
   align-items: stretch;
+  gap: 4px;
   overflow: hidden;
+}
+
+/* Mostrador de Geral na parte superior do verso da carta */
+.card-back-geral-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  align-self: flex-start;
+  background: #111827;
+  border: 1px solid #b4831f;
+  border-radius: 999px;
+  padding: 2px 7px;
+  min-height: 17px;
+  max-width: calc(100% - 22px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.card-back-geral-label {
+  font-size: 6.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #fde68a;
+  line-height: 1;
+}
+
+.card-back-geral-value {
+  font-size: 10px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1;
 }
 
 /* Botão Flip no Canto Superior Direito da Carta */
@@ -2544,13 +2576,18 @@
 /* Conteúdo do Verso da Carta (Estilos e Escolas) */
 .card-back-content {
   width: 100%;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 5px;
   overflow-y: auto;
   padding-right: 1px;
   text-align: left;
+}
+
+.btn-card-flip-back + .card-back-content {
+  padding-top: 16px;
 }
 
 .card-back-content::-webkit-scrollbar {
@@ -2630,6 +2667,34 @@
   height: 64px;
   display: block;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
+}
+
+.prof-avatar-composite {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.prof-role-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #b4831f;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .playing-card-name-wrap {
@@ -2753,7 +2818,22 @@
   border: 1.5px solid #eca345;
   border-radius: 6px;
   background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: all 0.18s ease;
+}
+
+.slot-empty-role-icon {
+  width: 46px;
+  height: 46px;
+  opacity: 0.82;
+  transition: transform 0.18s ease, stroke 0.18s ease, opacity 0.18s ease;
+}
+
+.deck-slot:hover .slot-empty-role-icon {
+  opacity: 1;
+  transform: scale(1.06);
 }
 
 .deck-slot.slot-drag-accept {
@@ -2766,6 +2846,11 @@
   border-width: 2px;
   background: rgba(22, 163, 74, 0.08);
   transform: scale(1.05);
+}
+
+.deck-slot.slot-drag-accept .slot-empty-role-icon {
+  stroke: #16a34a;
+  opacity: 1;
 }
 
 .deck-slot.slot-drag-reject {
@@ -2799,12 +2884,35 @@
   padding-right: 4px;
 }
 
+.slot-geral-shield {
+  position: relative;
+  width: 60px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 6px;
+  filter: drop-shadow(0 2px 4px rgba(180, 83, 9, 0.25));
+}
+
+.slot-geral-shield-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .slot-geral-number {
-  font-size: 44px;
-  font-weight: 800;
-  color: #16a34a;
+  position: relative;
+  z-index: 1;
+  font-size: 28px;
+  font-weight: 900;
+  color: #15803d;
   line-height: 1;
-  letter-spacing: -1.5px;
+  letter-spacing: -1px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .slot-geral-number.slot-geral-penalty {

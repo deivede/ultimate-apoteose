@@ -66,7 +66,10 @@ describe('apuracao.js - Motor de Apuração dos 10 Quesitos e 40 Jurados', () =>
     // Alegoria = (84 * 2 + 78 * 1) / 3 = 246 / 3 = 82
     expect(res.mediasPorQuesito.alegoria).toBe(82);
     expect(res.mediasPorQuesito.enredo).toBe(84);
-    expect(res.mediasPorQuesito.evolucao).toBe(78);
+    // Evolução = (Diretor 78 * 2 + Intérprete vazio 72 * 1) / 3 = 228 / 3 = 76
+    expect(res.mediasPorQuesito.evolucao).toBe(76);
+    // Comissão de Frente = (Coreógrafo vazio 72 * 2 + Carnavalesco 84 * 1) / 3 = 228 / 3 = 76
+    expect(res.mediasPorQuesito.comissao_frente).toBe(76);
   });
 
   it('gerarApuracaoCompleta avalia as 12 escolas nos 40 jurados e ordena a classificação final', () => {

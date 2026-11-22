@@ -5,7 +5,7 @@ import ApuracaoModal from './components/ApuracaoModal';
 import catalogoFallback from './data/catalogoFallback.json';
 import './App.css';
 
-// Sorteia localmente 3 cartas aleatórias de cada um dos 9 tipos a partir do catálogo
+// Sorteia localmente 5 cartas aleatórias de cada um dos 9 tipos a partir do catálogo
 function sortearInventarioLocal(catalogo, slots) {
   const resultado = [];
   slots.forEach((slot) => {
@@ -17,7 +17,7 @@ function sortearInventarioLocal(catalogo, slots) {
       lista[i] = lista[j];
       lista[j] = tmp;
     }
-    const escolhidas = lista.slice(0, Math.min(3, lista.length));
+    const escolhidas = lista.slice(0, Math.min(5, lista.length));
     resultado.push(...escolhidas);
   });
   return resultado;
@@ -63,7 +63,7 @@ export default function App() {
     }, 3500);
   }, []);
 
-  // Fetch 3 random cards for each of the 9 types from the Flask API (with local fallback)
+  // Fetch 5 random cards for each of the 9 types from the Flask API (with local fallback)
   const fetchSorteio = useCallback(async () => {
     setLoading(true);
     try {
@@ -97,7 +97,7 @@ export default function App() {
         casal_mspb: null
       });
       setLoading(false);
-      showToast('🎲 27 cartas sorteadas com sucesso! (3 de cada tipo)', 'success');
+      showToast('🎲 45 cartas sorteadas com sucesso! (5 de cada tipo)', 'success');
     }
   }, [showToast]);
 
@@ -258,7 +258,7 @@ export default function App() {
             onClick={fetchSorteio}
             disabled={loading}
           >
-            {loading ? '⏳ Sorteando...' : '🎲 Novo Sorteio (3 por tipo)'}
+            {loading ? '⏳ Sorteando...' : '🎲 Novo Sorteio (5 por tipo)'}
           </button>
         </div>
       </header>

@@ -98,18 +98,18 @@ export function sortearDecksMaquina(deckJogador, catalogoCompleto, slotsConfig) 
       casal_mspb: null
     };
 
-    // Sorteia 3 cartas de cada tipo (como no inventário do jogador) e escolhe 1 para equipar
+    // Sorteia 5 cartas de cada tipo (como no inventário do jogador) e escolhe 1 para equipar
     const outrosTipos = tipos.filter((t) => t !== 'escola');
     outrosTipos.forEach((tipo) => {
       const lista = poolPorTipo[tipo];
       if (lista.length > 0) {
-        const tresOpcoes = shuffleArray(lista).slice(0, Math.min(3, lista.length));
-        // A máquina avalia as 3 opções sorteadas para aquele slot (com uma leve chance de escolha aleatória
+        const opcoesSorteadas = shuffleArray(lista).slice(0, Math.min(5, lista.length));
+        // A máquina avalia as 5 opções sorteadas para aquele slot (com uma leve chance de escolha aleatória
         // para gerar diversidade natural entre as 11 escolas da máquina)
         if (Math.random() < 0.65) {
-          let melhorCarta = tresOpcoes[0];
+          let melhorCarta = opcoesSorteadas[0];
           let melhorScore = -1;
-          tresOpcoes.forEach((candidata) => {
+          opcoesSorteadas.forEach((candidata) => {
             const deckTeste = { ...cpuDeck, [tipo]: candidata };
             const statsTeste = calculateDeckStats(deckTeste, slotsConfig);
             const score =
@@ -121,7 +121,7 @@ export function sortearDecksMaquina(deckJogador, catalogoCompleto, slotsConfig) 
           });
           cpuDeck[tipo] = melhorCarta;
         } else {
-          cpuDeck[tipo] = tresOpcoes[Math.floor(Math.random() * tresOpcoes.length)];
+          cpuDeck[tipo] = opcoesSorteadas[Math.floor(Math.random() * opcoesSorteadas.length)];
         }
       }
     });

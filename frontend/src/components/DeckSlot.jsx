@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import CardItem from './CardItem';
+import SlotRoleIcon from './SlotRoleIcon';
 
 /**
  * Monta a lista de características exibidas ao lado direito da carta no deck,
@@ -69,7 +70,7 @@ export default function DeckSlot({
   const [isDragOver, setIsDragOver] = useState(false);
   const [justSnapped, setJustSnapped] = useState(false);
 
-  const { tipo, tipoLabel, ordem } = slotConfig;
+  const { tipo, tipoLabel } = slotConfig;
   const isCompatible = draggedCard ? draggedCard.tipo === tipo : true;
 
   const handleDragOver = (e) => {
@@ -131,9 +132,8 @@ export default function DeckSlot({
       onDrop={handleDrop}
       onClick={() => !equippedCard && onSlotClick && onSlotClick(tipo)}
     >
-      {/* Topo Minimalista do Espaço */}
+      {/* Topo Minimalista do Espaço (sem numeração #1, #2...) */}
       <div className="slot-header">
-        <span className="slot-order">#{ordem}</span>
         <span className="slot-name">{tipoLabel.toUpperCase()}</span>
       </div>
 
@@ -141,13 +141,11 @@ export default function DeckSlot({
       <div className="slot-stage">
         {equippedCard ? (
           <div className="slot-filled-layout">
-            {/* Lado Esquerdo: Mostrador do Geral da Carta */}
+            {/* Lado Esquerdo: Mostrador do Geral com Moldura de Arco Côncavo Embaixo */}
             <div className="slot-side-left">
               {displayGeral !== null && (
-                <span
-                  className={`slot-geral-number ${
-                    bonusInfo && bonusInfo.bonusTotal < 0 ? 'slot-geral-penalty' : ''
-                  }`}
+                <div
+                  className="slot-geral-shield"
                   title={
                     bonusInfo && bonusInfo.bonusTotal !== 0
                       ? `Base: ${bonusInfo.baseGeral} | Ajuste: ${
@@ -156,8 +154,43 @@ export default function DeckSlot({
                       : `Geral: ${displayGeral}`
                   }
                 >
-                  {displayGeral}
-                </span>
+                  <svg
+                    className="slot-geral-shield-svg"
+                    viewBox="0 0 64 72"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id={`geralShieldGrad_${tipo}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#fffbeb" />
+                        <stop offset="55%" stopColor="#fde68a" />
+                        <stop offset="100%" stopColor="#f59e0b" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M10 3 H54 L61 11 V65 Q32 50 3 65 V11 Z"
+                      fill={`url(#geralShieldGrad_${tipo})`}
+                      stroke="#b45309"
+                      strokeWidth="2.4"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M12.5 7 H51.5 L57 13 V59.5 Q32 46.5 7 59.5 V13 Z"
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeOpacity="0.65"
+                      strokeWidth="1.2"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span
+                    className={`slot-geral-number ${
+                      bonusInfo && bonusInfo.bonusTotal < 0 ? 'slot-geral-penalty' : ''
+                    }`}
+                  >
+                    {displayGeral}
+                  </span>
+                </div>
               )}
             </div>
 
@@ -185,9 +218,11 @@ export default function DeckSlot({
             </div>
           </div>
         ) : (
-          /* Estado Vazio: Apenas o Formato da Carta de Baralho Vazio Esperando a Carta */
+          /* Estado Vazio: Formato da Carta de Baralho com Ícone da Função em Contorno Dourado */
           <div className="slot-empty-layout">
-            <div className="slot-card-frame empty-card-outline" />
+            <div className="slot-card-frame empty-card-outline">
+              <SlotRoleIcon tipo={tipo} />
+            </div>
           </div>
         )}
       </div>
