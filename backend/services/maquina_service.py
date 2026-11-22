@@ -49,15 +49,15 @@ def sortear_decks_maquina(deck_jogador=None, qtd_escolas=11, catalogo=None):
             if not pool:
                 continue
 
-            tres_opcoes = random.sample(pool, min(3, len(pool)))
+            opcoes_sorteadas = random.sample(pool, min(5, len(pool)))
 
-            # A máquina avalia as 3 opções sorteadas considerando Geral + sinergia
+            # A máquina avalia as 5 opções sorteadas considerando Geral + sinergia
             # (com leve chance de escolha aleatória para manter diversidade entre as 11 escolas)
             if random.random() < 0.65:
-                melhor_carta = tres_opcoes[0]
+                melhor_carta = opcoes_sorteadas[0]
                 melhor_score = -1.0
 
-                for candidata in tres_opcoes:
+                for candidata in opcoes_sorteadas:
                     deck_teste = dict(cpu_deck)
                     deck_teste[tipo] = candidata
                     sinergia_info = calcular_sinergias_deck(deck_teste)
@@ -70,7 +70,7 @@ def sortear_decks_maquina(deck_jogador=None, qtd_escolas=11, catalogo=None):
 
                 cpu_deck[tipo] = melhor_carta
             else:
-                cpu_deck[tipo] = random.choice(tres_opcoes)
+                cpu_deck[tipo] = random.choice(opcoes_sorteadas)
 
         sinergia_final = calcular_sinergias_deck(cpu_deck)
 

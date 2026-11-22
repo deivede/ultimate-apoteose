@@ -10,10 +10,10 @@ jogo_bp = Blueprint('jogo_bp', __name__)
 @jogo_bp.route('/api/sorteio', methods=['GET'])
 def sortear_cartas():
     """
-    Sorteia aleatoriamente 3 cartas de cada um dos 9 tipos da dinâmica do jogo.
-    Retorna o inventário com as 27 cartas e as definições dos 9 slots do deck.
+    Sorteia aleatoriamente 5 cartas de cada um dos 9 tipos da dinâmica do jogo.
+    Retorna o inventário com as 45 cartas e as definições dos 9 slots do deck.
     """
-    resultado = sortear_inventario_jogador(cartas_por_tipo=3)
+    resultado = sortear_inventario_jogador(cartas_por_tipo=5)
     return jsonify({
         'status': 'success',
         'inventory': resultado['inventory'],

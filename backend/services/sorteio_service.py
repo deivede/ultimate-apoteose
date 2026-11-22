@@ -9,10 +9,10 @@ from services.cartas_config import (
 )
 
 
-def sortear_inventario_jogador(cartas_por_tipo=3):
+def sortear_inventario_jogador(cartas_por_tipo=5):
     """
     Sorteia aleatoriamente `cartas_por_tipo` cartas únicas para cada um dos 9 tipos.
-    Retorna o inventário sorteado (27 cartas por padrão) e os metadados dos 9 slots.
+    Retorna o inventário sorteado (45 cartas por padrão) e os metadados dos 9 slots.
     """
     inventory = []
 
