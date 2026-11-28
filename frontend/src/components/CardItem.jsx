@@ -100,6 +100,23 @@ function ProfessionalAvatar({ card }) {
 }
 
 /**
+ * Determina o tier visual da carta (ouro, prata, bronze ou especial).
+ */
+function getCardTier(card) {
+  if (!card) return 'ouro';
+  const r = card.raridade ? String(card.raridade).trim().toLowerCase() : '';
+  if (r === 'especial' || r === 'ouro' || r === 'prata' || r === 'bronze') {
+    return r;
+  }
+  if (card.geral !== null && card.geral !== undefined) {
+    if (card.geral >= 80) return 'ouro';
+    if (card.geral >= 77) return 'prata';
+    return 'bronze';
+  }
+  return 'ouro';
+}
+
+/**
  * Componente de Carta em Proporção de Baralho (5:7) com Animação 3D de Flip.
  */
 export default function CardItem({ card, isEquipped = false, onUnequip }) {
@@ -108,6 +125,7 @@ export default function CardItem({ card, isEquipped = false, onUnequip }) {
   if (!card) return null;
 
   const isProfissional = card.geral !== null && card.geral !== undefined;
+  const tier = getCardTier(card);
   const escolasList = Array.isArray(card.escolas)
     ? card.escolas
     : card.escola
@@ -132,7 +150,7 @@ export default function CardItem({ card, isEquipped = false, onUnequip }) {
 
   return (
     <div
-      className={`playing-card-scene ${isEquipped ? 'playing-card-equipped' : ''} ${
+      className={`playing-card-scene card-tier-${tier} ${isEquipped ? 'playing-card-equipped' : ''} ${
         isFlipped ? 'is-flipped' : ''
       }`}
       draggable

@@ -116,6 +116,7 @@ def serializar_carta(record, item_cfg):
         'estilo3': d.get('estilo3'),
         'escola': d.get('escola'),
         'escolas': d.get('escolas', []),
+        'raridade': d.get('raridade'),
     }
 
 

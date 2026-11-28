@@ -55,6 +55,7 @@ export default function App() {
   const [draggedCard, setDraggedCard] = useState(null);
   const [isApuracaoOpen, setIsApuracaoOpen] = useState(false);
   const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoFallback);
+  const [cascadingSynergyActive, setCascadingSynergyActive] = useState(true);
 
   const showToast = useCallback((message, type = 'info') => {
     setToast({ message, type });
@@ -96,6 +97,7 @@ export default function App() {
         diretor_carnaval: null,
         casal_mspb: null
       });
+      setCascadingSynergyActive(true);
       setLoading(false);
       showToast('🎲 45 cartas sorteadas com sucesso! (5 de cada tipo)', 'success');
     }
@@ -145,7 +147,11 @@ export default function App() {
 
       // If clicked the card that's already in the slot, toggle it off (unequip)
       if (currentInSlot && currentInSlot.uid === card.uid) {
-        showToast(`Carta "${card.nome}" desequipada do espaço ${card.tipoLabel}.`, 'info');
+        setCascadingSynergyActive(false);
+        showToast(
+          `Carta "${card.nome}" retirada do deck! Sinergias de escola agora valem apenas +1 nesta rodada.`,
+          'info'
+        );
         return { ...prev, [card.tipo]: null };
       }
 
@@ -166,7 +172,11 @@ export default function App() {
     if (!card || !card.tipo) return;
     setDeck((prev) => {
       if (prev[card.tipo]?.uid === card.uid) {
-        showToast(`Carta "${card.nome}" removida do deck.`, 'info');
+        setCascadingSynergyActive(false);
+        showToast(
+          `Carta "${card.nome}" retirada do deck! Sinergias de escola agora valem apenas +1 nesta rodada.`,
+          'info'
+        );
         return { ...prev, [card.tipo]: null };
       }
       return prev;
@@ -178,7 +188,11 @@ export default function App() {
     setDeck((prev) => {
       const current = prev[slotTipo];
       if (current) {
-        showToast(`Carta "${current.nome}" removida do espaço.`, 'info');
+        setCascadingSynergyActive(false);
+        showToast(
+          `Carta "${current.nome}" retirada do deck! Sinergias de escola agora valem apenas +1 nesta rodada.`,
+          'info'
+        );
       }
       return { ...prev, [slotTipo]: null };
     });
@@ -206,7 +220,11 @@ export default function App() {
       diretor_carnaval: null,
       casal_mspb: null
     });
-    showToast('Deck esvaziado. Todas as cartas voltaram ao inventário.', 'info');
+    setCascadingSynergyActive(false);
+    showToast(
+      'Deck esvaziado. Como cartas foram retiradas, todas as sinergias valem apenas +1 nesta rodada.',
+      'info'
+    );
   };
 
   // When clicking an empty slot, filter inventory to that category so user sees the 3 options
@@ -289,6 +307,7 @@ export default function App() {
           onOpenApuracao={() => setIsApuracaoOpen(true)}
           onAutoFillDeck={handleAutoFillDeck}
           draggedCard={draggedCard}
+          cascadingSynergyActive={cascadingSynergyActive}
         />
       </main>
 
@@ -299,6 +318,7 @@ export default function App() {
         deck={deck}
         slotsConfig={slotsConfig}
         catalogo={catalogoCompleto}
+        cascadingSynergyActive={cascadingSynergyActive}
       />
 
       {/* Interactive Toast Alerts */}

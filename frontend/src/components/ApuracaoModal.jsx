@@ -3,6 +3,7 @@ import { gerarApuracaoCompleta, QUESITOS_CONFIG } from '../utils/apuracao';
 import DesfileAnimation from './DesfileAnimation';
 import TvQuesitoBoard from './apuracao/TvQuesitoBoard';
 import StandingsTable from './apuracao/StandingsTable';
+import EstandarteOuroPanel from './apuracao/EstandarteOuroPanel';
 
 const JURADOS_NOMES_POR_QUESITO = {
   alegoria: ['Madson Oliveira', 'Soter Bentes', 'Walber Ângelo', 'Teresa Piva'],
@@ -41,7 +42,14 @@ const SCHOOL_TV_NAMES = {
   Portela: 'Portela'
 };
 
-export default function ApuracaoModal({ isOpen, onClose, deck, slotsConfig, catalogo }) {
+export default function ApuracaoModal({
+  isOpen,
+  onClose,
+  deck,
+  slotsConfig,
+  catalogo,
+  cascadingSynergyActive = true
+}) {
   const [phase, setPhase] = useState('setup');
   const [mediaNotasDez, setMediaNotasDez] = useState(4);
   const [resultado, setResultado] = useState(null);
@@ -116,7 +124,16 @@ export default function ApuracaoModal({ isOpen, onClose, deck, slotsConfig, cata
   };
 
   const handleStartDesfile = () => {
-    setResultado(gerarApuracaoCompleta(deck, slotsConfig, mediaNotasDez, null, catalogo));
+    setResultado(
+      gerarApuracaoCompleta(
+        deck,
+        slotsConfig,
+        mediaNotasDez,
+        null,
+        catalogo,
+        cascadingSynergyActive
+      )
+    );
     resetBroadcastState('desfile', false);
   };
 
@@ -272,6 +289,19 @@ export default function ApuracaoModal({ isOpen, onClose, deck, slotsConfig, cata
                 >
                   🏆 Classificação Geral ({currentStep}/{totalSteps} notas)
                 </button>
+                <button
+                  type="button"
+                  className={`tv-tab-btn ${abaAtiva === 'estandarte' ? 'active' : ''} ${
+                    currentStep >= totalSteps ? 'tab-estandarte-ready' : ''
+                  }`}
+                  onClick={() => setAbaAtiva('estandarte')}
+                >
+                  🏅 Estandarte de Ouro
+                  {currentStep >= totalSteps &&
+                    ` (${
+                      resultado.estandarteDeOuro?.contagemPorEscola?.player || 0
+                    })`}
+                </button>
               </div>
 
               <div className="tv-speed-controls">
@@ -373,6 +403,18 @@ export default function ApuracaoModal({ isOpen, onClose, deck, slotsConfig, cata
                 onToggleExpandDeck={(id) =>
                   setEscolaDeckExpandidaId((prev) => (prev === id ? null : id))
                 }
+                estandarteContagem={
+                  currentStep >= totalSteps
+                    ? resultado.estandarteDeOuro?.contagemPorEscola || {}
+                    : null
+                }
+              />
+            )}
+
+            {abaAtiva === 'estandarte' && (
+              <EstandarteOuroPanel
+                estandarteDeOuro={resultado.estandarteDeOuro}
+                apuracaoConcluida={currentStep >= totalSteps}
               />
             )}
           </div>

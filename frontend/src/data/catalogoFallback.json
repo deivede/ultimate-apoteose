@@ -14,6 +14,7 @@
       "id": 1,
       "isProfissional": true,
       "nome": "Leandro Vieira",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_1"
@@ -35,6 +36,7 @@
       "id": 2,
       "isProfissional": true,
       "nome": "Paulo Barros",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_2"
@@ -52,6 +54,7 @@
       "id": 3,
       "isProfissional": true,
       "nome": "Tarcísio Zanon",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_3"
@@ -70,6 +73,7 @@
       "id": 4,
       "isProfissional": true,
       "nome": "João Vitor Araújo",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_4"
@@ -87,6 +91,7 @@
       "id": 5,
       "isProfissional": true,
       "nome": "Gabriel Haddad e Leonardo Bora",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_5"
@@ -108,6 +113,7 @@
       "id": 6,
       "isProfissional": true,
       "nome": "Edson Pereira",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_6"
@@ -131,6 +137,7 @@
       "id": 7,
       "isProfissional": true,
       "nome": "Alexandre Louzada",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_7"
@@ -152,6 +159,7 @@
       "id": 8,
       "isProfissional": true,
       "nome": "Renato Lage",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_8"
@@ -171,6 +179,7 @@
       "id": 9,
       "isProfissional": true,
       "nome": "Jack Vasconcelos",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_9"
@@ -189,6 +198,7 @@
       "id": 10,
       "isProfissional": true,
       "nome": "Marcus Ferreira",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_10"
@@ -206,6 +216,7 @@
       "id": 11,
       "isProfissional": true,
       "nome": "Jorge Silveira",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_11"
@@ -223,6 +234,7 @@
       "id": 12,
       "isProfissional": true,
       "nome": "Sidnei França",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_12"
@@ -245,6 +257,7 @@
       "id": 13,
       "isProfissional": true,
       "nome": "Mauro Quintaes",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_13"
@@ -261,7 +274,8 @@
       "icone": "🎨",
       "id": 14,
       "isProfissional": true,
-      "nome": "André Rodrigues e Antônio Gonzaga",
+      "nome": "André Rodrigues",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_14"
@@ -279,10 +293,149 @@
       "icone": "🎨",
       "id": 15,
       "isProfissional": true,
-      "nome": "Guilherme Estevão e Annik Salmon",
+      "nome": "Guilherme Estevão",
+      "raridade": null,
       "tipo": "carnavalesco",
       "tipoLabel": "Carnavalesco",
       "uid": "carnavalesco_15"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Estação Primeira de Mangueira",
+        "Unidos do Porto da Pedra"
+      ],
+      "estilo": "moderno",
+      "estilo2": "pomposo",
+      "estilo3": "fantasioso",
+      "geral": 77,
+      "icone": "🎨",
+      "id": 16,
+      "isProfissional": true,
+      "nome": "Annik Salmon",
+      "raridade": null,
+      "tipo": "carnavalesco",
+      "tipoLabel": "Carnavalesco",
+      "uid": "carnavalesco_16"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Portela"
+      ],
+      "estilo": "clássico",
+      "estilo2": "pomposo",
+      "estilo3": "objetivo",
+      "geral": 76,
+      "icone": "🎨",
+      "id": 17,
+      "isProfissional": true,
+      "nome": "Antônio Gonzaga",
+      "raridade": null,
+      "tipo": "carnavalesco",
+      "tipoLabel": "Carnavalesco",
+      "uid": "carnavalesco_17"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Império Serrano"
+      ],
+      "estilo": "clássico",
+      "estilo2": "pomposo",
+      "estilo3": "fantasioso",
+      "geral": 77,
+      "icone": "🎨",
+      "id": 18,
+      "isProfissional": true,
+      "nome": "Renato Esteves",
+      "raridade": null,
+      "tipo": "carnavalesco",
+      "tipoLabel": "Carnavalesco",
+      "uid": "carnavalesco_18"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Unidos da Tijuca"
+      ],
+      "estilo": "moderno",
+      "estilo2": "pomposo",
+      "estilo3": "fantasioso",
+      "geral": 79,
+      "icone": "🎨",
+      "id": 19,
+      "isProfissional": true,
+      "nome": "Lucas Milato",
+      "raridade": null,
+      "tipo": "carnavalesco",
+      "tipoLabel": "Carnavalesco",
+      "uid": "carnavalesco_19"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Beija-Flor de Nilópolis",
+        "Acadêmicos do Salgueiro",
+        "Unidos do Viradouro",
+        "Acadêmicos do Grande Rio",
+        "Unidos de Vila Isabel"
+      ],
+      "estilo": "clássico",
+      "estilo2": "pomposo",
+      "estilo3": "fantasioso",
+      "geral": 89,
+      "icone": "🎨",
+      "id": 20,
+      "isProfissional": true,
+      "nome": "Joãosinho Trinta",
+      "raridade": "especial",
+      "tipo": "carnavalesco",
+      "tipoLabel": "Carnavalesco",
+      "uid": "carnavalesco_20"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Imperatriz Leopoldinense",
+        "Império Serrano",
+        "Unidos de Vila Isabel",
+        "Portela",
+        "Estação Primeira de Mangueira",
+        "União da Ilha do Governador",
+        "Paraíso do Tuiuti"
+      ],
+      "estilo": "clássico",
+      "estilo2": "pomposo",
+      "estilo3": "fantasioso",
+      "geral": 87,
+      "icone": "🎨",
+      "id": 21,
+      "isProfissional": true,
+      "nome": "Rosa Magalhães",
+      "raridade": "especial",
+      "tipo": "carnavalesco",
+      "tipoLabel": "Carnavalesco",
+      "uid": "carnavalesco_21"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Império Serrano",
+        "Mocidade Independente de Padre Miguel"
+      ],
+      "estilo": "moderno",
+      "estilo2": "irreverente",
+      "estilo3": "fantasioso",
+      "geral": 86,
+      "icone": "🎨",
+      "id": 22,
+      "isProfissional": true,
+      "nome": "Fernando Pinto",
+      "raridade": "especial",
+      "tipo": "carnavalesco",
+      "tipoLabel": "Carnavalesco",
+      "uid": "carnavalesco_22"
     }
   ],
   "casal_mspb": [
@@ -300,6 +453,7 @@
       "id": 1,
       "isProfissional": true,
       "nome": "Claudinho e Selminha Sorriso",
+      "raridade": "ouro",
       "tipo": "casal_mspb",
       "tipoLabel": "Mestre-Sala e Porta-Bandeira",
       "uid": "casal_mspb_1"
@@ -316,7 +470,8 @@
       "icone": "💃🕺",
       "id": 2,
       "isProfissional": true,
-      "nome": "Daniel Silva e Taciana Couto",
+      "nome": "Daniel Werneck e Taciana Couto",
+      "raridade": "prata",
       "tipo": "casal_mspb",
       "tipoLabel": "Mestre-Sala e Porta-Bandeira",
       "uid": "casal_mspb_2"
@@ -324,17 +479,18 @@
     {
       "escola": null,
       "escolas": [
-        "Imperatriz Leopoldinense",
-        "União da Ilha do Governador"
+        "Estação Primeira de Mangueira",
+        "Portela"
       ],
       "estilo": null,
       "estilo2": null,
       "estilo3": null,
-      "geral": 81,
+      "geral": 83,
       "icone": "💃🕺",
       "id": 3,
       "isProfissional": true,
-      "nome": "Phelipe Lemos e Rafaela Theodoro",
+      "nome": "Marlon Lamar e Squel Jorgea",
+      "raridade": "ouro",
       "tipo": "casal_mspb",
       "tipoLabel": "Mestre-Sala e Porta-Bandeira",
       "uid": "casal_mspb_3"
@@ -342,18 +498,17 @@
     {
       "escola": null,
       "escolas": [
-        "Unidos do Viradouro",
-        "Estação Primeira de Mangueira",
-        "União da Ilha do Governador"
+        "Estação Primeira de Mangueira"
       ],
       "estilo": null,
       "estilo2": null,
       "estilo3": null,
-      "geral": 82,
+      "geral": 80,
       "icone": "💃🕺",
       "id": 4,
       "isProfissional": true,
-      "nome": "Marcinho Simpatia e Giovanna Justo",
+      "nome": "Matheus Olivério e Cintya Santos",
+      "raridade": "prata",
       "tipo": "casal_mspb",
       "tipoLabel": "Mestre-Sala e Porta-Bandeira",
       "uid": "casal_mspb_4"
@@ -361,93 +516,22 @@
     {
       "escola": null,
       "escolas": [
-        "Portela",
-        "Estação Primeira de Mangueira"
-      ],
-      "estilo": null,
-      "estilo2": null,
-      "estilo3": null,
-      "geral": 83,
-      "icone": "💃🕺",
-      "id": 5,
-      "isProfissional": true,
-      "nome": "Marlon Lamar e Squel Jorgea",
-      "tipo": "casal_mspb",
-      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
-      "uid": "casal_mspb_5"
-    },
-    {
-      "escola": null,
-      "escolas": [
-        "Estação Primeira de Mangueira"
-      ],
-      "estilo": null,
-      "estilo2": null,
-      "estilo3": null,
-      "geral": 80,
-      "icone": "💃🕺",
-      "id": 6,
-      "isProfissional": true,
-      "nome": "Matheus Olivério e Cintya Santos",
-      "tipo": "casal_mspb",
-      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
-      "uid": "casal_mspb_6"
-    },
-    {
-      "escola": null,
-      "escolas": [
-        "Acadêmicos do Salgueiro",
-        "Estação Primeira de Mangueira",
-        "Mocidade Independente de Padre Miguel",
-        "Unidos do Viradouro"
-      ],
-      "estilo": null,
-      "estilo2": null,
-      "estilo3": null,
-      "geral": 81,
-      "icone": "💃🕺",
-      "id": 7,
-      "isProfissional": true,
-      "nome": "Sidclei Santos e Marcella Alves",
-      "tipo": "casal_mspb",
-      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
-      "uid": "casal_mspb_7"
-    },
-    {
-      "escola": null,
-      "escolas": [
-        "Unidos de Vila Isabel"
+        "Unidos da Tijuca",
+        "Unidos de Vila Isabel",
+        "Unidos de Padre Miguel"
       ],
       "estilo": null,
       "estilo2": null,
       "estilo3": null,
       "geral": 79,
       "icone": "💃🕺",
-      "id": 8,
+      "id": 5,
       "isProfissional": true,
       "nome": "Marcinho Siqueira e Cristiane Caldas",
+      "raridade": "bronze",
       "tipo": "casal_mspb",
       "tipoLabel": "Mestre-Sala e Porta-Bandeira",
-      "uid": "casal_mspb_8"
-    },
-    {
-      "escola": null,
-      "escolas": [
-        "Unidos da Tijuca",
-        "Portela",
-        "Mocidade Independente de Padre Miguel"
-      ],
-      "estilo": null,
-      "estilo2": null,
-      "estilo3": null,
-      "geral": 80,
-      "icone": "💃🕺",
-      "id": 9,
-      "isProfissional": true,
-      "nome": "Matheus André e Lucinha Nobre",
-      "tipo": "casal_mspb",
-      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
-      "uid": "casal_mspb_9"
+      "uid": "casal_mspb_5"
     },
     {
       "escola": null,
@@ -460,9 +544,88 @@
       "estilo3": null,
       "geral": 78,
       "icone": "💃🕺",
-      "id": 10,
+      "id": 6,
       "isProfissional": true,
       "nome": "Raphael Rodrigues e Dandara Ventapane",
+      "raridade": "bronze",
+      "tipo": "casal_mspb",
+      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
+      "uid": "casal_mspb_6"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Unidos de Vila Isabel",
+        "Unidos do Viradouro",
+        "União de Maricá"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 80,
+      "icone": "💃🕺",
+      "id": 7,
+      "isProfissional": true,
+      "nome": "Julinho Nascimento e Rute Alves",
+      "raridade": "ouro",
+      "tipo": "casal_mspb",
+      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
+      "uid": "casal_mspb_7"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Mocidade Independente de Padre Miguel",
+        "Imperatriz Leopoldinense"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 79,
+      "icone": "💃🕺",
+      "id": 8,
+      "isProfissional": true,
+      "nome": "Diogo Jesus e Rafaela Theodoro",
+      "raridade": "ouro",
+      "tipo": "casal_mspb",
+      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
+      "uid": "casal_mspb_8"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Acadêmicos do Salgueiro",
+        "Imperatriz Leopoldinense",
+        "Unidos do Viradouro"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 81,
+      "icone": "💃🕺",
+      "id": 9,
+      "isProfissional": true,
+      "nome": "Phelipe Lemos e Marcella Alves",
+      "raridade": "ouro",
+      "tipo": "casal_mspb",
+      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
+      "uid": "casal_mspb_9"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Paraíso do Tuiuti",
+        "Unidos de Padre Miguel"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 78,
+      "icone": "💃🕺",
+      "id": 10,
+      "isProfissional": true,
+      "nome": "Vinícius Antunes e Rebeca Tito",
+      "raridade": "bronze",
       "tipo": "casal_mspb",
       "tipoLabel": "Mestre-Sala e Porta-Bandeira",
       "uid": "casal_mspb_10"
@@ -470,16 +633,18 @@
     {
       "escola": null,
       "escolas": [
-        "Mocidade Independente de Padre Miguel"
+        "Acadêmicos do Salgueiro",
+        "Imperatriz Leopoldinense"
       ],
       "estilo": null,
       "estilo2": null,
       "estilo3": null,
-      "geral": 78,
+      "geral": 79,
       "icone": "💃🕺",
       "id": 11,
       "isProfissional": true,
-      "nome": "Diogo Rosa e Brisa Lancit",
+      "nome": "Sidclei Santos e Laryssa Victoria",
+      "raridade": "prata",
       "tipo": "casal_mspb",
       "tipoLabel": "Mestre-Sala e Porta-Bandeira",
       "uid": "casal_mspb_11"
@@ -487,20 +652,58 @@
     {
       "escola": null,
       "escolas": [
-        "Unidos do Porto da Pedra",
-        "União da Ilha do Governador"
+        "Unidos da Tijuca",
+        "Mocidade Independente de Padre Miguel",
+        "Imperatriz Leopoldinense"
       ],
       "estilo": null,
       "estilo2": null,
       "estilo3": null,
-      "geral": 77,
+      "geral": 78,
       "icone": "💃🕺",
       "id": 12,
       "isProfissional": true,
-      "nome": "Vinícius Antunes e Jéssica Guimarães",
+      "nome": "Matheus Miranda e Bruna Santos",
+      "raridade": "bronze",
       "tipo": "casal_mspb",
       "tipoLabel": "Mestre-Sala e Porta-Bandeira",
       "uid": "casal_mspb_12"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Estação Primeira de Mangueira"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 86,
+      "icone": "💃🕺",
+      "id": 13,
+      "isProfissional": true,
+      "nome": "Neide e Delegado",
+      "raridade": "especial",
+      "tipo": "casal_mspb",
+      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
+      "uid": "casal_mspb_13"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Imperatriz Leopoldinense"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 84,
+      "icone": "💃🕺",
+      "id": 14,
+      "isProfissional": true,
+      "nome": "Maria Helena e Chiquinho",
+      "raridade": "especial",
+      "tipo": "casal_mspb",
+      "tipoLabel": "Mestre-Sala e Porta-Bandeira",
+      "uid": "casal_mspb_14"
     }
   ],
   "coreografo": [
@@ -518,6 +721,7 @@
       "id": 1,
       "isProfissional": true,
       "nome": "Jorge Teixeira e Saulo Finelon",
+      "raridade": "prata",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_1"
@@ -527,7 +731,8 @@
       "escolas": [
         "Acadêmicos do Grande Rio",
         "Acadêmicos do Salgueiro",
-        "Imperatriz Leopoldinense"
+        "Imperatriz Leopoldinense",
+        "Portela"
       ],
       "estilo": null,
       "estilo2": null,
@@ -537,6 +742,7 @@
       "id": 2,
       "isProfissional": true,
       "nome": "Hélio Bejani e Beth Bejani",
+      "raridade": "prata",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_2"
@@ -544,10 +750,13 @@
     {
       "escola": null,
       "escolas": [
-        "Mocidade Independente de Padre Miguel",
+        "Unidos da Tijuca",
         "Beija-Flor de Nilópolis",
         "Unidos de Vila Isabel",
-        "Imperatriz Leopoldinense"
+        "Acadêmicos do Salgueiro",
+        "Mocidade Independente de Padre Miguel",
+        "Imperatriz Leopoldinense",
+        "União da Ilha do Governador"
       ],
       "estilo": null,
       "estilo2": null,
@@ -557,6 +766,7 @@
       "id": 3,
       "isProfissional": true,
       "nome": "Marcelo Misailidis",
+      "raridade": "ouro",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_3"
@@ -564,9 +774,9 @@
     {
       "escola": null,
       "escolas": [
-        "Unidos do Viradouro",
         "Unidos da Tijuca",
-        "Acadêmicos do Grande Rio"
+        "Estação Primeira de Mangueira",
+        "Unidos do Viradouro"
       ],
       "estilo": null,
       "estilo2": null,
@@ -576,6 +786,7 @@
       "id": 4,
       "isProfissional": true,
       "nome": "Priscilla Mota e Rodrigo Negri",
+      "raridade": "ouro",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_4"
@@ -583,8 +794,8 @@
     {
       "escola": null,
       "escolas": [
-        "Portela",
-        "Unidos da Tijuca"
+        "Unidos de Vila Isabel",
+        "Portela"
       ],
       "estilo": null,
       "estilo2": null,
@@ -594,6 +805,7 @@
       "id": 5,
       "isProfissional": true,
       "nome": "Leo Senna e Kelly Tentes",
+      "raridade": "bronze",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_5"
@@ -601,7 +813,8 @@
     {
       "escola": null,
       "escolas": [
-        "Estação Primeira de Mangueira"
+        "Estação Primeira de Mangueira",
+        "Paraíso do Tuiuti"
       ],
       "estilo": null,
       "estilo2": null,
@@ -611,6 +824,7 @@
       "id": 6,
       "isProfissional": true,
       "nome": "Karina Dias e Lucas Maciel",
+      "raridade": "bronze",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_6"
@@ -618,9 +832,12 @@
     {
       "escola": null,
       "escolas": [
-        "Acadêmicos do Salgueiro",
         "Unidos de Vila Isabel",
-        "Imperatriz Leopoldinense"
+        "Acadêmicos do Salgueiro",
+        "Imperatriz Leopoldinense",
+        "União da Ilha do Governador",
+        "União de Maricá",
+        "Paraíso do Tuiuti"
       ],
       "estilo": null,
       "estilo2": null,
@@ -630,6 +847,7 @@
       "id": 7,
       "isProfissional": true,
       "nome": "Patrick Carvalho",
+      "raridade": "ouro",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_7"
@@ -637,7 +855,10 @@
     {
       "escola": null,
       "escolas": [
-        "Unidos de Vila Isabel"
+        "Acadêmicos do Salgueiro",
+        "Mocidade Independente de Padre Miguel",
+        "Unidos do Porto da Pedra",
+        "Império Serrano"
       ],
       "estilo": null,
       "estilo2": null,
@@ -646,7 +867,8 @@
       "icone": "🎭",
       "id": 8,
       "isProfissional": true,
-      "nome": "Paulo Pinheiro",
+      "nome": "Paulo Pinna",
+      "raridade": "bronze",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_8"
@@ -655,10 +877,12 @@
       "escola": null,
       "escolas": [
         "Unidos da Tijuca",
-        "Unidos de Vila Isabel",
+        "Acadêmicos do Salgueiro",
         "Portela",
-        "Mocidade Independente de Padre Miguel",
-        "Acadêmicos do Salgueiro"
+        "União da Ilha do Governador",
+        "Unidos do Viradouro",
+        "São Clemente",
+        "Unidos de Padre Miguel"
       ],
       "estilo": null,
       "estilo2": null,
@@ -668,6 +892,7 @@
       "id": 9,
       "isProfissional": true,
       "nome": "Sérgio Lobato",
+      "raridade": "prata",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_9"
@@ -676,7 +901,11 @@
       "escola": null,
       "escolas": [
         "Estação Primeira de Mangueira",
-        "Unidos do Porto da Pedra"
+        "Unidos do Porto da Pedra",
+        "União da Ilha do Governador",
+        "Paraíso do Tuiuti",
+        "Império Serrano",
+        "São Clemente"
       ],
       "estilo": null,
       "estilo2": null,
@@ -686,6 +915,7 @@
       "id": 10,
       "isProfissional": true,
       "nome": "Júnior Scapin",
+      "raridade": "prata",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_10"
@@ -693,7 +923,10 @@
     {
       "escola": null,
       "escolas": [
-        "Mocidade Independente de Padre Miguel"
+        "Estação Primeira de Mangueira",
+        "Imperatriz Leopoldinense",
+        "Portela",
+        "Paraíso do Tuiuti"
       ],
       "estilo": null,
       "estilo2": null,
@@ -703,6 +936,7 @@
       "id": 11,
       "isProfissional": true,
       "nome": "Claudia Mota e Hygor Bayma",
+      "raridade": "prata",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_11"
@@ -710,7 +944,8 @@
     {
       "escola": null,
       "escolas": [
-        "Mocidade Independente de Padre Miguel"
+        "Paraíso do Tuiuti",
+        "Unidos de Padre Miguel"
       ],
       "estilo": null,
       "estilo2": null,
@@ -720,18 +955,102 @@
       "id": 12,
       "isProfissional": true,
       "nome": "David Lima",
+      "raridade": "bronze",
       "tipo": "coreografo",
       "tipoLabel": "Coreógrafo",
       "uid": "coreografo_12"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Unidos de Vila Isabel",
+        "Unidos do Viradouro"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 79,
+      "icone": "🎭",
+      "id": 13,
+      "isProfissional": true,
+      "nome": "Alex Neoral e Márcio Jahú",
+      "raridade": "prata",
+      "tipo": "coreografo",
+      "tipoLabel": "Coreógrafo",
+      "uid": "coreografo_13"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Unidos da Tijuca",
+        "Estácio de Sá"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 77,
+      "icone": "🎭",
+      "id": 14,
+      "isProfissional": true,
+      "nome": "Ariadne Lax e Bruna Lopes",
+      "raridade": "bronze",
+      "tipo": "coreografo",
+      "tipoLabel": "Coreógrafo",
+      "uid": "coreografo_14"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Imperatriz Leopoldinense",
+        "Beija-Flor de Nilópolis",
+        "Mocidade Independente de Padre Miguel",
+        "Unidos do Viradouro",
+        "Estácio de Sá"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 87,
+      "icone": "🎭",
+      "id": 16,
+      "isProfissional": true,
+      "nome": "Fábio de Mello",
+      "raridade": "especial",
+      "tipo": "coreografo",
+      "tipoLabel": "Coreógrafo",
+      "uid": "coreografo_16"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Beija-Flor de Nilópolis",
+        "Estação Primeira de Mangueira",
+        "Portela",
+        "Unidos do Porto da Pedra",
+        "União da Ilha do Governador"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 85,
+      "icone": "🎭",
+      "id": 17,
+      "isProfissional": true,
+      "nome": "Carlinhos de Jesus",
+      "raridade": "especial",
+      "tipo": "coreografo",
+      "tipoLabel": "Coreógrafo",
+      "uid": "coreografo_17"
     }
   ],
   "diretor_carnaval": [
     {
       "escola": null,
       "escolas": [
+        "Unidos da Tijuca",
         "Beija-Flor de Nilópolis",
         "Mocidade Independente de Padre Miguel",
-        "Unidos da Tijuca"
+        "Unidos do Viradouro"
       ],
       "estilo": null,
       "estilo2": null,
@@ -741,6 +1060,7 @@
       "id": 1,
       "isProfissional": true,
       "nome": "Marquinho Marino",
+      "raridade": "prata",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_1"
@@ -758,6 +1078,7 @@
       "id": 2,
       "isProfissional": true,
       "nome": "Thiago Monteiro",
+      "raridade": "prata",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_2"
@@ -774,7 +1095,8 @@
       "icone": "📋",
       "id": 3,
       "isProfissional": true,
-      "nome": "Allan Marcelino",
+      "nome": "André Bonatte e Thiago Santos",
+      "raridade": "bronze",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_3"
@@ -782,8 +1104,9 @@
     {
       "escola": null,
       "escolas": [
-        "Unidos do Viradouro",
-        "Acadêmicos do Salgueiro"
+        "Imperatriz Leopoldinense",
+        "Portela",
+        "Unidos do Viradouro"
       ],
       "estilo": null,
       "estilo2": null,
@@ -793,6 +1116,7 @@
       "id": 4,
       "isProfissional": true,
       "nome": "Alex Fab",
+      "raridade": "prata",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_4"
@@ -800,8 +1124,8 @@
     {
       "escola": null,
       "escolas": [
-        "Portela",
-        "Imperatriz Leopoldinense"
+        "Imperatriz Leopoldinense",
+        "Portela"
       ],
       "estilo": null,
       "estilo2": null,
@@ -811,6 +1135,7 @@
       "id": 5,
       "isProfissional": true,
       "nome": "Júnior Escafura",
+      "raridade": "prata",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_5"
@@ -818,11 +1143,11 @@
     {
       "escola": null,
       "escolas": [
-        "Estação Primeira de Mangueira",
         "Acadêmicos do Grande Rio",
+        "Beija-Flor de Nilópolis",
         "Acadêmicos do Salgueiro",
-        "União da Ilha do Governador",
-        "Beija-Flor de Nilópolis"
+        "Estação Primeira de Mangueira",
+        "União da Ilha do Governador"
       ],
       "estilo": null,
       "estilo2": null,
@@ -832,6 +1157,7 @@
       "id": 6,
       "isProfissional": true,
       "nome": "Dudu Azevedo",
+      "raridade": "ouro",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_6"
@@ -839,24 +1165,9 @@
     {
       "escola": null,
       "escolas": [
-        "Acadêmicos do Salgueiro"
-      ],
-      "estilo": null,
-      "estilo2": null,
-      "estilo3": null,
-      "geral": 78,
-      "icone": "📋",
-      "id": 7,
-      "isProfissional": true,
-      "nome": "Júlio César Farias",
-      "tipo": "diretor_carnaval",
-      "tipoLabel": "Diretor de Carnaval",
-      "uid": "diretor_carnaval_7"
-    },
-    {
-      "escola": null,
-      "escolas": [
-        "Unidos de Vila Isabel"
+        "Unidos de Vila Isabel",
+        "Portela",
+        "Unidos do Porto da Pedra"
       ],
       "estilo": null,
       "estilo2": null,
@@ -866,6 +1177,7 @@
       "id": 8,
       "isProfissional": true,
       "nome": "Moisés Carvalho",
+      "raridade": "prata",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_8"
@@ -873,7 +1185,8 @@
     {
       "escola": null,
       "escolas": [
-        "Unidos da Tijuca"
+        "Unidos da Tijuca",
+        "Acadêmicos do Salgueiro"
       ],
       "estilo": null,
       "estilo2": null,
@@ -883,6 +1196,7 @@
       "id": 9,
       "isProfissional": true,
       "nome": "Fernando Costa",
+      "raridade": "prata",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_9"
@@ -890,7 +1204,8 @@
     {
       "escola": null,
       "escolas": [
-        "União da Ilha do Governador"
+        "Unidos da Tijuca",
+        "Paraíso do Tuiuti"
       ],
       "estilo": null,
       "estilo2": null,
@@ -899,7 +1214,8 @@
       "icone": "📋",
       "id": 10,
       "isProfissional": true,
-      "nome": "André Gonçalves",
+      "nome": "André Gonçalves e Gabriel Mello",
+      "raridade": "bronze",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_10"
@@ -907,7 +1223,10 @@
     {
       "escola": null,
       "escolas": [
-        "Mocidade Independente de Padre Miguel"
+        "Mocidade Independente de Padre Miguel",
+        "Imperatriz Leopoldinense",
+        "Unidos do Viradouro",
+        "União de Maricá"
       ],
       "estilo": null,
       "estilo2": null,
@@ -917,9 +1236,74 @@
       "id": 11,
       "isProfissional": true,
       "nome": "Mauro Amorim",
+      "raridade": "bronze",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
       "uid": "diretor_carnaval_11"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Unidos de Vila Isabel",
+        "Acadêmicos do Salgueiro",
+        "União da Ilha do Governador",
+        "Unidos do Viradouro",
+        "União de Maricá",
+        "Império Serrano"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 80,
+      "icone": "📋",
+      "id": 13,
+      "isProfissional": true,
+      "nome": "Wilsinho Alves",
+      "raridade": "ouro",
+      "tipo": "diretor_carnaval",
+      "tipoLabel": "Diretor de Carnaval",
+      "uid": "diretor_carnaval_13"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Unidos de Vila Isabel",
+        "Estação Primeira de Mangueira",
+        "Imperatriz Leopoldinense",
+        "Portela",
+        "Unidos do Porto da Pedra",
+        "Paraíso do Tuiuti"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 80,
+      "icone": "📋",
+      "id": 14,
+      "isProfissional": true,
+      "nome": "Júnior Schall",
+      "raridade": "ouro",
+      "tipo": "diretor_carnaval",
+      "tipoLabel": "Diretor de Carnaval",
+      "uid": "diretor_carnaval_14"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Acadêmicos do Salgueiro"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 79,
+      "icone": "📋",
+      "id": 15,
+      "isProfissional": true,
+      "nome": "Alexandre Couto",
+      "raridade": "prata",
+      "tipo": "diretor_carnaval",
+      "tipoLabel": "Diretor de Carnaval",
+      "uid": "diretor_carnaval_15"
     },
     {
       "escola": null,
@@ -929,14 +1313,51 @@
       "estilo": null,
       "estilo2": null,
       "estilo3": null,
-      "geral": 76,
+      "geral": 78,
       "icone": "📋",
-      "id": 12,
+      "id": 16,
       "isProfissional": true,
-      "nome": "Cícero Costa",
+      "nome": "Marcelo Plácido",
+      "raridade": "bronze",
       "tipo": "diretor_carnaval",
       "tipoLabel": "Diretor de Carnaval",
-      "uid": "diretor_carnaval_12"
+      "uid": "diretor_carnaval_16"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Portela"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 78,
+      "icone": "📋",
+      "id": 17,
+      "isProfissional": true,
+      "nome": "Dudu Falcão, Elisa Fernandes e Camarão Netto",
+      "raridade": "prata",
+      "tipo": "diretor_carnaval",
+      "tipoLabel": "Diretor de Carnaval",
+      "uid": "diretor_carnaval_17"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Paraíso do Tuiuti"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 78,
+      "icone": "📋",
+      "id": 18,
+      "isProfissional": true,
+      "nome": "Ronnan Marins e Júlio César Garcia",
+      "raridade": "bronze",
+      "tipo": "diretor_carnaval",
+      "tipoLabel": "Diretor de Carnaval",
+      "uid": "diretor_carnaval_18"
     }
   ],
   "enredo": [
@@ -951,6 +1372,7 @@
       "id": 1,
       "isProfissional": false,
       "nome": "Kizomba, a Festa da Raça",
+      "raridade": "ouro",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_1"
@@ -966,6 +1388,7 @@
       "id": 2,
       "isProfissional": false,
       "nome": "Ratos e Urubus, Larguem Minha Fantasia",
+      "raridade": "especial",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_2"
@@ -981,6 +1404,7 @@
       "id": 3,
       "isProfissional": false,
       "nome": "Sou Amigo do Rei",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_3"
@@ -996,6 +1420,7 @@
       "id": 4,
       "isProfissional": false,
       "nome": "Me Masso se não Passo pela Rua do Ouvidor",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_4"
@@ -1011,6 +1436,7 @@
       "id": 5,
       "isProfissional": false,
       "nome": "Paulicéia Desvairada - 70 Anos de Modernismo no Brasil",
+      "raridade": "bronze",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_5"
@@ -1026,6 +1452,7 @@
       "id": 6,
       "isProfissional": false,
       "nome": "Peguei Um Ita no Norte",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_6"
@@ -1041,6 +1468,7 @@
       "id": 7,
       "isProfissional": false,
       "nome": "Os Santos que a África não Viu",
+      "raridade": "bronze",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_7"
@@ -1056,6 +1484,7 @@
       "id": 8,
       "isProfissional": false,
       "nome": "Padre Miguel, Olhai por Nós",
+      "raridade": "bronze",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_8"
@@ -1071,6 +1500,7 @@
       "id": 9,
       "isProfissional": false,
       "nome": "Criador e Criatura",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_9"
@@ -1086,6 +1516,7 @@
       "id": 10,
       "isProfissional": false,
       "nome": "No Reino da Folia, Cada Louco com Sua Mania",
+      "raridade": "bronze",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_10"
@@ -1101,6 +1532,7 @@
       "id": 11,
       "isProfissional": false,
       "nome": "Fatumbi - A Ilha de Todos os Santos",
+      "raridade": "bronze",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_11"
@@ -1116,6 +1548,7 @@
       "id": 12,
       "isProfissional": false,
       "nome": "Villa Lobos e a Apoteose Brasileira",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_12"
@@ -1131,6 +1564,7 @@
       "id": 13,
       "isProfissional": false,
       "nome": "Brasil, Teu Espírito É Santo",
+      "raridade": "bronze",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_13"
@@ -1146,6 +1580,7 @@
       "id": 14,
       "isProfissional": false,
       "nome": "A Saga de Agotime, Maria Mineira Naê",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_14"
@@ -1161,6 +1596,7 @@
       "id": 15,
       "isProfissional": false,
       "nome": "O Sol Brilha Eternamente Sobre o Mundo de Língua Portuguesa",
+      "raridade": "bronze",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_15"
@@ -1176,6 +1612,7 @@
       "id": 16,
       "isProfissional": false,
       "nome": "Agudás, os que Levaram a África no Coração, e Trouxeram para o Coração da África, o Brasil",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_16"
@@ -1191,6 +1628,7 @@
       "id": 17,
       "isProfissional": false,
       "nome": "O Sonho da Criação e a Criação do Sonho: A Arte da Ciência no Tempo do Impossível",
+      "raridade": "ouro",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_17"
@@ -1206,6 +1644,7 @@
       "id": 18,
       "isProfissional": false,
       "nome": "Entrou por Um Lado, Saiu pelo Outro… E Quem Quiser que Invente Outro!",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_18"
@@ -1221,6 +1660,7 @@
       "id": 19,
       "isProfissional": false,
       "nome": "Microcosmos: O que os Olhos não Vêem, o Coração Sente",
+      "raridade": "bronze",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_19"
@@ -1236,6 +1676,7 @@
       "id": 20,
       "isProfissional": false,
       "nome": "De Lambida em Lambida, a Tijuca Dá Um Click na Avenida",
+      "raridade": "bronze",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_20"
@@ -1251,6 +1692,7 @@
       "id": 21,
       "isProfissional": false,
       "nome": "João e Marias",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_21"
@@ -1266,6 +1708,7 @@
       "id": 22,
       "isProfissional": false,
       "nome": "Tambor",
+      "raridade": "ouro",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_22"
@@ -1281,6 +1724,7 @@
       "id": 23,
       "isProfissional": false,
       "nome": "Noel: A Presença do Poeta da Vila",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_23"
@@ -1296,6 +1740,7 @@
       "id": 24,
       "isProfissional": false,
       "nome": "O Mistério da Vida",
+      "raridade": "ouro",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_24"
@@ -1311,6 +1756,7 @@
       "id": 25,
       "isProfissional": false,
       "nome": "Você Semba Lá... Que Eu Sambo Cá! O Canto Livre de Angola",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_25"
@@ -1326,6 +1772,7 @@
       "id": 26,
       "isProfissional": false,
       "nome": "Fama",
+      "raridade": "prata",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_26"
@@ -1341,6 +1788,7 @@
       "id": 27,
       "isProfissional": false,
       "nome": "É Brinquedo, É Brincadeira. A Ilha Vai Levantar Poeira!",
+      "raridade": "ouro",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_27"
@@ -1356,6 +1804,7 @@
       "id": 28,
       "isProfissional": false,
       "nome": "A Incrível História do Homem que Só Tinha Medo da Matinta Perera, da Tocandira e da Onça Pé de Boi",
+      "raridade": "ouro",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_28"
@@ -1371,9 +1820,106 @@
       "id": 29,
       "isProfissional": false,
       "nome": "A Ópera dos Malandros",
+      "raridade": "ouro",
       "tipo": "enredo",
       "tipoLabel": "Enredo",
       "uid": "enredo_29"
+    },
+    {
+      "escola": "Mocidade Independente de Padre Miguel",
+      "escolas": [],
+      "estilo": "moderno",
+      "estilo2": "fantasioso",
+      "estilo3": null,
+      "geral": null,
+      "icone": "📜",
+      "id": 30,
+      "isProfissional": false,
+      "nome": "Ziriguidum 2001, um Carnaval nas Estrelas",
+      "raridade": "especial",
+      "tipo": "enredo",
+      "tipoLabel": "Enredo",
+      "uid": "enredo_30"
+    },
+    {
+      "escola": "Mocidade Independente de Padre Miguel",
+      "escolas": [],
+      "estilo": "moderno",
+      "estilo2": "fantasioso",
+      "estilo3": null,
+      "geral": null,
+      "icone": "📜",
+      "id": 31,
+      "isProfissional": false,
+      "nome": "Tupinicópolis",
+      "raridade": "especial",
+      "tipo": "enredo",
+      "tipoLabel": "Enredo",
+      "uid": "enredo_31"
+    },
+    {
+      "escola": "Mocidade Independente de Padre Miguel",
+      "escolas": [],
+      "estilo": "moderno",
+      "estilo2": "objetivo",
+      "estilo3": null,
+      "geral": null,
+      "icone": "📜",
+      "id": 32,
+      "isProfissional": false,
+      "nome": "Chuê, Chuá, as Águas Vão Rolar",
+      "raridade": "ouro",
+      "tipo": "enredo",
+      "tipoLabel": "Enredo",
+      "uid": "enredo_32"
+    },
+    {
+      "escola": "Imperatriz Leopoldinense",
+      "escolas": [],
+      "estilo": "clássico",
+      "estilo2": "fantasioso",
+      "estilo3": null,
+      "geral": null,
+      "icone": "📜",
+      "id": 33,
+      "isProfissional": false,
+      "nome": "Uma Delirante Confusão Fabulística",
+      "raridade": "ouro",
+      "tipo": "enredo",
+      "tipoLabel": "Enredo",
+      "uid": "enredo_33"
+    },
+    {
+      "escola": "Unidos do Viradouro",
+      "escolas": [],
+      "estilo": "moderno",
+      "estilo2": "objetivo",
+      "estilo3": null,
+      "geral": null,
+      "icone": "📜",
+      "id": 34,
+      "isProfissional": false,
+      "nome": "A Viradouro Vira o Jogo",
+      "raridade": "ouro",
+      "tipo": "enredo",
+      "tipoLabel": "Enredo",
+      "uid": "enredo_34"
+    },
+    {
+      "escola": "Unidos da Tijuca",
+      "escolas": [],
+      "estilo": "moderno",
+      "estilo2": "objetivo",
+      "estilo3": null,
+      "geral": null,
+      "icone": "📜",
+      "id": 35,
+      "isProfissional": false,
+      "nome": "É Segredo!",
+      "raridade": "especial",
+      "tipo": "enredo",
+      "tipoLabel": "Enredo",
+      "uid": "enredo_35"
     }
   ],
   "escola": [
@@ -1388,6 +1934,7 @@
       "id": 1,
       "isProfissional": false,
       "nome": "Unidos da Tijuca",
+      "raridade": "ouro",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_1"
@@ -1403,6 +1950,7 @@
       "id": 2,
       "isProfissional": false,
       "nome": "Acadêmicos do Grande Rio",
+      "raridade": "prata",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_2"
@@ -1418,6 +1966,7 @@
       "id": 3,
       "isProfissional": false,
       "nome": "Beija-Flor de Nilópolis",
+      "raridade": "ouro",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_3"
@@ -1433,6 +1982,7 @@
       "id": 4,
       "isProfissional": false,
       "nome": "Unidos de Vila Isabel",
+      "raridade": "ouro",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_4"
@@ -1448,6 +1998,7 @@
       "id": 5,
       "isProfissional": false,
       "nome": "Acadêmicos do Salgueiro",
+      "raridade": "ouro",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_5"
@@ -1463,6 +2014,7 @@
       "id": 6,
       "isProfissional": false,
       "nome": "Estação Primeira de Mangueira",
+      "raridade": "ouro",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_6"
@@ -1478,6 +2030,7 @@
       "id": 7,
       "isProfissional": false,
       "nome": "Mocidade Independente de Padre Miguel",
+      "raridade": "ouro",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_7"
@@ -1493,6 +2046,7 @@
       "id": 8,
       "isProfissional": false,
       "nome": "Imperatriz Leopoldinense",
+      "raridade": "ouro",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_8"
@@ -1508,6 +2062,7 @@
       "id": 9,
       "isProfissional": false,
       "nome": "Portela",
+      "raridade": "ouro",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_9"
@@ -1523,6 +2078,7 @@
       "id": 10,
       "isProfissional": false,
       "nome": "Unidos do Porto da Pedra",
+      "raridade": "bronze",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_10"
@@ -1538,6 +2094,7 @@
       "id": 11,
       "isProfissional": false,
       "nome": "União da Ilha do Governador",
+      "raridade": "prata",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_11"
@@ -1553,6 +2110,7 @@
       "id": 12,
       "isProfissional": false,
       "nome": "Unidos do Viradouro",
+      "raridade": "prata",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_12"
@@ -1568,6 +2126,7 @@
       "id": 13,
       "isProfissional": false,
       "nome": "União de Maricá",
+      "raridade": "bronze",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_13"
@@ -1583,9 +2142,74 @@
       "id": 14,
       "isProfissional": false,
       "nome": "Paraíso do Tuiuti",
+      "raridade": "bronze",
       "tipo": "escola",
       "tipoLabel": "Escola",
       "uid": "escola_14"
+    },
+    {
+      "escola": null,
+      "escolas": [],
+      "estilo": "clássico",
+      "estilo2": "pomposo",
+      "estilo3": null,
+      "geral": null,
+      "icone": "🏛️",
+      "id": 15,
+      "isProfissional": false,
+      "nome": "Império Serrano",
+      "raridade": "ouro",
+      "tipo": "escola",
+      "tipoLabel": "Escola",
+      "uid": "escola_15"
+    },
+    {
+      "escola": null,
+      "escolas": [],
+      "estilo": "moderno",
+      "estilo2": "irreverente",
+      "estilo3": null,
+      "geral": null,
+      "icone": "🏛️",
+      "id": 16,
+      "isProfissional": false,
+      "nome": "São Clemente",
+      "raridade": "prata",
+      "tipo": "escola",
+      "tipoLabel": "Escola",
+      "uid": "escola_16"
+    },
+    {
+      "escola": null,
+      "escolas": [],
+      "estilo": "moderno",
+      "estilo2": "pomposo",
+      "estilo3": null,
+      "geral": null,
+      "icone": "🏛️",
+      "id": 17,
+      "isProfissional": false,
+      "nome": "Estácio de Sá",
+      "raridade": "prata",
+      "tipo": "escola",
+      "tipoLabel": "Escola",
+      "uid": "escola_17"
+    },
+    {
+      "escola": null,
+      "escolas": [],
+      "estilo": "moderno",
+      "estilo2": "pomposo",
+      "estilo3": null,
+      "geral": null,
+      "icone": "🏛️",
+      "id": 18,
+      "isProfissional": false,
+      "nome": "Unidos de Padre Miguel",
+      "raridade": "bronze",
+      "tipo": "escola",
+      "tipoLabel": "Escola",
+      "uid": "escola_18"
     }
   ],
   "interprete": [
@@ -1602,6 +2226,7 @@
       "id": 1,
       "isProfissional": true,
       "nome": "Jéssica Martin e Ninno",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_1"
@@ -1609,7 +2234,8 @@
     {
       "escola": null,
       "escolas": [
-        "Acadêmicos do Grande Rio"
+        "Acadêmicos do Grande Rio",
+        "Mocidade Independente de Padre Miguel"
       ],
       "estilo": "oba-oba",
       "estilo2": null,
@@ -1619,6 +2245,7 @@
       "id": 2,
       "isProfissional": true,
       "nome": "Evandro Malandro",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_2"
@@ -1637,6 +2264,7 @@
       "id": 3,
       "isProfissional": true,
       "nome": "Pitty de Menezes",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_3"
@@ -1644,12 +2272,14 @@
     {
       "escola": null,
       "escolas": [
-        "Mocidade Independente de Padre Miguel",
-        "Unidos do Viradouro",
         "Acadêmicos do Grande Rio",
+        "Acadêmicos do Salgueiro",
+        "Mocidade Independente de Padre Miguel",
         "Imperatriz Leopoldinense",
         "Portela",
-        "Acadêmicos do Salgueiro"
+        "União da Ilha do Governador",
+        "Unidos do Viradouro",
+        "Paraíso do Tuiuti"
       ],
       "estilo": "lírico",
       "estilo2": null,
@@ -1659,6 +2289,7 @@
       "id": 4,
       "isProfissional": true,
       "nome": "Wander Pires",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_4"
@@ -1666,8 +2297,11 @@
     {
       "escola": null,
       "escolas": [
+        "Unidos da Tijuca",
+        "Estação Primeira de Mangueira",
         "Imperatriz Leopoldinense",
-        "Estação Primeira de Mangueira"
+        "Império Serrano",
+        "Unidos de Padre Miguel"
       ],
       "estilo": "lírico",
       "estilo2": null,
@@ -1677,6 +2311,7 @@
       "id": 5,
       "isProfissional": true,
       "nome": "Marquinho Art Samba",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_5"
@@ -1694,6 +2329,7 @@
       "id": 6,
       "isProfissional": true,
       "nome": "Dowglas Diniz",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_6"
@@ -1701,7 +2337,9 @@
     {
       "escola": null,
       "escolas": [
-        "Acadêmicos do Salgueiro"
+        "Unidos de Vila Isabel",
+        "Acadêmicos do Salgueiro",
+        "São Clemente"
       ],
       "estilo": "oba-oba",
       "estilo2": null,
@@ -1711,6 +2349,7 @@
       "id": 7,
       "isProfissional": true,
       "nome": "Igor Sorriso",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_7"
@@ -1718,8 +2357,8 @@
     {
       "escola": null,
       "escolas": [
-        "Unidos de Vila Isabel",
-        "Unidos da Tijuca"
+        "Unidos da Tijuca",
+        "Unidos de Vila Isabel"
       ],
       "estilo": "lírico",
       "estilo2": null,
@@ -1729,6 +2368,7 @@
       "id": 8,
       "isProfissional": true,
       "nome": "Tinga",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_8"
@@ -1736,10 +2376,10 @@
     {
       "escola": null,
       "escolas": [
+        "Unidos da Tijuca",
+        "Acadêmicos do Grande Rio",
         "União da Ilha do Governador",
-        "Mocidade Independente de Padre Miguel",
-        "Imperatriz Leopoldinense",
-        "Unidos da Tijuca"
+        "Império Serrano"
       ],
       "estilo": "oba-oba",
       "estilo2": null,
@@ -1749,6 +2389,7 @@
       "id": 9,
       "isProfissional": true,
       "nome": "Ito Melodia",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_9"
@@ -1756,25 +2397,9 @@
     {
       "escola": null,
       "escolas": [
-        "União da Ilha do Governador"
-      ],
-      "estilo": "oba-oba",
-      "estilo2": null,
-      "estilo3": null,
-      "geral": 78,
-      "icone": "🎤",
-      "id": 10,
-      "isProfissional": true,
-      "nome": "Celsinho Mody",
-      "tipo": "interprete",
-      "tipoLabel": "Intérprete",
-      "uid": "interprete_10"
-    },
-    {
-      "escola": null,
-      "escolas": [
-        "Unidos do Viradouro",
-        "Mocidade Independente de Padre Miguel"
+        "Mocidade Independente de Padre Miguel",
+        "Portela",
+        "Unidos do Viradouro"
       ],
       "estilo": "oba-oba",
       "estilo2": null,
@@ -1784,6 +2409,7 @@
       "id": 11,
       "isProfissional": true,
       "nome": "Zé Paulo Sierra",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_11"
@@ -1791,11 +2417,12 @@
     {
       "escola": null,
       "escolas": [
-        "Mocidade Independente de Padre Miguel",
-        "Estação Primeira de Mangueira",
+        "Unidos da Tijuca",
         "Acadêmicos do Grande Rio",
-        "União da Ilha do Governador",
-        "Unidos do Porto da Pedra"
+        "Mocidade Independente de Padre Miguel",
+        "Imperatriz Leopoldinense",
+        "Portela",
+        "Unidos de Padre Miguel"
       ],
       "estilo": "lírico",
       "estilo2": null,
@@ -1805,9 +2432,175 @@
       "id": 12,
       "isProfissional": true,
       "nome": "Bruno Ribas",
+      "raridade": null,
       "tipo": "interprete",
       "tipoLabel": "Intérprete",
       "uid": "interprete_12"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Paraíso do Tuiuti",
+        "Império Serrano",
+        "Unidos de Padre Miguel"
+      ],
+      "estilo": "lírico",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 79,
+      "icone": "🎤",
+      "id": 13,
+      "isProfissional": true,
+      "nome": "Pixulé",
+      "raridade": null,
+      "tipo": "interprete",
+      "tipoLabel": "Intérprete",
+      "uid": "interprete_13"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Unidos da Tijuca",
+        "Acadêmicos do Grande Rio",
+        "Portela",
+        "Unidos do Porto da Pedra",
+        "Paraíso do Tuiuti",
+        "Império Serrano",
+        "Estácio de Sá"
+      ],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 78,
+      "icone": "🎤",
+      "id": 14,
+      "isProfissional": true,
+      "nome": "Wantuir",
+      "raridade": null,
+      "tipo": "interprete",
+      "tipoLabel": "Intérprete",
+      "uid": "interprete_14"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Unidos da Tijuca",
+        "Acadêmicos do Grande Rio",
+        "Unidos de Vila Isabel",
+        "Acadêmicos do Salgueiro",
+        "Mocidade Independente de Padre Miguel",
+        "Império Serrano"
+      ],
+      "estilo": "lírico",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 78,
+      "icone": "🎤",
+      "id": 15,
+      "isProfissional": true,
+      "nome": "Nego",
+      "raridade": null,
+      "tipo": "interprete",
+      "tipoLabel": "Intérprete",
+      "uid": "interprete_15"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Estação Primeira de Mangueira"
+      ],
+      "estilo": "lírico",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 88,
+      "icone": "🎤",
+      "id": 16,
+      "isProfissional": true,
+      "nome": "Jamelão",
+      "raridade": "especial",
+      "tipo": "interprete",
+      "tipoLabel": "Intérprete",
+      "uid": "interprete_16"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Beija-Flor de Nilópolis"
+      ],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 91,
+      "icone": "🎤",
+      "id": 17,
+      "isProfissional": true,
+      "nome": "Neguinho da Beija-Flor",
+      "raridade": "especial",
+      "tipo": "interprete",
+      "tipoLabel": "Intérprete",
+      "uid": "interprete_17"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Acadêmicos do Grande Rio",
+        "Imperatriz Leopoldinense",
+        "Unidos do Viradouro",
+        "Estácio de Sá"
+      ],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 86,
+      "icone": "🎤",
+      "id": 18,
+      "isProfissional": true,
+      "nome": "Dominguinhos do Estácio",
+      "raridade": "especial",
+      "tipo": "interprete",
+      "tipoLabel": "Intérprete",
+      "uid": "interprete_18"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Acadêmicos do Grande Rio",
+        "Acadêmicos do Salgueiro",
+        "União da Ilha do Governador",
+        "São Clemente"
+      ],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 85,
+      "icone": "🎤",
+      "id": 19,
+      "isProfissional": true,
+      "nome": "Quinho",
+      "raridade": "especial",
+      "tipo": "interprete",
+      "tipoLabel": "Intérprete",
+      "uid": "interprete_19"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Unidos da Tijuca",
+        "Mocidade Independente de Padre Miguel",
+        "Imperatriz Leopoldinense"
+      ],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 84,
+      "icone": "🎤",
+      "id": 20,
+      "isProfissional": true,
+      "nome": "Paulinho Mocidade",
+      "raridade": "especial",
+      "tipo": "interprete",
+      "tipoLabel": "Intérprete",
+      "uid": "interprete_20"
     }
   ],
   "mestre_bateria": [
@@ -1824,6 +2617,7 @@
       "id": 1,
       "isProfissional": true,
       "nome": "Rodney e Plínio",
+      "raridade": "prata",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_1"
@@ -1841,6 +2635,7 @@
       "id": 2,
       "isProfissional": true,
       "nome": "Mestre Fafá",
+      "raridade": "prata",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_2"
@@ -1858,6 +2653,7 @@
       "id": 3,
       "isProfissional": true,
       "nome": "Mestre Lolo",
+      "raridade": "prata",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_3"
@@ -1868,7 +2664,8 @@
         "Unidos do Viradouro",
         "Unidos da Tijuca",
         "Acadêmicos do Grande Rio",
-        "União da Ilha do Governador"
+        "União da Ilha do Governador",
+        "Estácio de Sá"
       ],
       "estilo": null,
       "estilo2": null,
@@ -1878,6 +2675,7 @@
       "id": 4,
       "isProfissional": true,
       "nome": "Mestre Ciça",
+      "raridade": "ouro",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_4"
@@ -1885,7 +2683,8 @@
     {
       "escola": null,
       "escolas": [
-        "Portela"
+        "Portela",
+        "União de Maricá"
       ],
       "estilo": null,
       "estilo2": null,
@@ -1894,7 +2693,8 @@
       "icone": "🥁",
       "id": 5,
       "isProfissional": true,
-      "nome": "Mestre Nilo Sérgio",
+      "nome": "Paulinho Steves e Mestre Nilo Sérgio",
+      "raridade": "ouro",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_5"
@@ -1912,6 +2712,7 @@
       "id": 6,
       "isProfissional": true,
       "nome": "Taranta Neto e Rodrigo Explosão",
+      "raridade": "ouro",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_6"
@@ -1929,6 +2730,7 @@
       "id": 7,
       "isProfissional": true,
       "nome": "Mestre Guilherme e Mestre Gustavo",
+      "raridade": "prata",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_7"
@@ -1946,6 +2748,7 @@
       "id": 8,
       "isProfissional": true,
       "nome": "Mestre Macaco Branco",
+      "raridade": "prata",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_8"
@@ -1963,26 +2766,10 @@
       "id": 9,
       "isProfissional": true,
       "nome": "Mestre Casagrande",
+      "raridade": "ouro",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_9"
-    },
-    {
-      "escola": null,
-      "escolas": [
-        "União da Ilha do Governador"
-      ],
-      "estilo": null,
-      "estilo2": null,
-      "estilo3": null,
-      "geral": 77,
-      "icone": "🥁",
-      "id": 10,
-      "isProfissional": true,
-      "nome": "Mestre Ricardinho",
-      "tipo": "mestre_bateria",
-      "tipoLabel": "Mestre de Bateria",
-      "uid": "mestre_bateria_10"
     },
     {
       "escola": null,
@@ -1997,6 +2784,7 @@
       "id": 11,
       "isProfissional": true,
       "nome": "Mestre Dudu",
+      "raridade": "prata",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
       "uid": "mestre_bateria_11"
@@ -2004,19 +2792,101 @@
     {
       "escola": null,
       "escolas": [
+        "Acadêmicos do Salgueiro",
+        "Paraíso do Tuiuti"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 80,
+      "icone": "🥁",
+      "id": 13,
+      "isProfissional": true,
+      "nome": "Mestre Marcão",
+      "raridade": "prata",
+      "tipo": "mestre_bateria",
+      "tipoLabel": "Mestre de Bateria",
+      "uid": "mestre_bateria_13"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Portela",
+        "Império Serrano"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 79,
+      "icone": "🥁",
+      "id": 14,
+      "isProfissional": true,
+      "nome": "Mestre Vitinho",
+      "raridade": "prata",
+      "tipo": "mestre_bateria",
+      "tipoLabel": "Mestre de Bateria",
+      "uid": "mestre_bateria_14"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Mocidade Independente de Padre Miguel",
+        "Portela",
+        "União da Ilha do Governador"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 88,
+      "icone": "🥁",
+      "id": 15,
+      "isProfissional": true,
+      "nome": "Mestre André",
+      "raridade": "especial",
+      "tipo": "mestre_bateria",
+      "tipoLabel": "Mestre de Bateria",
+      "uid": "mestre_bateria_15"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Acadêmicos do Grande Rio",
+        "Beija-Flor de Nilópolis",
+        "Acadêmicos do Salgueiro",
+        "Mocidade Independente de Padre Miguel",
+        "União da Ilha do Governador"
+      ],
+      "estilo": null,
+      "estilo2": null,
+      "estilo3": null,
+      "geral": 87,
+      "icone": "🥁",
+      "id": 16,
+      "isProfissional": true,
+      "nome": "Mestre Odilon",
+      "raridade": "especial",
+      "tipo": "mestre_bateria",
+      "tipoLabel": "Mestre de Bateria",
+      "uid": "mestre_bateria_16"
+    },
+    {
+      "escola": null,
+      "escolas": [
+        "Acadêmicos do Salgueiro",
         "Unidos do Porto da Pedra"
       ],
       "estilo": null,
       "estilo2": null,
       "estilo3": null,
-      "geral": 76,
+      "geral": 85,
       "icone": "🥁",
-      "id": 12,
+      "id": 17,
       "isProfissional": true,
-      "nome": "Mestre Dinho",
+      "nome": "Mestre Louro",
+      "raridade": "especial",
       "tipo": "mestre_bateria",
       "tipoLabel": "Mestre de Bateria",
-      "uid": "mestre_bateria_12"
+      "uid": "mestre_bateria_17"
     }
   ],
   "samba": [
@@ -2031,6 +2901,7 @@
       "id": 1,
       "isProfissional": false,
       "nome": "Kizomba, a Festa da Raça",
+      "raridade": "especial",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_1"
@@ -2046,6 +2917,7 @@
       "id": 2,
       "isProfissional": false,
       "nome": "Liberdade, Liberdade, Abra as Asas Sobre Nós!",
+      "raridade": "ouro",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_2"
@@ -2061,6 +2933,7 @@
       "id": 3,
       "isProfissional": false,
       "nome": "E Deu a Louca no Barroco",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_3"
@@ -2076,6 +2949,7 @@
       "id": 4,
       "isProfissional": false,
       "nome": "Tributo à Vaidade",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_4"
@@ -2091,6 +2965,7 @@
       "id": 5,
       "isProfissional": false,
       "nome": "E a Magia da Sorte Chegou",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_5"
@@ -2106,6 +2981,7 @@
       "id": 6,
       "isProfissional": false,
       "nome": "Gbala - Viagem ao Templo da Criação",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_6"
@@ -2121,6 +2997,7 @@
       "id": 7,
       "isProfissional": false,
       "nome": "Muito Prazer! Isabel de Bragança e Drummond Rosa da Silva, mas Pode Me Chamar de Vila",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_7"
@@ -2136,6 +3013,7 @@
       "id": 8,
       "isProfissional": false,
       "nome": "Gosto Que Me Enrosco",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_8"
@@ -2151,6 +3029,7 @@
       "id": 9,
       "isProfissional": false,
       "nome": "Imperatriz Leopoldinense Honrosamente Apresenta Leopoldina, a Imperatriz do Brasil",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_9"
@@ -2166,6 +3045,7 @@
       "id": 10,
       "isProfissional": false,
       "nome": "De Corpo e Alma na Avenida",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_10"
@@ -2181,6 +3061,7 @@
       "id": 11,
       "isProfissional": false,
       "nome": "Os Olhos da Noite",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_11"
@@ -2196,6 +3077,7 @@
       "id": 12,
       "isProfissional": false,
       "nome": "Araxá, Lugar Alto Onde Primeiro Se Avista o Sol",
+      "raridade": "ouro",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_12"
@@ -2211,6 +3093,7 @@
       "id": 13,
       "isProfissional": false,
       "nome": "Dom Obá II - Rei dos Esfarrapados, Príncipe do Povo",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_13"
@@ -2226,6 +3109,7 @@
       "id": 14,
       "isProfissional": false,
       "nome": "O Rio Corre pro Mar",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_14"
@@ -2241,6 +3125,7 @@
       "id": 15,
       "isProfissional": false,
       "nome": "Brazil com 'Z' É pra Cabra da Peste, Brasil com 'S' É Nação do Nordeste",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_15"
@@ -2256,6 +3141,7 @@
       "id": 16,
       "isProfissional": false,
       "nome": "Agudás, os que Levaram a África no Coração, e Trouxeram para o Coração da África, o Brasil",
+      "raridade": "ouro",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_16"
@@ -2271,6 +3157,7 @@
       "id": 17,
       "isProfissional": false,
       "nome": "Aquarela Brasileira",
+      "raridade": "especial",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_17"
@@ -2286,6 +3173,7 @@
       "id": 18,
       "isProfissional": false,
       "nome": "O Vento Corta as Terras dos Pampas. Em Nome do Pai, do Filho e do Espírito Guarani. Sete Povos na Fé e na Dor... Sete Missões de Amor",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_18"
@@ -2301,6 +3189,7 @@
       "id": 19,
       "isProfissional": false,
       "nome": "O Império do Divino",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_19"
@@ -2316,6 +3205,7 @@
       "id": 20,
       "isProfissional": false,
       "nome": "Áfricas - Do Berço Real à Corte Brasiliana",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_20"
@@ -2331,6 +3221,7 @@
       "id": 21,
       "isProfissional": false,
       "nome": "João e Marias",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_21"
@@ -2346,6 +3237,7 @@
       "id": 22,
       "isProfissional": false,
       "nome": "A Mangueira Traz os Brasis do Brasil Mostrando a Formação do Povo Brasileiro",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_22"
@@ -2361,6 +3253,7 @@
       "id": 23,
       "isProfissional": false,
       "nome": "Brasil de Todos os Deuses",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_23"
@@ -2376,6 +3269,7 @@
       "id": 24,
       "isProfissional": false,
       "nome": "Imperatriz Adverte: Sambar Faz Bem à Saúde!",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_24"
@@ -2391,6 +3285,7 @@
       "id": 25,
       "isProfissional": false,
       "nome": "...E o Povo na Rua Cantando... É Feito Uma Reza, Um Ritual...",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_25"
@@ -2406,6 +3301,7 @@
       "id": 26,
       "isProfissional": false,
       "nome": "A Vila Canta o Brasil, Celeiro do Mundo - Água no Feijão que Chegou Mais Um",
+      "raridade": "ouro",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_26"
@@ -2421,6 +3317,7 @@
       "id": 27,
       "isProfissional": false,
       "nome": "Gaia - A Vida em Nossas Mãos",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_27"
@@ -2436,6 +3333,7 @@
       "id": 28,
       "isProfissional": false,
       "nome": "Axé-Nkenda - Um Ritual de Liberdade - E que a Voz da Liberdade Seja Sempre a Nossa Voz",
+      "raridade": "bronze",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_28"
@@ -2451,9 +3349,122 @@
       "id": 29,
       "isProfissional": false,
       "nome": "No Voo da Águia, Uma Viagem Sem Fim...",
+      "raridade": "prata",
       "tipo": "samba",
       "tipoLabel": "Samba-Enredo",
       "uid": "samba_29"
+    },
+    {
+      "escola": "Mocidade Independente de Padre Miguel",
+      "escolas": [],
+      "estilo": "lírico",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": null,
+      "icone": "🎵",
+      "id": 30,
+      "isProfissional": false,
+      "nome": "Sonhar Não Custa Nada! Ou Quase Nada",
+      "raridade": "ouro",
+      "tipo": "samba",
+      "tipoLabel": "Samba-Enredo",
+      "uid": "samba_30"
+    },
+    {
+      "escola": "Acadêmicos do Salgueiro",
+      "escolas": [],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": null,
+      "icone": "🎵",
+      "id": 31,
+      "isProfissional": false,
+      "nome": "Peguei Um Ita no Norte",
+      "raridade": "ouro",
+      "tipo": "samba",
+      "tipoLabel": "Samba-Enredo",
+      "uid": "samba_31"
+    },
+    {
+      "escola": "Unidos do Viradouro",
+      "escolas": [],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": null,
+      "icone": "🎵",
+      "id": 32,
+      "isProfissional": false,
+      "nome": "Trevas! Luz! A Explosão do Universo",
+      "raridade": "prata",
+      "tipo": "samba",
+      "tipoLabel": "Samba-Enredo",
+      "uid": "samba_32"
+    },
+    {
+      "escola": "Estação Primeira de Mangueira",
+      "escolas": [],
+      "estilo": "lírico",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": null,
+      "icone": "🎵",
+      "id": 34,
+      "isProfissional": false,
+      "nome": "Maria Bethânia: A Menina dos Olhos de Oyá",
+      "raridade": "prata",
+      "tipo": "samba",
+      "tipoLabel": "Samba-Enredo",
+      "uid": "samba_34"
+    },
+    {
+      "escola": "Império Serrano",
+      "escolas": [],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": null,
+      "icone": "🎵",
+      "id": 35,
+      "isProfissional": false,
+      "nome": "Bumbum Paticumbum Prugurundum",
+      "raridade": "especial",
+      "tipo": "samba",
+      "tipoLabel": "Samba-Enredo",
+      "uid": "samba_35"
+    },
+    {
+      "escola": "União da Ilha do Governador",
+      "escolas": [],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": null,
+      "icone": "🎵",
+      "id": 36,
+      "isProfissional": false,
+      "nome": "É Hoje!",
+      "raridade": "especial",
+      "tipo": "samba",
+      "tipoLabel": "Samba-Enredo",
+      "uid": "samba_36"
+    },
+    {
+      "escola": "Estácio de Sá",
+      "escolas": [],
+      "estilo": "oba-oba",
+      "estilo2": null,
+      "estilo3": null,
+      "geral": null,
+      "icone": "🎵",
+      "id": 37,
+      "isProfissional": false,
+      "nome": "Paulicéia Desvairada - 70 Anos de Modernismo no Brasil",
+      "raridade": "ouro",
+      "tipo": "samba",
+      "tipoLabel": "Samba-Enredo",
+      "uid": "samba_37"
     }
   ]
 }

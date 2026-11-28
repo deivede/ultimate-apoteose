@@ -42,7 +42,21 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     expect(htmlBase).toContain('card-back-geral-bar');
     expect(htmlBase).toContain('GERAL');
     expect(htmlBase).toContain('84');
+    expect(htmlBase).toContain('card-tier-ouro');
     expect(htmlBase).toContain('Leandro Vieira');
+
+    const prataHtml = renderToStaticMarkup(
+      <CardItem card={{ ...card, uid: 'p1', raridade: 'prata', geral: 78 }} />
+    );
+    const bronzeHtml = renderToStaticMarkup(
+      <CardItem card={{ ...card, uid: 'b1', raridade: 'bronze', geral: 75 }} />
+    );
+    const especialHtml = renderToStaticMarkup(
+      <CardItem card={{ ...card, uid: 'e1', raridade: 'especial', geral: 89 }} />
+    );
+    expect(prataHtml).toContain('card-tier-prata');
+    expect(bronzeHtml).toContain('card-tier-bronze');
+    expect(especialHtml).toContain('card-tier-especial');
   });
 
   it('DeckSlot renderiza moldura vazia com ícone dourado e estado preenchido com escudo de Geral sem numeração #', () => {

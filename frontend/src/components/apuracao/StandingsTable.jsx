@@ -8,7 +8,8 @@ export default function StandingsTable({
   rankingParcial,
   slotsConfig,
   escolaDeckExpandidaId,
-  onToggleExpandDeck
+  onToggleExpandDeck,
+  estandarteContagem = null
 }) {
   return (
     <div className="tv-standings-wrapper">
@@ -40,6 +41,14 @@ export default function StandingsTable({
                     <strong>{esc.escolaNome || esc.nomeEscola}</strong>
                     {esc.isPlayer && (
                       <span className="origin-badge player">🎮 SUA ESCOLA</span>
+                    )}
+                    {estandarteContagem && estandarteContagem[esc.idParticipante] > 0 && (
+                      <span
+                        className="estandarte-mini-badge"
+                        title={`Conquistou ${estandarteContagem[esc.idParticipante]} Estandarte(s) de Ouro`}
+                      >
+                        🏅 {estandarteContagem[esc.idParticipante]}
+                      </span>
                     )}
                   </td>
                   {esc.subtotaisPorQuesito.map((sq) => (

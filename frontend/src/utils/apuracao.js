@@ -208,8 +208,8 @@ export function calcularFatorQualidade(mediaQuesito) {
 /**
  * Calcula para um determinado Deck todas as médias dos 10 quesitos e detalhes dos profissionais.
  */
-export function calcularMediasQuesitosDoDeck(deck, slotsConfig) {
-  const deckStats = calculateDeckStats(deck, slotsConfig);
+export function calcularMediasQuesitosDoDeck(deck, slotsConfig, enableCascading = true) {
+  const deckStats = calculateDeckStats(deck, slotsConfig, enableCascading);
 
   const obterGeralProfissional = (tipo) => {
     const carta = deck?.[tipo];
@@ -277,7 +277,8 @@ export function gerarApuracaoCompleta(
   slotsConfig,
   mediaNotasDezSelecionada = 4,
   decksMaquinaExistentes = null,
-  catalogoCompleto = null
+  catalogoCompleto = null,
+  enableCascadingPlayer = true
 ) {
   // 1. Garante os 11 decks das escolas comandadas pela máquina
   const participantesMaquina =
@@ -299,7 +300,8 @@ export function gerarApuracaoCompleta(
   const todasParticipantes = [participanteJogador, ...participantesMaquina].map((part) => {
     const { deckStats, mediasPorQuesito, detalhesPorQuesito } = calcularMediasQuesitosDoDeck(
       part.deck,
-      slotsConfig
+      slotsConfig,
+      part.isPlayer ? enableCascadingPlayer : true
     );
     return {
       ...part,
@@ -462,6 +464,9 @@ export function gerarApuracaoCompleta(
   const minCotaJurado = Math.min(...cotasDos40Jurados);
   const maxCotaJurado = Math.max(...cotasDos40Jurados);
 
+  // 6. Sorteio dos 7 Prêmios Estandarte de Ouro ao final da apuração
+  const estandarteDeOuro = sortearEstandarteDeOuro(classificacaoFinal);
+
   return {
     escola: dadosJogador.escolaNome,
     enredo: dadosJogador.enredoNome,
@@ -485,6 +490,147 @@ export function gerarApuracaoCompleta(
     profissionaisPreenchidos: dadosJogador.deckStats.geralCount,
     // Todas as 12 escolas e decks da máquina para comparação e inspeção
     classificacaoFinal,
-    decksMaquina: participantesMaquina
+    decksMaquina: participantesMaquina,
+    estandarteDeOuro
   };
+}
+
+export const ESTANDARTE_OURO_CATEGORIAS = [
+  { id: 'escola', nome: 'Melhor Escola', icone: '🏛️', slotTipo: 'escola', quesitoId: null, quesitoLabel: 'Classificação Geral' },
+  { id: 'samba', nome: 'Samba-Enredo', icone: '🎵', slotTipo: 'samba', quesitoId: 'samba_enredo', quesitoLabel: 'Samba-Enredo' },
+  { id: 'enredo', nome: 'Enredo', icone: '📜', slotTipo: 'enredo', quesitoId: 'enredo', quesitoLabel: 'Enredo' },
+  { id: 'comissao_frente', nome: 'Comissão de Frente', icone: '🎭', slotTipo: 'coreografo', quesitoId: 'comissao_frente', quesitoLabel: 'Comissão de Frente' },
+  { id: 'casal_mspb', nome: 'Mestre-Sala e Porta-Bandeira', icone: '💃🕺', slotTipo: 'casal_mspb', quesitoId: 'casal_mspb', quesitoLabel: 'Mestre-Sala e Porta-Bandeira' },
+  { id: 'bateria', nome: 'Bateria', icone: '🥁', slotTipo: 'mestre_bateria', quesitoId: 'bateria', quesitoLabel: 'Bateria' },
+  { id: 'interprete', nome: 'Intérprete', icone: '🎤', slotTipo: 'interprete', quesitoId: 'samba_enredo', quesitoLabel: 'Samba-Enredo / Harmonia' }
+];
+
+const RARIDADE_PESOS = {
+  ouro: 2.5,
+  prata: 1.45,
+  bronze: 0.85,
+  comum: 0.85,
+  especial: 0
+};
+
+const POSICAO_PESOS = [5.0, 3.8, 2.8, 2.1, 1.5, 1.1, 0.8, 0.55, 0.4, 0.3, 0.22, 0.15];
+
+function normalizarRaridade(raridade) {
+  if (!raridade) return 'comum';
+  return String(raridade)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+/**
+ * Sorteia os 7 vencedores do Prêmio Estandarte de Ouro com base na classificação
+ * das notas na apuração (em seu respectivo quesito) + raridade da carta + aleatoriedade.
+ * Cartas com raridade 'especial' não são elegíveis (peso 0).
+ */
+export function sortearEstandarteDeOuro(classificacaoFinal) {
+  if (!Array.isArray(classificacaoFinal) || classificacaoFinal.length === 0) {
+    return { premios: [], contagemPorEscola: {} };
+  }
+
+  const contagemPorEscola = {};
+
+  const premios = ESTANDARTE_OURO_CATEGORIAS.map((cat) => {
+    // Calcula a classificação das 12 escolas no quesito respectivo desta categoria
+    const ranqueadas = classificacaoFinal.map((esc) => {
+      let notaQuesito = esc.totalGeral;
+      let desempate = esc.totalNotasDez;
+
+      if (cat.id === 'interprete') {
+        const qSamba = esc.quesitos.find((q) => q.id === 'samba_enredo');
+        const qHarmonia = esc.quesitos.find((q) => q.id === 'harmonia');
+        notaQuesito = Number(
+          (((qSamba?.totalQuesito || 0) * 2 + (qHarmonia?.totalQuesito || 0)) / 3).toFixed(2)
+        );
+        desempate = (qSamba?.qtdDezQuesito || 0) + (qHarmonia?.qtdDezQuesito || 0);
+      } else if (cat.quesitoId) {
+        const qObj = esc.quesitos.find((q) => q.id === cat.quesitoId);
+        notaQuesito = qObj ? qObj.totalQuesito : 0;
+        desempate = qObj ? qObj.qtdDezQuesito : 0;
+      }
+
+      const carta = esc.deck?.[cat.slotTipo] || null;
+      const raridadeNorm = normalizarRaridade(carta?.raridade);
+
+      return {
+        escola: esc,
+        carta,
+        raridadeNorm,
+        notaQuesito,
+        desempate
+      };
+    });
+
+    // Ordena pela nota do quesito (e desempata pela classificação geral da escola)
+    ranqueadas.sort((a, b) => {
+      if (b.notaQuesito !== a.notaQuesito) return b.notaQuesito - a.notaQuesito;
+      if (b.desempate !== a.desempate) return b.desempate - a.desempate;
+      return a.escola.posicaoFinal - b.escola.posicaoFinal;
+    });
+
+    // Calcula os pesos de cada candidata elegível (cartas 'especial' têm peso 0)
+    const candidatas = ranqueadas.map((item, idx) => {
+      const posicaoNoQuesito = idx + 1;
+      const posPeso = POSICAO_PESOS[Math.min(idx, POSICAO_PESOS.length - 1)];
+      const rarPeso = RARIDADE_PESOS[item.raridadeNorm] ?? RARIDADE_PESOS.comum;
+      const isEspecial = item.raridadeNorm === 'especial';
+      const weight = !item.carta || isEspecial ? 0 : posPeso * rarPeso;
+
+      return {
+        ...item,
+        posicaoNoQuesito,
+        weight,
+        isEspecial
+      };
+    });
+
+    const totalWeight = candidatas.reduce((acc, c) => acc + c.weight, 0);
+    let vencedor = null;
+
+    if (totalWeight > 0) {
+      let r = Math.random() * totalWeight;
+      for (const cand of candidatas) {
+        if (cand.weight <= 0) continue;
+        r -= cand.weight;
+        if (r <= 0) {
+          vencedor = cand;
+          break;
+        }
+      }
+      if (!vencedor) {
+        vencedor = candidatas.find((c) => c.weight > 0) || null;
+      }
+    }
+
+    if (vencedor) {
+      const idEsc = vencedor.escola.idParticipante;
+      contagemPorEscola[idEsc] = (contagemPorEscola[idEsc] || 0) + 1;
+    }
+
+    return {
+      ...cat,
+      vencedor: vencedor
+        ? {
+            idParticipante: vencedor.escola.idParticipante,
+            escolaNome: vencedor.escola.escolaNome,
+            isPlayer: vencedor.escola.isPlayer,
+            cartaNome: vencedor.carta?.nome || vencedor.escola.escolaNome,
+            raridade: vencedor.carta?.raridade || 'comum',
+            raridadeNorm: vencedor.raridadeNorm,
+            posicaoNoQuesito: vencedor.posicaoNoQuesito,
+            notaQuesito: vencedor.notaQuesito,
+            chancePercent: totalWeight > 0 ? Math.round((vencedor.weight / totalWeight) * 100) : 0
+          }
+        : null,
+      totalElegiveis: candidatas.filter((c) => c.weight > 0).length
+    };
+  });
+
+  return { premios, contagemPorEscola };
 }
