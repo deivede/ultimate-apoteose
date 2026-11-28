@@ -18,4 +18,4 @@ with app.app_context():
             # Usando o método to_dict() que você já tem no models.py:
             print(profissional.to_dict())
 
-    printModels(diretores)
+    printModels(carnavalescos)

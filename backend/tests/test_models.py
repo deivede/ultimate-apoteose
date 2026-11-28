@@ -54,6 +54,7 @@ class TestModels(unittest.TestCase):
             nomeCarta='Estação Primeira de Mangueira',
             estilo='clássico',
             estilo2='irreverente e pomposo',
+            raridade='lendária',
         )
         db.session.add(escola)
         db.session.commit()
@@ -63,6 +64,7 @@ class TestModels(unittest.TestCase):
             'nomeCarta': 'Estação Primeira de Mangueira',
             'estilo': 'clássico',
             'estilo2': 'irreverente e pomposo',
+            'raridade': 'lendária',
         })
 
         # Testa violação de CheckConstraint em estilo

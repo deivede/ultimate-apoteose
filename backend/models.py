@@ -66,6 +66,7 @@ class CartaEscola(db.Model):
     nomeCarta = db.Column(db.String(150), nullable=False)
     estilo = db.Column(db.String(30), nullable=True)
     estilo2 = db.Column(db.String(40), nullable=True)
+    raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
         db.CheckConstraint("estilo IN ('moderno', 'clássico', 'moderno e clássico')", name='check_estilo_escola'),
@@ -77,7 +78,8 @@ class CartaEscola(db.Model):
             'id': self.id,
             'nomeCarta': self.nomeCarta,
             'estilo': self.estilo,
-            'estilo2': self.estilo2
+            'estilo2': self.estilo2,
+            'raridade': self.raridade
         }
 
 
@@ -87,6 +89,7 @@ class CartaCarnavalesco(ProfissionalBaseMixin, db.Model):
     estilo = db.Column(db.String(20), nullable=True)
     estilo2 = db.Column(db.String(30), nullable=True)
     estilo3 = db.Column(db.String(30), nullable=True)
+    raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
         db.CheckConstraint("estilo IN ('moderno', 'clássico')", name='check_estilo_carnavalesco'),
@@ -103,6 +106,7 @@ class CartaCarnavalesco(ProfissionalBaseMixin, db.Model):
             'estilo': self.estilo,
             'estilo2': self.estilo2,
             'estilo3': self.estilo3,
+            'raridade': self.raridade,
         })
         return data
 
@@ -115,6 +119,7 @@ class CartaEnredo(db.Model):
     estilo = db.Column(db.String(20), nullable=True)
     estilo2 = db.Column(db.String(20), nullable=True)
     escola = db.Column(db.String(150), nullable=True)
+    raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
         db.CheckConstraint("estilo IN ('clássico', 'moderno')", name='check_estilo_enredo'),
@@ -127,7 +132,8 @@ class CartaEnredo(db.Model):
             'nome': self.nome,
             'estilo': self.estilo,
             'estilo2': self.estilo2,
-            'escola': self.escola
+            'escola': self.escola,
+            'raridade': self.raridade
         }
 
 
@@ -138,6 +144,7 @@ class CartaSamba(db.Model):
     nome = db.Column(db.String(255), nullable=False)
     estilo = db.Column(db.String(30), nullable=True)
     escola = db.Column(db.String(150), nullable=True)
+    raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
         db.CheckConstraint("estilo IN ('lírico', 'oba-oba')", name='check_estilo_samba'),
@@ -148,7 +155,8 @@ class CartaSamba(db.Model):
             'id': self.id,
             'nome': self.nome,
             'estilo': self.estilo,
-            'escola': self.escola
+            'escola': self.escola,
+            'raridade': self.raridade
         }
 
 
@@ -156,6 +164,7 @@ class CartaInterprete(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaInterprete'
 
     estilo = db.Column(db.String(30), nullable=True)
+    raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
         db.CheckConstraint("estilo IN ('oba-oba', 'lírico')", name='check_estilo_interprete'),
@@ -166,33 +175,64 @@ class CartaInterprete(ProfissionalBaseMixin, db.Model):
 
     def to_dict(self):
         data = super().to_dict()
-        data['estilo'] = self.estilo
+        data.update({
+            'estilo': self.estilo,
+            'raridade': self.raridade
+        })
         return data
 
 
 class CartaCoreografo(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaCoreografo'
 
+    raridade = db.Column(db.String(30), nullable=True)
+
     escolas = db.relationship('CartaEscola', secondary=coreografo_escolas, lazy='subquery',
                               backref=db.backref('coreografos', lazy=True))
+
+    def to_dict(self):
+        data = super().to_dict()
+        data['raridade'] = self.raridade
+        return data
 
 
 class CartaMestreBateria(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaMestreBateria'
 
+    raridade = db.Column(db.String(30), nullable=True)
+
     escolas = db.relationship('CartaEscola', secondary=mestre_bateria_escolas, lazy='subquery',
                               backref=db.backref('mestres_bateria', lazy=True))
+
+    def to_dict(self):
+        data = super().to_dict()
+        data['raridade'] = self.raridade
+        return data
 
 
 class CartaDiretorCarnaval(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaDiretorCarnaval'
 
+    raridade = db.Column(db.String(30), nullable=True)
+
     escolas = db.relationship('CartaEscola', secondary=diretor_carnaval_escolas, lazy='subquery',
                               backref=db.backref('diretores_carnaval', lazy=True))
+
+    def to_dict(self):
+        data = super().to_dict()
+        data['raridade'] = self.raridade
+        return data
 
 
 class CartaCasalMSPB(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaCasalMSPB'
 
+    raridade = db.Column(db.String(30), nullable=True)
+
     escolas = db.relationship('CartaEscola', secondary=casal_mspb_escolas, lazy='subquery',
                               backref=db.backref('casais_mspb', lazy=True))
+
+    def to_dict(self):
+        data = super().to_dict()
+        data['raridade'] = self.raridade
+        return data
