@@ -174,6 +174,55 @@ class TestSinergiaService(unittest.TestCase):
         self.assertIn('coreografo_1', resultado['cards'])
         self.assertEqual(resultado['cards']['coreografo_1']['finalGeral'], 81)
 
+    def test_limite_maximo_geral_100(self):
+        """Garante que o Geral final da carta nunca ultrapasse 100 após as somas de sinergia."""
+        deck = {
+            'escola': {
+                'uid': 'escola_1',
+                'tipo': 'escola',
+                'tipoLabel': 'Escola',
+                'nome': 'Mangueira',
+                'estilo': 'moderno',
+                'estilo2': 'pomposo',
+            },
+            'enredo': {
+                'uid': 'enredo_1',
+                'tipo': 'enredo',
+                'tipoLabel': 'Enredo',
+                'nome': 'Enredo Especial',
+                'escola': 'Mangueira',
+                'estilo': 'moderno',
+                'estilo2': 'fantasioso',
+                'raridade': 'especial',
+            },
+            'carnavalesco': {
+                'uid': 'carn_97',
+                'tipo': 'carnavalesco',
+                'tipoLabel': 'Carnavalesco',
+                'nome': 'Carnavalesco Topo',
+                'geral': 97,
+                'estilo': 'moderno',
+                'estilo2': 'pomposo',
+                'estilo3': 'fantasioso',
+                'escolas': ['Mangueira'],
+            },
+            'coreografo': {
+                'uid': 'cor_1',
+                'tipo': 'coreografo',
+                'tipoLabel': 'Coreógrafo',
+                'nome': 'Coreógrafo Mangueira',
+                'geral': 80,
+                'escolas': ['Mangueira'],
+                'raridade': 'especial',
+            },
+        }
+        # Sem teto, carn_97 somaria 97 + 1 (escola) + 2 (enredo especial) + 2 (coreografo especial) + 2 (estilo escola) + 4 (estilo enredo especial) = 108.
+        # Com o teto, para exatamente em 100 (bônus efetivo = 3).
+        res = calcular_bonus_carta(deck['carnavalesco'], deck)
+        self.assertEqual(res['baseGeral'], 97)
+        self.assertEqual(res['finalGeral'], 100)
+        self.assertEqual(res['bonusTotal'], 3)
+
 
 if __name__ == '__main__':
     unittest.main()

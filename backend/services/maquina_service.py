@@ -4,7 +4,7 @@ comandadas pela máquina (CPU).
 """
 import random
 from services.cartas_config import TIPOS_CARTAS_CONFIG, obter_catalogo_cartas
-from services.sinergia_service import calcular_sinergias_deck, normalize_str
+from services.sinergia_service import calcular_sinergias_deck, is_carta_especial, normalize_str
 
 
 def sortear_decks_maquina(deck_jogador=None, qtd_escolas=11, catalogo=None):
@@ -44,15 +44,24 @@ def sortear_decks_maquina(deck_jogador=None, qtd_escolas=11, catalogo=None):
         cpu_deck = {t: None for t in tipos}
         cpu_deck['escola'] = carta_escola
 
+        cpu_has_especial = is_carta_especial(carta_escola)
+
         for tipo in outros_tipos:
             pool = catalogo.get(tipo, [])
             if not pool:
                 continue
 
             opcoes_sorteadas = random.sample(pool, min(5, len(pool)))
+            if cpu_has_especial:
+                sem_especial = [c for c in opcoes_sorteadas if not is_carta_especial(c)]
+                if sem_especial:
+                    opcoes_sorteadas = sem_especial
+                else:
+                    fallback_nao_esp = [c for c in pool if not is_carta_especial(c)]
+                    if fallback_nao_esp:
+                        opcoes_sorteadas = [random.choice(fallback_nao_esp)]
 
-            # A máquina avalia as 5 opções sorteadas considerando Geral + sinergia
-            # (com leve chance de escolha aleatória para manter diversidade entre as 11 escolas)
+            # A máquina avalia as opções sorteadas considerando Geral + sinergia
             if random.random() < 0.65:
                 melhor_carta = opcoes_sorteadas[0]
                 melhor_score = -1.0
@@ -68,9 +77,13 @@ def sortear_decks_maquina(deck_jogador=None, qtd_escolas=11, catalogo=None):
                         melhor_score = score
                         melhor_carta = candidata
 
-                cpu_deck[tipo] = melhor_carta
+                escolhida = melhor_carta
             else:
-                cpu_deck[tipo] = random.choice(opcoes_sorteadas)
+                escolhida = random.choice(opcoes_sorteadas)
+
+            cpu_deck[tipo] = escolhida
+            if is_carta_especial(escolhida):
+                cpu_has_especial = True
 
         sinergia_final = calcular_sinergias_deck(cpu_deck)
 
