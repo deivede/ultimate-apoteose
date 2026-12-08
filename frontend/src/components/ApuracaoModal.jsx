@@ -47,8 +47,7 @@ export default function ApuracaoModal({
   onClose,
   deck,
   slotsConfig,
-  catalogo,
-  cascadingSynergyActive = true
+  catalogo
 }) {
   const [phase, setPhase] = useState('setup');
   const [mediaNotasDez, setMediaNotasDez] = useState(4);
@@ -130,8 +129,7 @@ export default function ApuracaoModal({
         slotsConfig,
         mediaNotasDez,
         null,
-        catalogo,
-        cascadingSynergyActive
+        catalogo
       )
     );
     resetBroadcastState('desfile', false);

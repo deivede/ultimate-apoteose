@@ -64,42 +64,10 @@ function findSchoolPartners(card, deck) {
   return partners;
 }
 
-/**
- * Calcula a pontuação de cada escola em sinergia no deck em ordem decrescente:
- * Se houver N escolas fazendo sinergia, a 1ª a gerar sinergia concede +N pontos,
- * a 2ª concede +(N-1), ..., e a última concede +1.
- * Caso `enableCascading` seja false (ex: jogador retirou carta do deck), todas valem +1.
- */
-export function getSchoolSynergyPointsMap(deck, enableCascading = true) {
-  if (!deck || typeof deck !== 'object') return {};
-
-  const orderedSchools = [];
-  const seen = new Set();
-
-  Object.values(deck).forEach((cardA) => {
-    if (!cardA || cardA.geral === null || cardA.geral === undefined) return;
-    findSchoolPartners(cardA, deck).forEach(({ commonSchool }) => {
-      const normSchool = normalize(commonSchool);
-      if (normSchool && !seen.has(normSchool)) {
-        seen.add(normSchool);
-        orderedSchools.push(normSchool);
-      }
-    });
-  });
-
-  const totalSchools = orderedSchools.length;
-  const pointsMap = {};
-  orderedSchools.forEach((normSchool, idx) => {
-    pointsMap[normSchool] = enableCascading ? totalSchools - idx : 1;
-  });
-
-  return pointsMap;
-}
-
-const isEspecialCard = (c) => Boolean(c && normalize(c.raridade) === 'especial');
+export const isEspecialCard = (c) => Boolean(c && normalize(c.raridade) === 'especial');
 
 /**
- * Avalia um par de estilo (carta vs alvo) e retorna o item de bônus (+1 ou +2 se alvo especial) ou conflito (-1).
+ * Avalia um par de estilo (carta vs alvo) e retorna o item de bônus (+1, ou +2 se alvo especial) ou conflito (-1).
  */
 function evaluateStylePair({
   cardVal,
@@ -109,17 +77,17 @@ function evaluateStylePair({
   dimension,
   okDesc,
   errDesc,
-  multiplier = 1
+  extraEspecial = 0
 }) {
   if (!cardVal || !targetVal) return null;
   const isMatch = matchEstilo(targetVal, cardVal);
   const item = {
-    points: isMatch ? 1 * multiplier : -1,
+    points: isMatch ? 1 + extraEspecial : -1,
     type: isMatch ? okType : errType,
     value: cardVal,
     description: isMatch
-      ? multiplier > 1
-        ? `${okDesc} (${multiplier}x carta especial)`
+      ? extraEspecial > 0
+        ? `${okDesc} (+${extraEspecial} bônus por carta especial)`
         : okDesc
       : errDesc
   };
@@ -132,12 +100,7 @@ const sumPoints = (list) => list.reduce((acc, item) => acc + (item.points ?? 1),
 /**
  * Calcula o bônus de uma carta específica dentro de um deck.
  */
-export function calculateCardBonuses(
-  card,
-  deck,
-  schoolPointsMapOverride = undefined,
-  enableCascading = true
-) {
+export function calculateCardBonuses(card, deck) {
   if (!card || card.geral === null || card.geral === undefined) {
     return {
       hasGeral: false,
@@ -158,17 +121,11 @@ export function calculateCardBonuses(
   }
 
   const baseGeral = Number(card.geral);
-  const schoolPointsMap =
-    schoolPointsMapOverride !== undefined
-      ? schoolPointsMapOverride
-      : getSchoolSynergyPointsMap(deck, enableCascading);
 
-  // 1. SINERGIA DE ESCOLA
+  // 1. SINERGIA DE ESCOLA (+1 por carta compatível com mesma escola, +2 se a carta parceira for especial)
   const schoolBonuses = findSchoolPartners(card, deck).map(({ otherCard, commonSchool }) => {
-    const normSchool = normalize(commonSchool);
-    const basePts = schoolPointsMap[normSchool] ?? 1;
     const partnerIsEspecial = isEspecialCard(otherCard);
-    const pts = partnerIsEspecial ? basePts * 2 : basePts;
+    const pts = partnerIsEspecial ? 2 : 1;
     const isEnredoOrSamba =
       (otherCard.tipo === 'enredo' || otherCard.tipo === 'samba') && otherCard.escola;
     const partnerDesc = isEnredoOrSamba
@@ -179,14 +136,12 @@ export function calculateCardBonuses(
       points: pts,
       type: 'escola',
       school: commonSchool,
-      isPriorityBoost: pts > 1,
+      isPriorityBoost: false,
       isEspecialBoost: partnerIsEspecial,
       partnerTipo: otherCard.tipoLabel,
       partnerName: otherCard.nome,
       description: partnerIsEspecial
-        ? `Mesma escola (${commonSchool}) com ${partnerDesc} (+${pts} — dobro por carta especial)`
-        : pts > 1
-        ? `Mesma escola (${commonSchool}) com ${partnerDesc} (+${pts} pela escala de escolas em sinergia)`
+        ? `Mesma escola (${commonSchool}) com ${partnerDesc} (+2 — inclui +1 por carta especial)`
         : `Mesma escola (${commonSchool}) com ${partnerDesc}`
     };
   });
@@ -202,7 +157,7 @@ export function calculateCardBonuses(
     const enredo = deck.enredo;
 
     if (escola) {
-      const escMult = isEspecialCard(escola) ? 2 : 1;
+      const escExtra = isEspecialCard(escola) ? 1 : 0;
       [
         evaluateStylePair({
           cardVal: c1,
@@ -210,7 +165,7 @@ export function calculateCardBonuses(
           okType: 'estilo_escola',
           errType: 'conflito_estilo_escola',
           dimension: 'Estilo Visual',
-          multiplier: escMult,
+          extraEspecial: escExtra,
           okDesc: `Harmonia de Estilo com a Escola (${escola.nome}): "${c1}" compatível com "${escola.estilo}"`,
           errDesc: `Conflito de Estilo com a Escola (${escola.nome}): "${c1}" diferente de "${escola.estilo}"`
         }),
@@ -220,7 +175,7 @@ export function calculateCardBonuses(
           okType: 'estilo_escola',
           errType: 'conflito_estilo_escola',
           dimension: 'Porte Estético',
-          multiplier: escMult,
+          extraEspecial: escExtra,
           okDesc: `Harmonia Estética com a Escola (${escola.nome}): "${c2}" compatível com "${escola.estilo2}"`,
           errDesc: `Conflito Estético com a Escola (${escola.nome}): "${c2}" diferente de "${escola.estilo2}"`
         })
@@ -233,7 +188,7 @@ export function calculateCardBonuses(
     }
 
     if (enredo) {
-      const enrMult = isEspecialCard(enredo) ? 2 : 1;
+      const enrExtra = isEspecialCard(enredo) ? 1 : 0;
       [
         evaluateStylePair({
           cardVal: c1,
@@ -241,7 +196,7 @@ export function calculateCardBonuses(
           okType: 'congruencia_enredo',
           errType: 'conflito_estilo_enredo',
           dimension: 'Estilo',
-          multiplier: enrMult,
+          extraEspecial: enrExtra,
           okDesc: `Congruência de Estilo com Enredo ("${enredo.nome}"): ambos são "${c1}"`,
           errDesc: `Conflito de Estilo com Enredo ("${enredo.nome}"): "${c1}" diferente de "${enredo.estilo}"`
         }),
@@ -251,7 +206,7 @@ export function calculateCardBonuses(
           okType: 'congruencia_enredo',
           errType: 'conflito_estilo_enredo',
           dimension: 'Enfoque Temático',
-          multiplier: enrMult,
+          extraEspecial: enrExtra,
           okDesc: `Congruência Temática com Enredo ("${enredo.nome}"): ambos são "${c3}"`,
           errDesc: `Conflito Temático com Enredo ("${enredo.nome}"): "${c3}" diferente de "${enredo.estilo2}"`
         })
@@ -268,7 +223,7 @@ export function calculateCardBonuses(
       targetVal: deck.samba.estilo,
       okType: 'estilo_samba',
       errType: 'conflito_estilo_samba',
-      multiplier: isEspecialCard(deck.samba) ? 2 : 1,
+      extraEspecial: isEspecialCard(deck.samba) ? 1 : 0,
       okDesc: `Harmonia de Estilo com o Samba-Enredo ("${deck.samba.nome}"): ambos são "${card.estilo}"`,
       errDesc: `Conflito de Estilo com o Samba-Enredo ("${deck.samba.nome}"): "${card.estilo}" diferente de "${deck.samba.estilo}"`
     });
@@ -279,7 +234,10 @@ export function calculateCardBonuses(
   const bonusHarmoniaEscola = sumPoints(harmoniaEscola);
   const bonusCongruenciasEnredo = sumPoints(congruenciasEnredo);
   const bonusEstilo = sumPoints(styleBonuses);
-  const bonusTotal = bonusEscolas + bonusEstilo;
+  const rawBonusTotal = bonusEscolas + bonusEstilo;
+  // Teto máximo de Geral por carta: ao chegar a 100, para de somar
+  const finalGeral = Math.min(100, baseGeral + rawBonusTotal);
+  const bonusTotal = finalGeral - baseGeral;
 
   return {
     hasGeral: true,
@@ -290,7 +248,7 @@ export function calculateCardBonuses(
     bonusHarmoniaEscola,
     bonusCongruenciasEnredo,
     bonusEstilo,
-    finalGeral: baseGeral + bonusTotal,
+    finalGeral,
     schoolBonuses,
     styleBonuses,
     harmoniaEscola,
@@ -302,7 +260,7 @@ export function calculateCardBonuses(
 /**
  * Calcula os bônus e estatísticas para todas as cartas no deck atual.
  */
-export function calculateDeckStats(deck, slotsConfig, enableCascading = true) {
+export function calculateDeckStats(deck, slotsConfig) {
   let filledCount = 0;
   let geralBaseSum = 0;
   let geralFinalSum = 0;
@@ -310,14 +268,13 @@ export function calculateDeckStats(deck, slotsConfig, enableCascading = true) {
   let totalSynergyPoints = 0;
 
   const cardBonusesMap = {};
-  const schoolPointsMap = getSchoolSynergyPointsMap(deck, enableCascading);
 
   slotsConfig.forEach((slot) => {
     const card = deck[slot.tipo];
     if (!card) return;
 
     filledCount += 1;
-    const bonusInfo = calculateCardBonuses(card, deck, schoolPointsMap, enableCascading);
+    const bonusInfo = calculateCardBonuses(card, deck);
     cardBonusesMap[card.uid] = bonusInfo;
 
     if (bonusInfo.hasGeral) {

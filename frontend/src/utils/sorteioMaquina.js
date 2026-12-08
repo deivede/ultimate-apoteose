@@ -1,4 +1,4 @@
-import { calculateDeckStats } from './synergy';
+import { calculateDeckStats, isEspecialCard } from './synergy';
 import catalogoFallback from '../data/catalogoFallback.json';
 
 // Lista padrão de nomes de escolas caso o catálogo ainda não tenha sido carregado
@@ -99,13 +99,26 @@ export function sortearDecksMaquina(deckJogador, catalogoCompleto, slotsConfig) 
     };
 
     // Sorteia 5 cartas de cada tipo (como no inventário do jogador) e escolhe 1 para equipar
+    // Regra: no máximo 1 carta Especial por deck
     const outrosTipos = tipos.filter((t) => t !== 'escola');
+    let cpuHasEspecial = isEspecialCard(cartaEscola);
+
     outrosTipos.forEach((tipo) => {
       const lista = poolPorTipo[tipo];
       if (lista.length > 0) {
-        const opcoesSorteadas = shuffleArray(lista).slice(0, Math.min(5, lista.length));
-        // A máquina avalia as 5 opções sorteadas para aquele slot (com uma leve chance de escolha aleatória
-        // para gerar diversidade natural entre as 11 escolas da máquina)
+        let opcoesSorteadas = shuffleArray(lista).slice(0, Math.min(5, lista.length));
+        if (cpuHasEspecial) {
+          const semEspecial = opcoesSorteadas.filter((c) => !isEspecialCard(c));
+          if (semEspecial.length > 0) {
+            opcoesSorteadas = semEspecial;
+          } else {
+            const fallbackNaoEspecial = lista.filter((c) => !isEspecialCard(c));
+            if (fallbackNaoEspecial.length > 0) {
+              opcoesSorteadas = [fallbackNaoEspecial[0]];
+            }
+          }
+        }
+        let escolhida = opcoesSorteadas[0];
         if (Math.random() < 0.65) {
           let melhorCarta = opcoesSorteadas[0];
           let melhorScore = -1;
@@ -119,9 +132,13 @@ export function sortearDecksMaquina(deckJogador, catalogoCompleto, slotsConfig) 
               melhorCarta = candidata;
             }
           });
-          cpuDeck[tipo] = melhorCarta;
+          escolhida = melhorCarta;
         } else {
-          cpuDeck[tipo] = opcoesSorteadas[Math.floor(Math.random() * opcoesSorteadas.length)];
+          escolhida = opcoesSorteadas[Math.floor(Math.random() * opcoesSorteadas.length)];
+        }
+        cpuDeck[tipo] = escolhida;
+        if (isEspecialCard(escolhida)) {
+          cpuHasEspecial = true;
         }
       }
     });

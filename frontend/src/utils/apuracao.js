@@ -208,8 +208,8 @@ export function calcularFatorQualidade(mediaQuesito) {
 /**
  * Calcula para um determinado Deck todas as médias dos 10 quesitos e detalhes dos profissionais.
  */
-export function calcularMediasQuesitosDoDeck(deck, slotsConfig, enableCascading = true) {
-  const deckStats = calculateDeckStats(deck, slotsConfig, enableCascading);
+export function calcularMediasQuesitosDoDeck(deck, slotsConfig) {
+  const deckStats = calculateDeckStats(deck, slotsConfig);
 
   const obterGeralProfissional = (tipo) => {
     const carta = deck?.[tipo];
@@ -277,8 +277,7 @@ export function gerarApuracaoCompleta(
   slotsConfig,
   mediaNotasDezSelecionada = 4,
   decksMaquinaExistentes = null,
-  catalogoCompleto = null,
-  enableCascadingPlayer = true
+  catalogoCompleto = null
 ) {
   // 1. Garante os 11 decks das escolas comandadas pela máquina
   const participantesMaquina =
@@ -300,8 +299,7 @@ export function gerarApuracaoCompleta(
   const todasParticipantes = [participanteJogador, ...participantesMaquina].map((part) => {
     const { deckStats, mediasPorQuesito, detalhesPorQuesito } = calcularMediasQuesitosDoDeck(
       part.deck,
-      slotsConfig,
-      part.isPlayer ? enableCascadingPlayer : true
+      slotsConfig
     );
     return {
       ...part,

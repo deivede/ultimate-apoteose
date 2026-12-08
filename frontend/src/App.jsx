@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import InventoryPanel from './components/InventoryPanel';
 import DeckBoard from './components/DeckBoard';
 import ApuracaoModal from './components/ApuracaoModal';
+import { isEspecialCard } from './utils/synergy';
 import catalogoFallback from './data/catalogoFallback.json';
 import './App.css';
 
@@ -55,7 +56,6 @@ export default function App() {
   const [draggedCard, setDraggedCard] = useState(null);
   const [isApuracaoOpen, setIsApuracaoOpen] = useState(false);
   const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoFallback);
-  const [cascadingSynergyActive, setCascadingSynergyActive] = useState(true);
 
   const showToast = useCallback((message, type = 'info') => {
     setToast({ message, type });
@@ -97,7 +97,6 @@ export default function App() {
         diretor_carnaval: null,
         casal_mspb: null
       });
-      setCascadingSynergyActive(true);
       setLoading(false);
       showToast('🎲 45 cartas sorteadas com sucesso! (5 de cada tipo)', 'success');
     }
@@ -147,12 +146,18 @@ export default function App() {
 
       // If clicked the card that's already in the slot, toggle it off (unequip)
       if (currentInSlot && currentInSlot.uid === card.uid) {
-        setCascadingSynergyActive(false);
-        showToast(
-          `Carta "${card.nome}" retirada do deck! Sinergias de escola agora valem apenas +1 nesta rodada.`,
-          'info'
-        );
+        showToast(`Carta "${card.nome}" desequipada do espaço ${card.tipoLabel}.`, 'info');
         return { ...prev, [card.tipo]: null };
+      }
+
+      // Regra: Apenas 1 carta Especial pode ser colocada no deck
+      const existingEspecial = Object.values(prev).find((c) => isEspecialCard(c));
+      if (isEspecialCard(card) && existingEspecial && existingEspecial.uid !== card.uid) {
+        showToast(
+          `Apenas 1 carta Especial pode ser colocada no deck! Remova "${existingEspecial.nome}" primeiro.`,
+          'error'
+        );
+        return prev;
       }
 
       // Equip / replace
@@ -172,11 +177,7 @@ export default function App() {
     if (!card || !card.tipo) return;
     setDeck((prev) => {
       if (prev[card.tipo]?.uid === card.uid) {
-        setCascadingSynergyActive(false);
-        showToast(
-          `Carta "${card.nome}" retirada do deck! Sinergias de escola agora valem apenas +1 nesta rodada.`,
-          'info'
-        );
+        showToast(`Carta "${card.nome}" removida do deck.`, 'info');
         return { ...prev, [card.tipo]: null };
       }
       return prev;
@@ -188,11 +189,7 @@ export default function App() {
     setDeck((prev) => {
       const current = prev[slotTipo];
       if (current) {
-        setCascadingSynergyActive(false);
-        showToast(
-          `Carta "${current.nome}" retirada do deck! Sinergias de escola agora valem apenas +1 nesta rodada.`,
-          'info'
-        );
+        showToast(`Carta "${current.nome}" removida do espaço.`, 'info');
       }
       return { ...prev, [slotTipo]: null };
     });
@@ -220,11 +217,7 @@ export default function App() {
       diretor_carnaval: null,
       casal_mspb: null
     });
-    setCascadingSynergyActive(false);
-    showToast(
-      'Deck esvaziado. Como cartas foram retiradas, todas as sinergias valem apenas +1 nesta rodada.',
-      'info'
-    );
+    showToast('Deck esvaziado. Todas as cartas voltaram ao inventário.', 'info');
   };
 
   // When clicking an empty slot, filter inventory to that category so user sees the 3 options
@@ -236,12 +229,25 @@ export default function App() {
   const handleAutoFillDeck = () => {
     setDeck((prev) => {
       const next = { ...prev };
+      let hasEspecialInDeck = Object.values(next).some((c) => isEspecialCard(c));
+
       slotsConfig.forEach((slot) => {
         if (!next[slot.tipo]) {
-          const candidates = inventory.filter((c) => c.tipo === slot.tipo);
+          let candidates = inventory.filter((c) => c.tipo === slot.tipo);
+          if (hasEspecialInDeck) {
+            const nonEspecial = candidates.filter((c) => !isEspecialCard(c));
+            if (nonEspecial.length > 0) {
+              candidates = nonEspecial;
+            } else {
+              return;
+            }
+          }
           if (candidates.length > 0) {
             const pick = candidates[Math.floor(Math.random() * candidates.length)];
             next[slot.tipo] = pick;
+            if (isEspecialCard(pick)) {
+              hasEspecialInDeck = true;
+            }
           }
         }
       });
@@ -290,6 +296,12 @@ export default function App() {
           slotsConfig={slotsConfig}
           onEquipCard={handleEquipCard}
           onUnequipCard={handleUnequipCard}
+          onBlockedEquip={(blockedCard) =>
+            showToast(
+              `"${blockedCard.nome}" está inativa: apenas 1 carta Especial pode ser colocada no deck!`,
+              'error'
+            )
+          }
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
           onNovoSorteio={fetchSorteio}
@@ -307,7 +319,6 @@ export default function App() {
           onOpenApuracao={() => setIsApuracaoOpen(true)}
           onAutoFillDeck={handleAutoFillDeck}
           draggedCard={draggedCard}
-          cascadingSynergyActive={cascadingSynergyActive}
         />
       </main>
 
@@ -318,7 +329,6 @@ export default function App() {
         deck={deck}
         slotsConfig={slotsConfig}
         catalogo={catalogoCompleto}
-        cascadingSynergyActive={cascadingSynergyActive}
       />
 
       {/* Interactive Toast Alerts */}

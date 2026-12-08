@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import CardItem from './CardItem';
+import { isEspecialCard } from '../utils/synergy';
 
 export default function InventoryPanel({
   inventory,
@@ -7,20 +8,25 @@ export default function InventoryPanel({
   slotsConfig,
   onEquipCard,
   onUnequipCard,
+  onBlockedEquip,
   selectedCategory,
   onSelectCategory
 }) {
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Mapa de cartas atualmente posicionadas no deck
-  const equippedUidMap = useMemo(() => {
+  // Mapa de cartas atualmente posicionadas no deck e eventual carta Especial já equipada
+  const { equippedUidMap, equippedEspecialUid } = useMemo(() => {
     const map = new Set();
+    let especialUid = null;
     Object.values(deck).forEach((card) => {
       if (card && card.uid) {
         map.add(card.uid);
+        if (isEspecialCard(card)) {
+          especialUid = card.uid;
+        }
       }
     });
-    return map;
+    return { equippedUidMap: map, equippedEspecialUid: especialUid };
   }, [deck]);
 
   // Filtra cartas disponíveis na bandeja esquerda (remove as que já estão encaixadas no deck)
@@ -106,14 +112,24 @@ export default function InventoryPanel({
           </div>
         ) : (
           <div className="playing-cards-grid">
-            {filteredCards.map((card) => (
-              <CardItem
-                key={card.uid}
-                card={card}
-                isEquipped={false}
-                onUnequip={onUnequipCard}
-              />
-            ))}
+            {filteredCards.map((card) => {
+              const isInactiveEspecial =
+                isEspecialCard(card) &&
+                Boolean(equippedEspecialUid) &&
+                equippedEspecialUid !== card.uid;
+
+              return (
+                <CardItem
+                  key={card.uid}
+                  card={card}
+                  isEquipped={false}
+                  isDisabled={isInactiveEspecial}
+                  onEquip={onEquipCard}
+                  onUnequip={onUnequipCard}
+                  onDisabledClick={onBlockedEquip}
+                />
+              );
+            })}
           </div>
         )}
       </div>

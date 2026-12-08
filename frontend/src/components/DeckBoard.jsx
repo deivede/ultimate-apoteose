@@ -11,13 +11,19 @@ export default function DeckBoard({
   onClearDeck,
   onOpenApuracao,
   onAutoFillDeck,
-  draggedCard,
-  cascadingSynergyActive = true
+  draggedCard
 }) {
   // Calcula os bônus de sinergia de cada carta posicionada no deck
   const stats = useMemo(() => {
-    return calculateDeckStats(deck, slotsConfig, cascadingSynergyActive);
-  }, [deck, slotsConfig, cascadingSynergyActive]);
+    return calculateDeckStats(deck, slotsConfig);
+  }, [deck, slotsConfig]);
+
+  const equippedEspecialUid = useMemo(() => {
+    const found = Object.values(deck).find(
+      (c) => c && String(c.raridade || '').toLowerCase() === 'especial'
+    );
+    return found ? found.uid : null;
+  }, [deck]);
 
   return (
     <section className="deck-board">
@@ -75,14 +81,6 @@ export default function DeckBoard({
         </div>
 
         <div className="deck-actions">
-          {!cascadingSynergyActive && (
-            <span
-              className="synergy-locked-pill"
-              title="Você retirou uma carta do deck nesta rodada. Todas as sinergias de escola agora valem apenas +1 até o próximo sorteio."
-            >
-              🔒 Sinergias em +1 (carta retirada)
-            </span>
-          )}
           {!stats.isComplete && onAutoFillDeck && (
             <button
               type="button"
@@ -130,6 +128,7 @@ export default function DeckBoard({
               onUnequip={onUnequipSlot}
               onSlotClick={onSlotClick}
               draggedCard={draggedCard}
+              equippedEspecialUid={equippedEspecialUid}
             />
           );
         })}

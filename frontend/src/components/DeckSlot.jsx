@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import CardItem from './CardItem';
+import { isEspecialCard } from '../utils/synergy';
 import SlotRoleIcon from './SlotRoleIcon';
 
 /**
@@ -65,13 +66,21 @@ export default function DeckSlot({
   onDropCard,
   onUnequip,
   onSlotClick,
-  draggedCard
+  draggedCard,
+  equippedEspecialUid = null
 }) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [justSnapped, setJustSnapped] = useState(false);
 
   const { tipo, tipoLabel } = slotConfig;
-  const isCompatible = draggedCard ? draggedCard.tipo === tipo : true;
+  const isEspecialBlocked =
+    draggedCard &&
+    isEspecialCard(draggedCard) &&
+    Boolean(equippedEspecialUid) &&
+    equippedEspecialUid !== draggedCard.uid;
+  const isCompatible = draggedCard
+    ? draggedCard.tipo === tipo && !isEspecialBlocked
+    : true;
 
   const handleDragOver = (e) => {
     e.preventDefault();

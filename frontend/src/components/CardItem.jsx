@@ -119,7 +119,13 @@ function getCardTier(card) {
 /**
  * Componente de Carta em Proporção de Baralho (5:7) com Animação 3D de Flip.
  */
-export default function CardItem({ card, isEquipped = false, onUnequip }) {
+export default function CardItem({
+  card,
+  isEquipped = false,
+  isDisabled = false,
+  onUnequip,
+  onDisabledClick
+}) {
   const [isFlipped, setIsFlipped] = useState(false);
 
   if (!card) return null;
@@ -134,12 +140,20 @@ export default function CardItem({ card, isEquipped = false, onUnequip }) {
   const estilosList = [card.estilo, card.estilo2, card.estilo3].filter(Boolean);
 
   const handleDragStart = (e) => {
+    if (isDisabled) {
+      e.preventDefault();
+      return;
+    }
     e.dataTransfer.setData('application/json', JSON.stringify(card));
     e.dataTransfer.setData('text/plain', card.tipo);
     e.dataTransfer.effectAllowed = 'copyMove';
   };
 
   const handleCardClick = () => {
+    if (isDisabled) {
+      if (onDisabledClick) onDisabledClick(card);
+      return;
+    }
     if (isEquipped && onUnequip) onUnequip(card);
   };
 
@@ -150,14 +164,17 @@ export default function CardItem({ card, isEquipped = false, onUnequip }) {
 
   return (
     <div
-      className={`playing-card-scene card-tier-${tier} ${isEquipped ? 'playing-card-equipped' : ''} ${
-        isFlipped ? 'is-flipped' : ''
-      }`}
-      draggable
+      className={`playing-card-scene card-tier-${tier} ${
+        isEquipped ? 'playing-card-equipped' : ''
+      } ${isDisabled ? 'playing-card-disabled' : ''} ${isFlipped ? 'is-flipped' : ''}`}
+      draggable={!isDisabled}
+      aria-disabled={isDisabled}
       onDragStart={handleDragStart}
       onClick={handleCardClick}
       title={
-        isEquipped
+        isDisabled
+          ? `${card.nome} (Inativa: apenas 1 carta Especial permitida no deck)`
+          : isEquipped
           ? `${card.nome} (Clique na carta para remover do deck)`
           : `Arraste "${card.nome}" para o espaço de ${card.tipoLabel}`
       }
@@ -165,6 +182,11 @@ export default function CardItem({ card, isEquipped = false, onUnequip }) {
       <div className={`playing-card-inner ${isFlipped ? 'flipped' : ''}`}>
         {/* FRENTE DA CARTA */}
         <div className="playing-card playing-card-face playing-card-front">
+          {isDisabled && (
+            <span className="especial-locked-badge" title="Apenas 1 carta Especial por deck">
+              🔒 Inativa
+            </span>
+          )}
           <button
             type="button"
             className="btn-card-flip"
