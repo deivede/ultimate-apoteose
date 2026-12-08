@@ -50,4 +50,43 @@ describe('sorteioMaquina.js - Sorteio das 11 Escolas da Máquina', () => {
       });
     });
   });
+
+  it('respeita o limite de no máximo 1 carta especial por deck da máquina', () => {
+    const catalogoComEspeciais = {
+      escola: ESCOLAS_FALLBACK_NOMES.map((e, i) => ({
+        ...e,
+        uid: `escola_${e.id}`,
+        tipo: 'escola',
+        tipoLabel: 'Escola',
+        icone: '🏛️',
+        isProfissional: false,
+        raridade: i % 2 === 0 ? 'especial' : 'ouro'
+      }))
+    };
+
+    const outrosTipos = SLOTS_CONFIG.map((s) => s.tipo).filter((t) => t !== 'escola');
+    outrosTipos.forEach((tipo) => {
+      catalogoComEspeciais[tipo] = [
+        { uid: `${tipo}_esp1`, tipo, nome: `${tipo} Especial 1`, geral: 92, raridade: 'especial', escolas: [] },
+        { uid: `${tipo}_esp2`, tipo, nome: `${tipo} Especial 2`, geral: 91, raridade: 'especial', escolas: [] },
+        { uid: `${tipo}_com1`, tipo, nome: `${tipo} Comum 1`, geral: 80, raridade: 'ouro', escolas: [] },
+        { uid: `${tipo}_com2`, tipo, nome: `${tipo} Comum 2`, geral: 79, raridade: 'prata', escolas: [] },
+        { uid: `${tipo}_com3`, tipo, nome: `${tipo} Comum 3`, geral: 78, raridade: 'bronze', escolas: [] }
+      ];
+    });
+
+    const decksMaquina = sortearDecksMaquina(
+      { escola: { nome: ESCOLAS_FALLBACK_NOMES[0].nome } },
+      catalogoComEspeciais,
+      SLOTS_CONFIG
+    );
+
+    expect(decksMaquina).toHaveLength(11);
+    decksMaquina.forEach((participante) => {
+      const qtdEspeciais = Object.values(participante.deck).filter(
+        (c) => c && (c.raridade || '').toLowerCase() === 'especial'
+      ).length;
+      expect(qtdEspeciais).toBeLessThanOrEqual(1);
+    });
+  });
 });

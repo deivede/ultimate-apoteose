@@ -57,39 +57,41 @@ class TestServices(unittest.TestCase):
         db.session.add_all(escolas)
         db.session.commit()
 
-        for i in range(4):
+        for i in range(6):
+            rar = 'especial' if i == 0 else ('ouro' if i == 1 else 'prata')
             db.session.add(CartaCarnavalesco(
                 nome=f'Carnavalesco {i}', Geral=80 + i,
                 estilo='clássico', estilo2='pomposo', estilo3='fantasioso',
+                raridade=rar,
                 escolas=[escolas[i]],
             ))
             db.session.add(CartaEnredo(
                 nome=f'Enredo {i}', estilo='clássico', estilo2='fantasioso',
-                escola=escolas[i].nomeCarta,
+                escola=escolas[i].nomeCarta, raridade=rar,
             ))
             db.session.add(CartaSamba(
                 nome=f'Samba {i}', estilo='lírico',
-                escola=escolas[i].nomeCarta,
+                escola=escolas[i].nomeCarta, raridade=rar,
             ))
             db.session.add(CartaInterprete(
                 nome=f'Interprete {i}', Geral=80 + i, estilo='lírico',
-                escolas=[escolas[i]],
+                raridade=rar, escolas=[escolas[i]],
             ))
             db.session.add(CartaCoreografo(
                 nome=f'Coreografo {i}', Geral=79 + i,
-                escolas=[escolas[i]],
+                raridade=rar, escolas=[escolas[i]],
             ))
             db.session.add(CartaMestreBateria(
                 nome=f'Mestre {i}', Geral=81 + i,
-                escolas=[escolas[i]],
+                raridade=rar, escolas=[escolas[i]],
             ))
             db.session.add(CartaDiretorCarnaval(
                 nome=f'Diretor {i}', Geral=78 + i,
-                escolas=[escolas[i]],
+                raridade=rar, escolas=[escolas[i]],
             ))
             db.session.add(CartaCasalMSPB(
                 nome=f'Casal {i}', Geral=82 + i,
-                escolas=[escolas[i]],
+                raridade=rar, escolas=[escolas[i]],
             ))
         db.session.commit()
 
@@ -105,25 +107,29 @@ class TestServices(unittest.TestCase):
         catalogo = obter_catalogo_cartas()
         self.assertEqual(len(catalogo), 9)
         self.assertEqual(len(catalogo['escola']), 12)
-        self.assertEqual(len(catalogo['carnavalesco']), 4)
+        self.assertEqual(len(catalogo['carnavalesco']), 6)
 
         primeira_escola = catalogo['escola'][0]
         self.assertTrue(primeira_escola['uid'].startswith('escola_'))
         self.assertEqual(primeira_escola['tipo'], 'escola')
+        self.assertIn('raridade', primeira_escola)
 
-    def test_sortear_inventario_jogador(self):
-        resultado = sortear_inventario_jogador(cartas_por_tipo=3)
-        self.assertEqual(resultado['totalCards'], 27)
-        self.assertEqual(len(resultado['inventory']), 27)
+        primeiro_carn = catalogo['carnavalesco'][0]
+        self.assertEqual(primeiro_carn['raridade'], 'especial')
+
+    def test_sortear_inventario_jogador_padrao_5_por_tipo(self):
+        resultado = sortear_inventario_jogador()
+        self.assertEqual(resultado['totalCards'], 45)
+        self.assertEqual(len(resultado['inventory']), 45)
         self.assertEqual(len(resultado['slots']), 9)
 
         por_tipo = {}
         for carta in resultado['inventory']:
             por_tipo[carta['tipo']] = por_tipo.get(carta['tipo'], 0) + 1
         for cfg in TIPOS_CARTAS_CONFIG:
-            self.assertEqual(por_tipo[cfg['tipo']], 3)
+            self.assertEqual(por_tipo[cfg['tipo']], 5)
 
-    def test_sortear_decks_maquina_exclui_escola_jogador(self):
+    def test_sortear_decks_maquina_exclui_escola_jogador_e_limita_especial(self):
         deck_jogador = {'escola': {'nome': 'Mangueira'}}
         decks_cpu = sortear_decks_maquina(deck_jogador=deck_jogador, qtd_escolas=11)
 
@@ -136,8 +142,12 @@ class TestServices(unittest.TestCase):
             self.assertFalse(participante['isPlayer'])
             self.assertIn('synergy', participante)
             self.assertEqual(len(participante['deck']), 9)
+            especiais = 0
             for slot_tipo, carta in participante['deck'].items():
                 self.assertIsNotNone(carta, f'Slot {slot_tipo} não deveria ser None')
+                if (carta.get('raridade') or '').lower() == 'especial':
+                    especiais += 1
+            self.assertLessEqual(especiais, 1, 'Deck da máquina não pode ter mais de 1 carta especial')
 
 
 if __name__ == '__main__':

@@ -133,20 +133,25 @@ class TestModels(unittest.TestCase):
         db.session.add(escola)
         db.session.commit()
 
-        interprete = CartaInterprete(nome='Gilsinho', Geral=85, estilo='oba-oba', escolas=[escola])
-        coreografo = CartaCoreografo(nome='Patrick Carvalho', Geral=81, escolas=[escola])
-        mestre = CartaMestreBateria(nome='Mestre Nilo Sérgio', Geral=86, escolas=[escola])
-        diretor = CartaDiretorCarnaval(nome='Junior Schall', Geral=83, escolas=[escola])
-        casal = CartaCasalMSPB(nome='Marlon e Lucinha', Geral=85, escolas=[escola])
+        interprete = CartaInterprete(nome='Gilsinho', Geral=85, estilo='oba-oba', raridade='ouro', escolas=[escola])
+        coreografo = CartaCoreografo(nome='Patrick Carvalho', Geral=81, raridade='prata', escolas=[escola])
+        mestre = CartaMestreBateria(nome='Mestre Nilo Sérgio', Geral=86, raridade='ouro', escolas=[escola])
+        diretor = CartaDiretorCarnaval(nome='Junior Schall', Geral=83, raridade='bronze', escolas=[escola])
+        casal = CartaCasalMSPB(nome='Marlon e Lucinha', Geral=85, raridade='especial', escolas=[escola])
 
         db.session.add_all([interprete, coreografo, mestre, diretor, casal])
         db.session.commit()
 
         self.assertEqual(interprete.to_dict()['escolas'], ['Portela'])
+        self.assertEqual(interprete.to_dict()['raridade'], 'ouro')
         self.assertEqual(coreografo.to_dict()['Geral'], 81)
+        self.assertEqual(coreografo.to_dict()['raridade'], 'prata')
         self.assertEqual(mestre.to_dict()['Geral'], 86)
+        self.assertEqual(mestre.to_dict()['raridade'], 'ouro')
         self.assertEqual(diretor.to_dict()['Geral'], 83)
+        self.assertEqual(diretor.to_dict()['raridade'], 'bronze')
         self.assertEqual(casal.to_dict()['Geral'], 85)
+        self.assertEqual(casal.to_dict()['raridade'], 'especial')
 
 
 if __name__ == '__main__':

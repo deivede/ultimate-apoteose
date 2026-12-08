@@ -128,10 +128,10 @@ class TestRoutes(unittest.TestCase):
         self.assertEqual(len(sorteio_data['slots']), 9)
         self.assertGreaterEqual(sorteio_data['totalCards'], 9)
 
-        # 2. POST /api/sorteio-maquina
+        # 2. POST /api/sorteio-maquina (incluindo fallback para qtdEscolas inválido)
         res_maq = self.client.post('/api/sorteio-maquina', json={
             'deck': {'escola': {'nome': 'Mangueira'}},
-            'qtdEscolas': 5,
+            'qtdEscolas': 'invalido',
         })
         self.assertEqual(res_maq.status_code, 200)
         maq_data = res_maq.get_json()
@@ -139,10 +139,10 @@ class TestRoutes(unittest.TestCase):
         self.assertEqual(maq_data['totalEscolasMaquina'], 1)  # Apenas Portela resta além da Mangueira
         self.assertEqual(maq_data['decksMaquina'][0]['escolaNome'], 'Portela')
 
-        # 3. POST /api/deck/calculate
+        # 3. POST /api/deck/calculate (com carta especial + conflito de estilo)
         res_calc = self.client.post('/api/deck/calculate', json={
             'deck': {
-                'escola': {'uid': 'escola_1', 'tipo': 'escola', 'nome': 'Mangueira'},
+                'escola': {'uid': 'escola_1', 'tipo': 'escola', 'nome': 'Mangueira', 'raridade': 'especial'},
                 'coreografo': {
                     'uid': 'coreografo_1',
                     'tipo': 'coreografo',
@@ -151,13 +151,25 @@ class TestRoutes(unittest.TestCase):
                     'geral': 83,
                     'escolas': ['Mangueira'],
                 },
+                'samba': {'uid': 'samba_1', 'tipo': 'samba', 'nome': 'Samba', 'estilo': 'lírico'},
+                'interprete': {
+                    'uid': 'int_1',
+                    'tipo': 'interprete',
+                    'tipoLabel': 'Intérprete',
+                    'nome': 'Intérprete',
+                    'geral': 82,
+                    'estilo': 'oba-oba',
+                    'escolas': [],
+                },
             }
         })
         self.assertEqual(res_calc.status_code, 200)
         calc_data = res_calc.get_json()
         self.assertEqual(calc_data['status'], 'success')
+        # Coreógrafo: +2 (escola especial), Intérprete: -1 (conflito samba) -> total = 1
+        self.assertEqual(calc_data['cards']['coreografo_1']['finalGeral'], 85)
+        self.assertEqual(calc_data['cards']['int_1']['finalGeral'], 81)
         self.assertEqual(calc_data['totalSynergyPoints'], 1)
-        self.assertEqual(calc_data['cards']['coreografo_1']['finalGeral'], 84)
 
 
 if __name__ == '__main__':

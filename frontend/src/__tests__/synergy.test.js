@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'bun:test';
 import {
   getCardSchools,
+  isEspecialCard,
   calculateCardBonuses,
-  calculateDeckStats
+  calculateDeckStats,
+  getCardTraitPills
 } from '../utils/synergy';
 
 const SLOTS_CONFIG = [
@@ -165,5 +167,139 @@ describe('synergy.js - Motor de Sinergias do Deck', () => {
     expect(fullStats.totalSynergyPoints).toBeGreaterThan(0);
     expect(Number(fullStats.averageBaseGeral)).toBe(80.0);
     expect(Number(fullStats.averageFinalGeral)).toBeGreaterThan(80.0);
+  });
+
+  it('isEspecialCard identifica cartas especiais independente de maiúsculas ou espaços', () => {
+    expect(isEspecialCard({ raridade: 'especial' })).toBe(true);
+    expect(isEspecialCard({ raridade: ' Especial ' })).toBe(true);
+    expect(isEspecialCard({ raridade: 'ouro' })).toBe(false);
+    expect(isEspecialCard(null)).toBe(false);
+  });
+
+  it('aplica +2 para parceiros especiais e -1 para conflitos de estilo (mesmo com alvo especial)', () => {
+    const deckPositivo = {
+      escola: {
+        uid: 'e_esp',
+        tipo: 'escola',
+        tipoLabel: 'Escola',
+        nome: 'Mangueira',
+        estilo: 'clássico',
+        estilo2: 'pomposo',
+        raridade: 'especial'
+      },
+      carnavalesco: {
+        uid: 'c1',
+        tipo: 'carnavalesco',
+        tipoLabel: 'Carnavalesco',
+        nome: 'Carnavalesco',
+        geral: 80,
+        estilo: 'clássico',
+        estilo2: 'pomposo',
+        escolas: ['Mangueira']
+      }
+    };
+
+    const resPos = calculateCardBonuses(deckPositivo.carnavalesco, deckPositivo);
+    // +2 de escola (parceiro especial) + 2 (estilo) + 2 (estética) = +6
+    expect(resPos.bonusEscolas).toBe(2);
+    expect(resPos.bonusHarmoniaEscola).toBe(4);
+    expect(resPos.bonusTotal).toBe(6);
+    expect(resPos.finalGeral).toBe(86);
+
+    const deckConflito = {
+      escola: {
+        uid: 'e_esp',
+        tipo: 'escola',
+        tipoLabel: 'Escola',
+        nome: 'Tijuca',
+        estilo: 'moderno',
+        estilo2: 'irreverente',
+        raridade: 'especial'
+      },
+      enredo: {
+        uid: 'en1',
+        tipo: 'enredo',
+        tipoLabel: 'Enredo',
+        nome: 'Enredo Moderno',
+        estilo: 'moderno',
+        estilo2: 'objetivo'
+      },
+      carnavalesco: {
+        uid: 'c2',
+        tipo: 'carnavalesco',
+        tipoLabel: 'Carnavalesco',
+        nome: 'Carnavalesco Clássico',
+        geral: 84,
+        estilo: 'clássico',
+        estilo2: 'pomposo',
+        estilo3: 'fantasioso',
+        escolas: []
+      },
+      samba: {
+        uid: 's_esp',
+        tipo: 'samba',
+        tipoLabel: 'Samba-Enredo',
+        nome: 'Samba Lírico',
+        estilo: 'lírico',
+        raridade: 'especial'
+      },
+      interprete: {
+        uid: 'i1',
+        tipo: 'interprete',
+        tipoLabel: 'Intérprete',
+        nome: 'Intérprete Oba',
+        geral: 82,
+        estilo: 'oba-oba',
+        escolas: []
+      }
+    };
+
+    const resConfCarn = calculateCardBonuses(deckConflito.carnavalesco, deckConflito);
+    expect(resConfCarn.bonusHarmoniaEscola).toBe(-2);
+    expect(resConfCarn.bonusCongruenciasEnredo).toBe(-2);
+    expect(resConfCarn.bonusTotal).toBe(-4);
+    expect(resConfCarn.finalGeral).toBe(80);
+
+    const resConfInt = calculateCardBonuses(deckConflito.interprete, deckConflito);
+    expect(resConfInt.bonusEstilo).toBe(-1);
+    expect(resConfInt.finalGeral).toBe(81);
+  });
+
+  it('getCardTraitPills monta pills de características, bônus agrupados por escola e fallback de enredo/samba', () => {
+    expect(getCardTraitPills(null, null)).toEqual([]);
+
+    const card = {
+      tipo: 'carnavalesco',
+      estilo: 'clássico',
+      estilo2: 'pomposo',
+      estilo3: 'fantasioso'
+    };
+    const bonusInfo = {
+      styleBonuses: [
+        { value: 'clássico', points: 2, type: 'estilo_escola' },
+        { value: 'pomposo', points: -1, type: 'conflito_estilo_escola' }
+      ],
+      schoolBonuses: [
+        { school: 'Mangueira', points: 1 },
+        { school: 'Mangueira', points: 2 }
+      ]
+    };
+
+    const pills = getCardTraitPills(card, bonusInfo);
+    expect(pills).toEqual([
+      { label: 'Clássico', bonus: 2 },
+      { label: 'Pomposo', bonus: -1 },
+      { label: 'Fantasioso', bonus: 0 },
+      { label: 'Mangueira', bonus: 3 }
+    ]);
+
+    const sambaPills = getCardTraitPills(
+      { tipo: 'samba', estilo: 'lírico', escola: 'Portela' },
+      null
+    );
+    expect(sambaPills).toEqual([
+      { label: 'Lírico', bonus: 0 },
+      { label: 'Portela', bonus: 0 }
+    ]);
   });
 });

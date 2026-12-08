@@ -8,6 +8,7 @@ from services.sinergia_service import (
     normalize_str,
     match_style,
     get_card_schools,
+    is_carta_especial,
     calcular_bonus_carta,
     calcular_sinergias_deck,
 )
@@ -222,6 +223,138 @@ class TestSinergiaService(unittest.TestCase):
         self.assertEqual(res['baseGeral'], 97)
         self.assertEqual(res['finalGeral'], 100)
         self.assertEqual(res['bonusTotal'], 3)
+
+    def test_is_carta_especial(self):
+        self.assertTrue(is_carta_especial({'raridade': 'especial'}))
+        self.assertTrue(is_carta_especial({'raridade': ' Especial '}))
+        self.assertFalse(is_carta_especial({'raridade': 'ouro'}))
+        self.assertFalse(is_carta_especial({'raridade': None}))
+        self.assertFalse(is_carta_especial(None))
+
+    def test_bonus_carta_especial_escola_e_estilo(self):
+        """Parceiros especiais dão +2 na sinergia de escola e +2 em cada compatibilidade de estilo."""
+        deck = {
+            'escola': {
+                'uid': 'escola_esp',
+                'tipo': 'escola',
+                'tipoLabel': 'Escola',
+                'nome': 'Mangueira',
+                'estilo': 'clássico',
+                'estilo2': 'pomposo',
+                'raridade': 'especial',
+            },
+            'carnavalesco': {
+                'uid': 'carn_1',
+                'tipo': 'carnavalesco',
+                'tipoLabel': 'Carnavalesco',
+                'nome': 'Carnavalesco Teste',
+                'geral': 80,
+                'estilo': 'clássico',
+                'estilo2': 'pomposo',
+                'estilo3': 'fantasioso',
+                'escolas': ['Mangueira'],
+            },
+            'samba': {
+                'uid': 'samba_esp',
+                'tipo': 'samba',
+                'tipoLabel': 'Samba-Enredo',
+                'nome': 'Samba Especial',
+                'estilo': 'lírico',
+                'escola': 'Mangueira',
+                'raridade': 'especial',
+            },
+            'interprete': {
+                'uid': 'int_1',
+                'tipo': 'interprete',
+                'tipoLabel': 'Intérprete',
+                'nome': 'Intérprete Teste',
+                'geral': 80,
+                'estilo': 'lírico',
+                'escolas': ['Mangueira'],
+            },
+        }
+
+        res_carn = calcular_bonus_carta(deck['carnavalesco'], deck)
+        # Escola especial (+2) + Intérprete comum (+1) = 3 pts de escola
+        # Estilo escola (+2) + Estética escola (+2) = 4 pts de estilo
+        self.assertEqual(sum(b['points'] for b in res_carn['schoolBonuses']), 3)
+        self.assertTrue(any(b['isEspecialBoost'] for b in res_carn['schoolBonuses']))
+        self.assertEqual(sum(b['points'] for b in res_carn['styleBonuses']), 4)
+        self.assertEqual(res_carn['bonusTotal'], 7)
+        self.assertEqual(res_carn['finalGeral'], 87)
+
+        res_int = calcular_bonus_carta(deck['interprete'], deck)
+        # Escola especial (+2) + Samba especial (+2) + Carnavalesco comum (+1) = 5 pts de escola
+        # Estilo samba especial (+2)
+        self.assertEqual(sum(b['points'] for b in res_int['schoolBonuses']), 5)
+        self.assertEqual(sum(b['points'] for b in res_int['styleBonuses']), 2)
+        self.assertEqual(res_int['bonusTotal'], 7)
+        self.assertEqual(res_int['finalGeral'], 87)
+
+    def test_conflitos_estilo_penalizam_menos_um(self):
+        """Estilos conflitantes aplicam -1 mesmo quando a carta alvo é especial."""
+        deck = {
+            'escola': {
+                'uid': 'escola_1',
+                'tipo': 'escola',
+                'tipoLabel': 'Escola',
+                'nome': 'Tijuca',
+                'estilo': 'moderno',
+                'estilo2': 'irreverente',
+                'raridade': 'especial',
+            },
+            'enredo': {
+                'uid': 'enredo_1',
+                'tipo': 'enredo',
+                'tipoLabel': 'Enredo',
+                'nome': 'Enredo Moderno',
+                'estilo': 'moderno',
+                'estilo2': 'objetivo',
+                'escola': 'Tijuca',
+            },
+            'carnavalesco': {
+                'uid': 'carn_1',
+                'tipo': 'carnavalesco',
+                'tipoLabel': 'Carnavalesco',
+                'nome': 'Carnavalesco Clássico',
+                'geral': 84,
+                'estilo': 'clássico',
+                'estilo2': 'pomposo',
+                'estilo3': 'fantasioso',
+                'escolas': [],
+            },
+            'samba': {
+                'uid': 'samba_1',
+                'tipo': 'samba',
+                'tipoLabel': 'Samba-Enredo',
+                'nome': 'Samba Lírico',
+                'estilo': 'lírico',
+                'escola': 'Tijuca',
+                'raridade': 'especial',
+            },
+            'interprete': {
+                'uid': 'int_1',
+                'tipo': 'interprete',
+                'tipoLabel': 'Intérprete',
+                'nome': 'Intérprete Oba-Oba',
+                'geral': 82,
+                'estilo': 'oba-oba',
+                'escolas': [],
+            },
+        }
+
+        res_carn = calcular_bonus_carta(deck['carnavalesco'], deck)
+        # 2 conflitos com Escola (-2) + 2 conflitos com Enredo (-2) = -4
+        self.assertEqual(res_carn['bonusTotal'], -4)
+        self.assertEqual(res_carn['finalGeral'], 80)
+        types_carn = [b['type'] for b in res_carn['styleBonuses']]
+        self.assertEqual(types_carn.count('conflito_estilo_escola'), 2)
+        self.assertEqual(types_carn.count('conflito_estilo_enredo'), 2)
+
+        res_int = calcular_bonus_carta(deck['interprete'], deck)
+        self.assertEqual(res_int['bonusTotal'], -1)
+        self.assertEqual(res_int['finalGeral'], 81)
+        self.assertEqual(res_int['styleBonuses'][0]['type'], 'conflito_estilo_samba')
 
 
 if __name__ == '__main__':

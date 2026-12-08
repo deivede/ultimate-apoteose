@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'bun:test';
 import {
   QUESITOS_CONFIG,
+  ESTANDARTE_OURO_CATEGORIAS,
   TOTAL_ESCOLAS_DESFILE,
   TOTAL_JURADOS_APURACAO,
   sortearCotasDezDos40Jurados,
   calcularFatorQualidade,
   calcularMediasQuesitosDoDeck,
-  gerarApuracaoCompleta
+  gerarApuracaoCompleta,
+  sortearEstandarteDeOuro
 } from '../utils/apuracao';
 
 const SLOTS_CONFIG = [
@@ -106,5 +108,80 @@ describe('apuracao.js - Motor de Apuração dos 10 Quesitos e 40 Jurados', () =>
     resultadoRigorMaximo.classificacaoFinal.forEach((esc) => {
       expect(esc.totalNotasDez).toBe(0);
     });
+
+    // Verifica presença do Estandarte de Ouro no resultado da apuração
+    expect(resultado.estandarteDeOuro).toBeDefined();
+    expect(resultado.estandarteDeOuro.premios).toHaveLength(7);
+  });
+
+  it('sortearEstandarteDeOuro sorteia 7 categorias e exclui cartas de raridade especial', () => {
+    expect(ESTANDARTE_OURO_CATEGORIAS).toHaveLength(7);
+    expect(sortearEstandarteDeOuro([])).toEqual({ premios: [], contagemPorEscola: {} });
+
+    const makeQuesitos = (base) =>
+      QUESITOS_CONFIG.map((q) => ({ id: q.id, totalQuesito: base, qtdDezQuesito: 4 }));
+
+    const classificacaoMock = [
+      {
+        idParticipante: 'player',
+        isPlayer: true,
+        escolaNome: 'Mangueira',
+        posicaoFinal: 1,
+        totalGeral: 400.0,
+        totalNotasDez: 40,
+        quesitos: makeQuesitos(40.0),
+        deck: {
+          escola: { nome: 'Mangueira', raridade: 'especial' },
+          samba: { nome: 'Samba Especial', raridade: 'especial' },
+          enredo: { nome: 'Enredo Ouro', raridade: 'ouro' },
+          coreografo: { nome: 'Coreógrafo Ouro', raridade: 'ouro' },
+          casal_mspb: { nome: 'Casal Prata', raridade: 'prata' },
+          mestre_bateria: { nome: 'Mestre Especial', raridade: 'especial' },
+          interprete: { nome: 'Intérprete Bronze', raridade: 'bronze' }
+        }
+      },
+      {
+        idParticipante: 'cpu_1',
+        isPlayer: false,
+        escolaNome: 'Portela',
+        posicaoFinal: 2,
+        totalGeral: 398.0,
+        totalNotasDez: 35,
+        quesitos: makeQuesitos(39.8),
+        deck: {
+          escola: { nome: 'Portela', raridade: 'especial' }, // Todas especiais nesta categoria
+          samba: { nome: 'Samba Portela', raridade: 'ouro' },
+          enredo: { nome: 'Enredo Portela', raridade: 'especial' },
+          coreografo: { nome: 'Coreógrafo Portela', raridade: 'especial' },
+          casal_mspb: { nome: 'Casal Portela', raridade: 'especial' },
+          mestre_bateria: { nome: 'Mestre Portela', raridade: 'prata' },
+          interprete: { nome: 'Intérprete Portela', raridade: 'especial' }
+        }
+      }
+    ];
+
+    const { premios, contagemPorEscola } = sortearEstandarteDeOuro(classificacaoMock);
+    expect(premios).toHaveLength(7);
+
+    const byId = Object.fromEntries(premios.map((p) => [p.id, p]));
+    // Em 'escola', ambas são especiais -> nenhum vencedor
+    expect(byId.escola.vencedor).toBeNull();
+    expect(byId.escola.totalElegiveis).toBe(0);
+
+    // Em 'samba', só Portela não é especial -> Portela vence obrigatoriamente
+    expect(byId.samba.vencedor.idParticipante).toBe('cpu_1');
+    expect(byId.samba.vencedor.raridadeNorm).toBe('ouro');
+
+    // Em 'bateria', só Portela não é especial -> Portela vence
+    expect(byId.bateria.vencedor.idParticipante).toBe('cpu_1');
+
+    // Em 'enredo', 'comissao_frente', 'casal_mspb', 'interprete', só o jogador não é especial
+    expect(byId.enredo.vencedor.idParticipante).toBe('player');
+    expect(byId.comissao_frente.vencedor.idParticipante).toBe('player');
+    expect(byId.casal_mspb.vencedor.idParticipante).toBe('player');
+    expect(byId.interprete.vencedor.idParticipante).toBe('player');
+
+    expect(contagemPorEscola.player).toBe(4);
+    expect(contagemPorEscola.cpu_1).toBe(2);
   });
 });
