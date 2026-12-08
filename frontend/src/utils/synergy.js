@@ -4,22 +4,34 @@
  * Regras:
  * 1. Cartas com Geral (Profissionais):
  *    - Para cada OUTRA carta no deck que possui uma escola em comum com esta carta,
- *      adiciona +1 ponto no Geral (+2 se for a escola minoritária entre múltiplas escolas em sinergia).
+ *      adiciona +1 ponto no Geral (+2 se a carta parceira for de raridade 'especial').
  *    - Samba só bonifica Intérprete; Enredo só bonifica Carnavalesco.
  * 2. Carta Carnavalesco:
- *    - Harmonia/Conflito com a Escola (Estilo Visual e Porte Estético): +1 ou -1 pt cada.
- *    - Congruência/Conflito com o Enredo (Estilo e Enfoque Temático): +1 ou -1 pt cada.
+ *    - Harmonia/Conflito com a Escola (Estilo Visual e Porte Estético): +1 (+2 se especial) ou -1 pt cada.
+ *    - Congruência/Conflito com o Enredo (Estilo e Enfoque Temático): +1 (+2 se especial) ou -1 pt cada.
  * 3. Carta Intérprete:
- *    - Harmonia/Conflito com o Samba-Enredo: +1 ou -1 pt.
+ *    - Harmonia/Conflito com o Samba-Enredo: +1 (+2 se especial) ou -1 pt.
+ * 4. Teto máximo de Geral final por carta: 100.
  */
+
+const MAX_GERAL = 100;
+const normalizeCache = new Map();
 
 function normalize(str) {
   if (!str) return '';
-  return str
+  const key = String(str);
+  const cached = normalizeCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const result = key
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim();
+
+  if (normalizeCache.size > 1000) normalizeCache.clear();
+  normalizeCache.set(key, result);
+  return result;
 }
 
 function matchEstilo(estiloAlvo, estiloRequerido) {
@@ -39,27 +51,36 @@ export function getCardSchools(card) {
   return Array.isArray(card.escolas) ? card.escolas : [];
 }
 
+function getNormalizedSchoolSet(card, schoolsCache) {
+  if (schoolsCache && card.uid && schoolsCache.has(card.uid)) {
+    return schoolsCache.get(card.uid);
+  }
+  const set = new Set();
+  for (const s of getCardSchools(card)) {
+    if (s) set.add(normalize(s));
+  }
+  return set;
+}
+
 /**
  * Retorna pares { otherCard, commonSchool } elegíveis para sinergia de escola com `card`.
  */
-function findSchoolPartners(card, deck) {
+function findSchoolPartners(card, deck, schoolsCache) {
   const mySchools = getCardSchools(card);
   if (mySchools.length === 0) return [];
 
   const partners = [];
-  Object.values(deck).forEach((otherCard) => {
-    if (!otherCard || otherCard.uid === card.uid) return;
-    if (otherCard.tipo === 'samba' && card.tipo !== 'interprete') return;
-    if (otherCard.tipo === 'enredo' && card.tipo !== 'carnavalesco') return;
+  for (const otherCard of Object.values(deck)) {
+    if (!otherCard || otherCard.uid === card.uid) continue;
+    if (otherCard.tipo === 'samba' && card.tipo !== 'interprete') continue;
+    if (otherCard.tipo === 'enredo' && card.tipo !== 'carnavalesco') continue;
 
-    const otherSchools = getCardSchools(otherCard);
-    const commonSchool = mySchools.find((ms) =>
-      otherSchools.some((os) => normalize(os) === normalize(ms))
-    );
+    const otherNormSet = getNormalizedSchoolSet(otherCard, schoolsCache);
+    const commonSchool = mySchools.find((ms) => ms && otherNormSet.has(normalize(ms)));
     if (commonSchool) {
       partners.push({ otherCard, commonSchool });
     }
-  });
+  }
 
   return partners;
 }
@@ -67,7 +88,7 @@ function findSchoolPartners(card, deck) {
 export const isEspecialCard = (c) => Boolean(c && normalize(c.raridade) === 'especial');
 
 /**
- * Avalia um par de estilo (carta vs alvo) e retorna o item de bônus (+1, ou +2 se alvo especial) ou conflito (-1).
+ * Avalia um par de estilo (carta vs alvo) e retorna o item de bônus (+1/+2) ou conflito (-1).
  */
 function evaluateStylePair({
   cardVal,
@@ -100,7 +121,7 @@ const sumPoints = (list) => list.reduce((acc, item) => acc + (item.points ?? 1),
 /**
  * Calcula o bônus de uma carta específica dentro de um deck.
  */
-export function calculateCardBonuses(card, deck) {
+export function calculateCardBonuses(card, deck, schoolsCache = null) {
   if (!card || card.geral === null || card.geral === undefined) {
     return {
       hasGeral: false,
@@ -122,29 +143,30 @@ export function calculateCardBonuses(card, deck) {
 
   const baseGeral = Number(card.geral);
 
-  // 1. SINERGIA DE ESCOLA (+1 por carta compatível com mesma escola, +2 se a carta parceira for especial)
-  const schoolBonuses = findSchoolPartners(card, deck).map(({ otherCard, commonSchool }) => {
-    const partnerIsEspecial = isEspecialCard(otherCard);
-    const pts = partnerIsEspecial ? 2 : 1;
-    const isEnredoOrSamba =
-      (otherCard.tipo === 'enredo' || otherCard.tipo === 'samba') && otherCard.escola;
-    const partnerDesc = isEnredoOrSamba
-      ? `${otherCard.tipoLabel} "${otherCard.nome}" (da ${otherCard.escola})`
-      : `${otherCard.tipoLabel} "${otherCard.nome}"`;
+  // 1. SINERGIA DE ESCOLA (+1 por carta compatível, +2 se a carta parceira for especial)
+  const schoolBonuses = findSchoolPartners(card, deck, schoolsCache).map(
+    ({ otherCard, commonSchool }) => {
+      const partnerIsEspecial = isEspecialCard(otherCard);
+      const isEnredoOrSamba =
+        (otherCard.tipo === 'enredo' || otherCard.tipo === 'samba') && otherCard.escola;
+      const partnerDesc = isEnredoOrSamba
+        ? `${otherCard.tipoLabel} "${otherCard.nome}" (da ${otherCard.escola})`
+        : `${otherCard.tipoLabel} "${otherCard.nome}"`;
 
-    return {
-      points: pts,
-      type: 'escola',
-      school: commonSchool,
-      isPriorityBoost: false,
-      isEspecialBoost: partnerIsEspecial,
-      partnerTipo: otherCard.tipoLabel,
-      partnerName: otherCard.nome,
-      description: partnerIsEspecial
-        ? `Mesma escola (${commonSchool}) com ${partnerDesc} (+2 — inclui +1 por carta especial)`
-        : `Mesma escola (${commonSchool}) com ${partnerDesc}`
-    };
-  });
+      return {
+        points: partnerIsEspecial ? 2 : 1,
+        type: 'escola',
+        school: commonSchool,
+        isPriorityBoost: false,
+        isEspecialBoost: partnerIsEspecial,
+        partnerTipo: otherCard.tipoLabel,
+        partnerName: otherCard.nome,
+        description: partnerIsEspecial
+          ? `Mesma escola (${commonSchool}) com ${partnerDesc} (+2 — inclui +1 por carta especial)`
+          : `Mesma escola (${commonSchool}) com ${partnerDesc}`
+      };
+    }
+  );
 
   // 2. SINERGIAS / CONFLITOS DE ESTILO
   const styleBonuses = [];
@@ -234,9 +256,7 @@ export function calculateCardBonuses(card, deck) {
   const bonusHarmoniaEscola = sumPoints(harmoniaEscola);
   const bonusCongruenciasEnredo = sumPoints(congruenciasEnredo);
   const bonusEstilo = sumPoints(styleBonuses);
-  const rawBonusTotal = bonusEscolas + bonusEstilo;
-  // Teto máximo de Geral por carta: ao chegar a 100, para de somar
-  const finalGeral = Math.min(100, baseGeral + rawBonusTotal);
+  const finalGeral = Math.min(MAX_GERAL, baseGeral + bonusEscolas + bonusEstilo);
   const bonusTotal = finalGeral - baseGeral;
 
   return {
@@ -261,20 +281,30 @@ export function calculateCardBonuses(card, deck) {
  * Calcula os bônus e estatísticas para todas as cartas no deck atual.
  */
 export function calculateDeckStats(deck, slotsConfig) {
+  // Pré-computa os conjuntos normalizados de escolas uma única vez por avaliação do deck
+  const schoolsCache = new Map();
+  for (const card of Object.values(deck)) {
+    if (!card || !card.uid) continue;
+    const set = new Set();
+    for (const s of getCardSchools(card)) {
+      if (s) set.add(normalize(s));
+    }
+    schoolsCache.set(card.uid, set);
+  }
+
   let filledCount = 0;
   let geralBaseSum = 0;
   let geralFinalSum = 0;
   let geralCount = 0;
   let totalSynergyPoints = 0;
-
   const cardBonusesMap = {};
 
-  slotsConfig.forEach((slot) => {
+  for (const slot of slotsConfig) {
     const card = deck[slot.tipo];
-    if (!card) return;
+    if (!card) continue;
 
     filledCount += 1;
-    const bonusInfo = calculateCardBonuses(card, deck);
+    const bonusInfo = calculateCardBonuses(card, deck, schoolsCache);
     cardBonusesMap[card.uid] = bonusInfo;
 
     if (bonusInfo.hasGeral) {
@@ -283,11 +313,12 @@ export function calculateDeckStats(deck, slotsConfig) {
       geralCount += 1;
       totalSynergyPoints += bonusInfo.bonusTotal;
     }
-  });
+  }
 
   const averageBaseGeral = geralCount > 0 ? (geralBaseSum / geralCount).toFixed(1) : null;
   const averageFinalGeral = geralCount > 0 ? (geralFinalSum / geralCount).toFixed(1) : null;
-  const averageBonusGain = geralCount > 0 ? (averageFinalGeral - averageBaseGeral).toFixed(1) : null;
+  const averageBonusGain =
+    geralCount > 0 ? (averageFinalGeral - averageBaseGeral).toFixed(1) : null;
 
   return {
     filledCount,
@@ -311,29 +342,19 @@ export function getCardTraitPills(card, bonusInfo) {
   const pills = [];
   const styleBonuses = bonusInfo?.styleBonuses || [];
   const schoolBonuses = bonusInfo?.schoolBonuses || [];
+  const capitalize = (str) => (str ? str.charAt(0).toUpperCase() + str.slice(1) : '');
+  const cardPrimaryStyle = (card.estilo || '').toLowerCase().trim();
 
-  const capitalize = (str) =>
-    str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
-
-  const rawTraits = [card.estilo, card.estilo2, card.estilo3].filter(Boolean);
-
-  rawTraits.forEach((trait) => {
+  [card.estilo, card.estilo2, card.estilo3].filter(Boolean).forEach((trait) => {
     const normTrait = trait.toLowerCase().trim();
-    let pts = 0;
-    styleBonuses.forEach((b) => {
-      if (b.value && b.value.toLowerCase().trim() === normTrait) {
-        pts += b.points !== undefined ? b.points : 1;
-      } else if (
+    const pts = styleBonuses.reduce((acc, b) => {
+      const matchesValue = b.value && b.value.toLowerCase().trim() === normTrait;
+      const matchesSamba =
         (b.type === 'estilo_samba' || b.type === 'conflito_estilo_samba') &&
-        normTrait === (card.estilo || '').toLowerCase().trim()
-      ) {
-        pts += b.points !== undefined ? b.points : 1;
-      }
-    });
-    pills.push({
-      label: capitalize(trait),
-      bonus: pts
-    });
+        normTrait === cardPrimaryStyle;
+      return matchesValue || matchesSamba ? acc + (b.points ?? 1) : acc;
+    }, 0);
+    pills.push({ label: capitalize(trait), bonus: pts });
   });
 
   if (schoolBonuses.length > 0) {
@@ -342,17 +363,9 @@ export function getCardTraitPills(card, bonusInfo) {
       const sName = sb.school || 'Escola';
       bySchool[sName] = (bySchool[sName] || 0) + (sb.points || 1);
     });
-    Object.entries(bySchool).forEach(([schoolName, pts]) => {
-      pills.push({
-        label: schoolName,
-        bonus: pts
-      });
-    });
+    Object.entries(bySchool).forEach(([label, bonus]) => pills.push({ label, bonus }));
   } else if ((card.tipo === 'enredo' || card.tipo === 'samba') && card.escola) {
-    pills.push({
-      label: card.escola,
-      bonus: 0
-    });
+    pills.push({ label: card.escola, bonus: 0 });
   }
 
   return pills;

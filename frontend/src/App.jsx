@@ -1,34 +1,12 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import InventoryPanel from './components/InventoryPanel';
 import DeckBoard from './components/DeckBoard';
 import ApuracaoModal from './components/ApuracaoModal';
-import CarnavalescosGalleryPage from './components/CarnavalescosGalleryPage';
-import CoreografosGalleryPage from './components/CoreografosGalleryPage';
-import InterpretesGalleryPage from './components/InterpretesGalleryPage';
-import MestresBateriaGalleryPage from './components/MestresBateriaGalleryPage';
-import CasaisMspbGalleryPage from './components/CasaisMspbGalleryPage';
-import DiretoresCarnavalGalleryPage from './components/DiretoresCarnavalGalleryPage';
-import { isEspecialCard } from './utils/synergy';
+import ProfessionalsGalleryPage, { GALLERIES_CONFIG } from './components/ProfessionalsGalleryPage';
+import { calculateDeckStats, isEspecialCard } from './utils/synergy';
+import { shuffleArray } from './utils/sorteioMaquina';
 import catalogoFallback from './data/catalogoFallback.json';
 import './App.css';
-
-// Sorteia localmente 5 cartas aleatórias de cada um dos 9 tipos a partir do catálogo
-function sortearInventarioLocal(catalogo, slots) {
-  const resultado = [];
-  slots.forEach((slot) => {
-    const lista = Array.isArray(catalogo?.[slot.tipo]) ? [...catalogo[slot.tipo]] : [];
-    // Embaralha (Fisher-Yates)
-    for (let i = lista.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = lista[i];
-      lista[i] = lista[j];
-      lista[j] = tmp;
-    }
-    const escolhidas = lista.slice(0, Math.min(5, lista.length));
-    resultado.push(...escolhidas);
-  });
-  return resultado;
-}
 
 const DEFAULT_SLOTS = [
   { tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', ordem: 1, isProfissional: false, descricao: 'A agremiação que desfilará na Marquês de Sapucaí' },
@@ -42,10 +20,10 @@ const DEFAULT_SLOTS = [
   { tipo: 'casal_mspb', tipoLabel: 'Mestre-Sala e Porta-Bandeira', icone: '💃🕺', ordem: 9, isProfissional: true, descricao: 'Defensores do pavilhão oficial da escola' }
 ];
 
-export default function App() {
-  const [inventory, setInventory] = useState([]);
-  const [slotsConfig, setSlotsConfig] = useState(DEFAULT_SLOTS);
-  const [deck, setDeck] = useState({
+const TOAST_ICONS = { success: '✅', error: '🚫', info: 'ℹ️' };
+
+function createEmptyDeck() {
+  return {
     escola: null,
     carnavalesco: null,
     enredo: null,
@@ -55,93 +33,45 @@ export default function App() {
     mestre_bateria: null,
     diretor_carnaval: null,
     casal_mspb: null
+  };
+}
+
+function sortearInventarioLocal(catalogo, slots) {
+  return slots.flatMap((slot) => {
+    const lista = Array.isArray(catalogo?.[slot.tipo]) ? catalogo[slot.tipo] : [];
+    return shuffleArray(lista).slice(0, Math.min(5, lista.length));
   });
+}
+
+function getInitialGalleryFromUrl() {
+  if (typeof window === 'undefined') return null;
+  const { search, hash } = window.location;
+  return (
+    Object.keys(GALLERIES_CONFIG).find(
+      (key) => search.includes(`galeria=${key}`) || hash === `#${key}`
+    ) || null
+  );
+}
+
+export default function App() {
+  const [inventory, setInventory] = useState([]);
+  const [slotsConfig, setSlotsConfig] = useState(DEFAULT_SLOTS);
+  const [deck, setDeck] = useState(createEmptyDeck);
   const [selectedCategory, setSelectedCategory] = useState('todas');
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
   const [draggedCard, setDraggedCard] = useState(null);
   const [isApuracaoOpen, setIsApuracaoOpen] = useState(false);
   const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoFallback);
-  const [activeGallery, setActiveGallery] = useState(() => {
-    if (typeof window === 'undefined') return null;
-    if (
-      window.location.search.includes('galeria=diretores_carnaval') ||
-      window.location.hash === '#diretores_carnaval'
-    ) {
-      return 'diretores_carnaval';
-    }
-    if (
-      window.location.search.includes('galeria=casais_mspb') ||
-      window.location.hash === '#casais_mspb'
-    ) {
-      return 'casais_mspb';
-    }
-    if (
-      window.location.search.includes('galeria=mestres_bateria') ||
-      window.location.hash === '#mestres_bateria'
-    ) {
-      return 'mestres_bateria';
-    }
-    if (
-      window.location.search.includes('galeria=interpretes') ||
-      window.location.hash === '#interpretes'
-    ) {
-      return 'interpretes';
-    }
-    if (
-      window.location.search.includes('galeria=coreografos') ||
-      window.location.hash === '#coreografos'
-    ) {
-      return 'coreografos';
-    }
-    if (
-      window.location.search.includes('galeria=carnavalescos') ||
-      window.location.hash === '#carnavalescos'
-    ) {
-      return 'carnavalescos';
-    }
-    return null;
-  });
+  const [activeGallery, setActiveGallery] = useState(getInitialGalleryFromUrl);
 
-  const openCarnavalescosGallery = useCallback(() => {
-    setActiveGallery('carnavalescos');
-    if (typeof window !== 'undefined' && window.history?.replaceState) {
-      window.history.replaceState(null, '', '?galeria=carnavalescos');
-    }
-  }, []);
+  // Calcula estatísticas e sinergias do deck uma única vez para compartilhar entre InventoryPanel e DeckBoard
+  const deckStats = useMemo(() => calculateDeckStats(deck, slotsConfig), [deck, slotsConfig]);
 
-  const openCoreografosGallery = useCallback(() => {
-    setActiveGallery('coreografos');
+  const openGallery = useCallback((galleryKey) => {
+    setActiveGallery(galleryKey);
     if (typeof window !== 'undefined' && window.history?.replaceState) {
-      window.history.replaceState(null, '', '?galeria=coreografos');
-    }
-  }, []);
-
-  const openInterpretesGallery = useCallback(() => {
-    setActiveGallery('interpretes');
-    if (typeof window !== 'undefined' && window.history?.replaceState) {
-      window.history.replaceState(null, '', '?galeria=interpretes');
-    }
-  }, []);
-
-  const openMestresBateriaGallery = useCallback(() => {
-    setActiveGallery('mestres_bateria');
-    if (typeof window !== 'undefined' && window.history?.replaceState) {
-      window.history.replaceState(null, '', '?galeria=mestres_bateria');
-    }
-  }, []);
-
-  const openCasaisMspbGallery = useCallback(() => {
-    setActiveGallery('casais_mspb');
-    if (typeof window !== 'undefined' && window.history?.replaceState) {
-      window.history.replaceState(null, '', '?galeria=casais_mspb');
-    }
-  }, []);
-
-  const openDiretoresCarnavalGallery = useCallback(() => {
-    setActiveGallery('diretores_carnaval');
-    if (typeof window !== 'undefined' && window.history?.replaceState) {
-      window.history.replaceState(null, '', '?galeria=diretores_carnaval');
+      window.history.replaceState(null, '', `?galeria=${galleryKey}`);
     }
   }, []);
 
@@ -159,7 +89,6 @@ export default function App() {
     }, 3500);
   }, []);
 
-  // Fetch 5 random cards for each of the 9 types from the Flask API (with local fallback)
   const fetchSorteio = useCallback(async () => {
     setLoading(true);
     try {
@@ -167,31 +96,14 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         setInventory(data.inventory || []);
-        if (data.slots && data.slots.length > 0) {
-          setSlotsConfig(data.slots);
-        }
+        if (data.slots?.length > 0) setSlotsConfig(data.slots);
       } else {
-        // Fallback local caso o backend retorne erro
-        const localCards = sortearInventarioLocal(catalogoFallback, DEFAULT_SLOTS);
-        setInventory(localCards);
+        setInventory(sortearInventarioLocal(catalogoFallback, DEFAULT_SLOTS));
       }
     } catch {
-      // Fallback local caso o servidor Flask esteja desligado/reiniciando
-      const localCards = sortearInventarioLocal(catalogoFallback, DEFAULT_SLOTS);
-      setInventory(localCards);
+      setInventory(sortearInventarioLocal(catalogoFallback, DEFAULT_SLOTS));
     } finally {
-      // Reset deck when performing a new drawing
-      setDeck({
-        escola: null,
-        carnavalesco: null,
-        enredo: null,
-        samba: null,
-        interprete: null,
-        coreografo: null,
-        mestre_bateria: null,
-        diretor_carnaval: null,
-        casal_mspb: null
-      });
+      setDeck(createEmptyDeck());
       setLoading(false);
       showToast('🎲 45 cartas sorteadas com sucesso! (5 de cada tipo)', 'success');
     }
@@ -199,18 +111,14 @@ export default function App() {
 
   useEffect(() => {
     fetchSorteio();
-    // Carrega o catálogo completo para sortear os decks das 11 escolas da máquina
     fetch('/api/catalogo')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && data.catalogo) {
-          setCatalogoCompleto(data.catalogo);
-        }
+        if (data?.catalogo) setCatalogoCompleto(data.catalogo);
       })
       .catch(() => {});
   }, [fetchSorteio]);
 
-  // Global drag listeners to know when a drag is active
   useEffect(() => {
     const handleGlobalDragStart = (e) => {
       try {
@@ -220,9 +128,7 @@ export default function App() {
         // ignore
       }
     };
-    const handleGlobalDragEnd = () => {
-      setDraggedCard(null);
-    };
+    const handleGlobalDragEnd = () => setDraggedCard(null);
 
     window.addEventListener('dragstart', handleGlobalDragStart);
     window.addEventListener('dragend', handleGlobalDragEnd);
@@ -232,173 +138,104 @@ export default function App() {
     };
   }, []);
 
-  // Equip a card into its designated slot
-  const handleEquipCard = (card) => {
-    if (!card || !card.tipo) return;
+  const handleEquipCard = useCallback(
+    (card) => {
+      if (!card?.tipo) return;
 
-    setDeck((prev) => {
-      const currentInSlot = prev[card.tipo];
+      setDeck((prev) => {
+        const currentInSlot = prev[card.tipo];
+        if (currentInSlot?.uid === card.uid) {
+          showToast(`Carta "${card.nome}" desequipada do espaço ${card.tipoLabel}.`, 'info');
+          return { ...prev, [card.tipo]: null };
+        }
 
-      // If clicked the card that's already in the slot, toggle it off (unequip)
-      if (currentInSlot && currentInSlot.uid === card.uid) {
-        showToast(`Carta "${card.nome}" desequipada do espaço ${card.tipoLabel}.`, 'info');
-        return { ...prev, [card.tipo]: null };
-      }
+        // Regra: Apenas 1 carta Especial pode ser colocada no deck
+        const existingEspecial = Object.values(prev).find(isEspecialCard);
+        if (isEspecialCard(card) && existingEspecial && existingEspecial.uid !== card.uid) {
+          showToast(
+            `Apenas 1 carta Especial pode ser colocada no deck! Remova "${existingEspecial.nome}" primeiro.`,
+            'error'
+          );
+          return prev;
+        }
 
-      // Regra: Apenas 1 carta Especial pode ser colocada no deck
-      const existingEspecial = Object.values(prev).find((c) => isEspecialCard(c));
-      if (isEspecialCard(card) && existingEspecial && existingEspecial.uid !== card.uid) {
         showToast(
-          `Apenas 1 carta Especial pode ser colocada no deck! Remova "${existingEspecial.nome}" primeiro.`,
-          'error'
+          currentInSlot
+            ? `Substituído "${currentInSlot.nome}" por "${card.nome}" no espaço de ${card.tipoLabel}!`
+            : `"${card.nome}" equipada no espaço de ${card.tipoLabel}!`,
+          'success'
         );
-        return prev;
-      }
+        return { ...prev, [card.tipo]: card };
+      });
+    },
+    [showToast]
+  );
 
-      // Equip / replace
-      showToast(
-        currentInSlot
-          ? `Substituído "${currentInSlot.nome}" por "${card.nome}" no espaço de ${card.tipoLabel}!`
-          : `"${card.nome}" equipada no espaço de ${card.tipoLabel}!`,
-        'success'
-      );
-
-      return { ...prev, [card.tipo]: card };
-    });
-  };
-
-  // Unequip a card by card object
-  const handleUnequipCard = (card) => {
-    if (!card || !card.tipo) return;
-    setDeck((prev) => {
-      if (prev[card.tipo]?.uid === card.uid) {
+  const handleUnequipCard = useCallback(
+    (card) => {
+      if (!card?.tipo) return;
+      setDeck((prev) => {
+        if (prev[card.tipo]?.uid !== card.uid) return prev;
         showToast(`Carta "${card.nome}" removida do deck.`, 'info');
         return { ...prev, [card.tipo]: null };
+      });
+    },
+    [showToast]
+  );
+
+  const handleUnequipSlot = useCallback(
+    (slotTipo) => {
+      setDeck((prev) => {
+        const current = prev[slotTipo];
+        if (current) showToast(`Carta "${current.nome}" removida do espaço.`, 'info');
+        return { ...prev, [slotTipo]: null };
+      });
+    },
+    [showToast]
+  );
+
+  const handleDropCard = useCallback(
+    (card, targetTipo) => {
+      if (card.tipo !== targetTipo) {
+        showToast(`Apenas cartas do tipo "${targetTipo}" são aceitas neste espaço!`, 'error');
+        return;
       }
-      return prev;
-    });
-  };
+      handleEquipCard(card);
+    },
+    [handleEquipCard, showToast]
+  );
 
-  // Unequip by slot type
-  const handleUnequipSlot = (slotTipo) => {
-    setDeck((prev) => {
-      const current = prev[slotTipo];
-      if (current) {
-        showToast(`Carta "${current.nome}" removida do espaço.`, 'info');
-      }
-      return { ...prev, [slotTipo]: null };
-    });
-  };
-
-  // Drop handler for a slot
-  const handleDropCard = (card, targetTipo) => {
-    if (card.tipo !== targetTipo) {
-      showToast(`Apenas cartas do tipo "${targetTipo}" são aceitas neste espaço!`, 'error');
-      return;
-    }
-    handleEquipCard(card);
-  };
-
-  // Clear all slots in the deck
-  const handleClearDeck = () => {
-    setDeck({
-      escola: null,
-      carnavalesco: null,
-      enredo: null,
-      samba: null,
-      interprete: null,
-      coreografo: null,
-      mestre_bateria: null,
-      diretor_carnaval: null,
-      casal_mspb: null
-    });
+  const handleClearDeck = useCallback(() => {
+    setDeck(createEmptyDeck());
     showToast('Deck esvaziado. Todas as cartas voltaram ao inventário.', 'info');
-  };
+  }, [showToast]);
 
-  // When clicking an empty slot, filter inventory to that category so user sees the 3 options
-  const handleSlotClick = (tipo) => {
-    setSelectedCategory(tipo);
-  };
-
-  // Auto-fill empty deck slots with random cards from the current inventory
-  const handleAutoFillDeck = () => {
+  const handleAutoFillDeck = useCallback(() => {
     setDeck((prev) => {
       const next = { ...prev };
-      let hasEspecialInDeck = Object.values(next).some((c) => isEspecialCard(c));
+      let hasEspecialInDeck = Object.values(next).some(isEspecialCard);
 
       slotsConfig.forEach((slot) => {
-        if (!next[slot.tipo]) {
-          let candidates = inventory.filter((c) => c.tipo === slot.tipo);
-          if (hasEspecialInDeck) {
-            const nonEspecial = candidates.filter((c) => !isEspecialCard(c));
-            if (nonEspecial.length > 0) {
-              candidates = nonEspecial;
-            } else {
-              return;
-            }
-          }
-          if (candidates.length > 0) {
-            const pick = candidates[Math.floor(Math.random() * candidates.length)];
-            next[slot.tipo] = pick;
-            if (isEspecialCard(pick)) {
-              hasEspecialInDeck = true;
-            }
-          }
+        if (next[slot.tipo]) return;
+        let candidates = inventory.filter((c) => c.tipo === slot.tipo);
+        if (hasEspecialInDeck) {
+          candidates = candidates.filter((c) => !isEspecialCard(c));
         }
+        if (candidates.length === 0) return;
+
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        next[slot.tipo] = pick;
+        if (isEspecialCard(pick)) hasEspecialInDeck = true;
       });
       return next;
     });
     showToast('⚡ Espaços vazios do deck preenchidos automaticamente!', 'success');
-  };
+  }, [inventory, slotsConfig, showToast]);
 
-  if (activeGallery === 'carnavalescos') {
+  if (activeGallery && GALLERIES_CONFIG[activeGallery]) {
     return (
-      <CarnavalescosGalleryPage
-        catalogo={catalogoCompleto}
-        onBack={closeGallery}
-      />
-    );
-  }
-
-  if (activeGallery === 'coreografos') {
-    return (
-      <CoreografosGalleryPage
-        catalogo={catalogoCompleto}
-        onBack={closeGallery}
-      />
-    );
-  }
-
-  if (activeGallery === 'interpretes') {
-    return (
-      <InterpretesGalleryPage
-        catalogo={catalogoCompleto}
-        onBack={closeGallery}
-      />
-    );
-  }
-
-  if (activeGallery === 'mestres_bateria') {
-    return (
-      <MestresBateriaGalleryPage
-        catalogo={catalogoCompleto}
-        onBack={closeGallery}
-      />
-    );
-  }
-
-  if (activeGallery === 'casais_mspb') {
-    return (
-      <CasaisMspbGalleryPage
-        catalogo={catalogoCompleto}
-        onBack={closeGallery}
-      />
-    );
-  }
-
-  if (activeGallery === 'diretores_carnaval') {
-    return (
-      <DiretoresCarnavalGalleryPage
+      <ProfessionalsGalleryPage
+        galleryKey={activeGallery}
         catalogo={catalogoCompleto}
         onBack={closeGallery}
       />
@@ -407,12 +244,11 @@ export default function App() {
 
   return (
     <div className="game-container">
-      {/* Main Split Layout: Left Inventory, Right Deck */}
       <main className="game-main-layout">
-        {/* Left Side: Inventory Panel */}
         <InventoryPanel
           inventory={inventory}
           deck={deck}
+          deckStats={deckStats}
           slotsConfig={slotsConfig}
           onEquipCard={handleEquipCard}
           onUnequipCard={handleUnequipCard}
@@ -424,33 +260,25 @@ export default function App() {
           }
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
-          onNovoSorteio={fetchSorteio}
-          loading={loading}
         />
 
-        {/* Right Side: 9-Slot Deck Board */}
         <DeckBoard
           slotsConfig={slotsConfig}
           deck={deck}
+          stats={deckStats}
           onDropCard={handleDropCard}
           onUnequipSlot={handleUnequipSlot}
-          onSlotClick={handleSlotClick}
+          onSlotClick={setSelectedCategory}
           onClearDeck={handleClearDeck}
           onOpenApuracao={() => setIsApuracaoOpen(true)}
           onAutoFillDeck={handleAutoFillDeck}
           onNovoSorteio={fetchSorteio}
-          onOpenCarnavalescosGallery={openCarnavalescosGallery}
-          onOpenCoreografosGallery={openCoreografosGallery}
-          onOpenInterpretesGallery={openInterpretesGallery}
-          onOpenMestresBateriaGallery={openMestresBateriaGallery}
-          onOpenCasaisMspbGallery={openCasaisMspbGallery}
-          onOpenDiretoresCarnavalGallery={openDiretoresCarnavalGallery}
+          onOpenGallery={openGallery}
           loading={loading}
           draggedCard={draggedCard}
         />
       </main>
 
-      {/* Janela Modal de Apuração dos 10 Quesitos */}
       <ApuracaoModal
         isOpen={isApuracaoOpen}
         onClose={() => setIsApuracaoOpen(false)}
@@ -459,20 +287,11 @@ export default function App() {
         catalogo={catalogoCompleto}
       />
 
-      {/* Interactive Toast Alerts */}
       {toast && (
         <div className={`toast-notification toast-${toast.type}`}>
-          <span className="toast-icon">
-            {toast.type === 'success' && '✅'}
-            {toast.type === 'error' && '🚫'}
-            {toast.type === 'info' && 'ℹ️'}
-          </span>
+          <span className="toast-icon">{TOAST_ICONS[toast.type] || ''}</span>
           <span className="toast-text">{toast.message}</span>
-          <button
-            type="button"
-            className="toast-close"
-            onClick={() => setToast(null)}
-          >
+          <button type="button" className="toast-close" onClick={() => setToast(null)}>
             ✕
           </button>
         </div>

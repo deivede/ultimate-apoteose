@@ -120,31 +120,31 @@ def serializar_carta(record, item_cfg):
     }
 
 
+_SLOTS_METADATA = [
+    {
+        'tipo': cfg['tipo'],
+        'tipoLabel': cfg['tipoLabel'],
+        'icone': cfg['icone'],
+        'ordem': cfg['ordem'],
+        'isProfissional': cfg['isProfissional'],
+        'descricao': cfg['descricao'],
+    }
+    for cfg in TIPOS_CARTAS_CONFIG
+]
+
+
 def obter_slots_metadata():
     """
     Retorna a lista de metadados dos 9 espaços (slots) do deck.
     """
-    return [
-        {
-            'tipo': cfg['tipo'],
-            'tipoLabel': cfg['tipoLabel'],
-            'icone': cfg['icone'],
-            'ordem': cfg['ordem'],
-            'isProfissional': cfg['isProfissional'],
-            'descricao': cfg['descricao'],
-        }
-        for cfg in TIPOS_CARTAS_CONFIG
-    ]
+    return list(_SLOTS_METADATA)
 
 
 def obter_catalogo_cartas():
     """
     Retorna todas as cartas de todos os 9 tipos cadastradas no banco de dados.
     """
-    catalogo = {}
-    for item_cfg in TIPOS_CARTAS_CONFIG:
-        model = item_cfg['model']
-        tipo = item_cfg['tipo']
-        all_records = model.query.all()
-        catalogo[tipo] = [serializar_carta(rec, item_cfg) for rec in all_records]
-    return catalogo
+    return {
+        item_cfg['tipo']: [serializar_carta(rec, item_cfg) for rec in item_cfg['model'].query.all()]
+        for item_cfg in TIPOS_CARTAS_CONFIG
+    }

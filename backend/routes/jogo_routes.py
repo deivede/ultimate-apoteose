@@ -31,7 +31,10 @@ def sortear_decks_maquina_api():
     """
     data = request.get_json(silent=True) or {}
     deck_jogador = data.get('deck', {})
-    qtd_escolas = int(data.get('qtdEscolas', 11))
+    try:
+        qtd_escolas = max(1, min(20, int(data.get('qtdEscolas', 11))))
+    except (TypeError, ValueError):
+        qtd_escolas = 11
 
     decks_maquina = sortear_decks_maquina(deck_jogador=deck_jogador, qtd_escolas=qtd_escolas)
     return jsonify({
