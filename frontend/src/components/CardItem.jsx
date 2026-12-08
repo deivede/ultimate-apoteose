@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import SchoolLogoCSS from './SchoolLogoCSS';
+import ProfessionalAvatarPictogram, {
+  hasCustomAvatarPictogram
+} from './ProfessionalAvatarPictogram';
 
 const ROLE_ICONS = {
   escola: '🏛️',
@@ -10,8 +13,53 @@ const ROLE_ICONS = {
   coreografo: '🎭',
   mestre_bateria: '🥁',
   diretor_carnaval: '📋',
-  casal_mspb: '💃🕺'
+  casal_mspb: '🚩'
 };
+
+/**
+ * Ícone SVG de Pavilhão de Carnaval (bandeira com raios saindo do centro)
+ * exibido no badge da carta de Mestre-Sala e Porta-Bandeira.
+ */
+function PavilhaoRoleIcon() {
+  return (
+    <svg
+      className="pavilhao-role-icon-svg"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <clipPath id="pavilhaoFlagClip">
+          <path d="M 5.6 5.2 Q 13 3.9 20.6 5.4 L 20.6 15.6 Q 13 14.1 5.6 15.4 Z" />
+        </clipPath>
+      </defs>
+      {/* Mastro dourado com ponteira */}
+      <line x1="4.4" y1="3.4" x2="4.4" y2="21.2" stroke="#92400e" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="4.4" cy="3" r="1.25" fill="#eab308" stroke="#92400e" strokeWidth="0.6" />
+      {/* Base branca do pavilhão + raios convergindo no centro */}
+      <g clipPath="url(#pavilhaoFlagClip)">
+        <rect x="5" y="3.5" width="16" height="13" fill="#ffffff" />
+        {/* 8 raios alternados saindo do centro (13.1, 10) */}
+        <polygon points="13.1,10 5,3.5 10.2,3.5" fill="#1d4ed8" />
+        <polygon points="13.1,10 16,3.5 21.2,3.5" fill="#1d4ed8" />
+        <polygon points="13.1,10 21.2,7.4 21.2,12.6" fill="#dc2626" />
+        <polygon points="13.1,10 21.2,16.5 16,16.5" fill="#1d4ed8" />
+        <polygon points="13.1,10 10.2,16.5 5,16.5" fill="#1d4ed8" />
+        <polygon points="13.1,10 5,12.6 5,7.4" fill="#dc2626" />
+        {/* Brasão central dourado do pavilhão */}
+        <circle cx="13.1" cy="10" r="2.2" fill="#facc15" stroke="#92400e" strokeWidth="0.7" />
+      </g>
+      {/* Contorno externo da bandeira */}
+      <path
+        d="M 5.6 5.2 Q 13 3.9 20.6 5.4 L 20.6 15.6 Q 13 14.1 5.6 15.4 Z"
+        fill="none"
+        stroke="#78350f"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 const FEMALE_FIRST_NAMES = new Set([
   'annik', 'beth', 'priscilla', 'kelly', 'karina', 'claudia', 'cláudia',
@@ -43,57 +91,66 @@ function getPersonAvatarVariant(card) {
 }
 
 function ProfessionalAvatar({ card }) {
+  const hasPictogram = hasCustomAvatarPictogram(card?.nome);
   const variant = getPersonAvatarVariant(card);
   const gradId = `profGrad_${card.uid}`;
 
   return (
     <div className="prof-avatar-composite">
-      <svg
-        className="generic-logo-svg prof-avatar-svg"
-        viewBox="0 0 80 80"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <radialGradient id={gradId} cx="50%" cy="35%" r="60%">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="65%" stopColor="#d1d5db" />
-            <stop offset="100%" stopColor="#9ca3af" />
-          </radialGradient>
-        </defs>
-        <circle cx="40" cy="40" r="35" fill={`url(#${gradId})`} stroke="#6b7280" strokeWidth="2" />
-        {variant === 'female' ? (
-          <>
-            <path
-              d="M27 32 C26 20, 32 16, 40 16 C48 16, 54 20, 53 32 L56 46 C53 47, 50 45, 49 41 L31 41 C30 45, 27 47, 24 46 Z"
-              fill="#0f172a"
-            />
-            <circle cx="40" cy="29" r="8.2" fill="#0f172a" />
-            <path d="M24 58 C25 46, 33 43, 40 43 C47 43, 55 46, 56 58 Z" fill="#0f172a" />
-          </>
-        ) : variant === 'couple' ? (
-          <>
-            <circle cx="29" cy="30" r="6.8" fill="#0f172a" />
-            <path d="M16 56 C16 45, 42 45, 42 56 Z" fill="#0f172a" />
-            <path
-              d="M42 32 C41 22, 46 19, 52 19 C58 19, 62 23, 61 32 L63 44 C61 45, 59 43, 58 40 L45 40 C44 43, 42 45, 40 44 Z"
-              fill="#0f172a"
-            />
-            <circle cx="52" cy="30" r="6.4" fill="#0f172a" />
-            <path d="M40 56 C41 45, 63 45, 64 56 Z" fill="#0f172a" />
-          </>
-        ) : (
-          <>
-            <circle cx="40" cy="31" r="9.5" fill="#0f172a" />
-            <path d="M23 56 C23 45, 57 45, 57 56 Z" fill="#0f172a" />
-          </>
-        )}
-      </svg>
+      {hasPictogram ? (
+        <ProfessionalAvatarPictogram card={card} />
+      ) : (
+        <svg
+          className="generic-logo-svg prof-avatar-svg"
+          viewBox="0 0 80 80"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <radialGradient id={gradId} cx="50%" cy="35%" r="60%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="65%" stopColor="#d1d5db" />
+              <stop offset="100%" stopColor="#9ca3af" />
+            </radialGradient>
+          </defs>
+          <circle cx="40" cy="40" r="35" fill={`url(#${gradId})`} stroke="#6b7280" strokeWidth="2" />
+          {variant === 'female' ? (
+            <>
+              <path
+                d="M27 32 C26 20, 32 16, 40 16 C48 16, 54 20, 53 32 L56 46 C53 47, 50 45, 49 41 L31 41 C30 45, 27 47, 24 46 Z"
+                fill="#0f172a"
+              />
+              <circle cx="40" cy="29" r="8.2" fill="#0f172a" />
+              <path d="M24 58 C25 46, 33 43, 40 43 C47 43, 55 46, 56 58 Z" fill="#0f172a" />
+            </>
+          ) : variant === 'couple' ? (
+            <>
+              <circle cx="29" cy="30" r="6.8" fill="#0f172a" />
+              <path d="M16 56 C16 45, 42 45, 42 56 Z" fill="#0f172a" />
+              <path
+                d="M42 32 C41 22, 46 19, 52 19 C58 19, 62 23, 61 32 L63 44 C61 45, 59 43, 58 40 L45 40 C44 43, 42 45, 40 44 Z"
+                fill="#0f172a"
+              />
+              <circle cx="52" cy="30" r="6.4" fill="#0f172a" />
+              <path d="M40 56 C41 45, 63 45, 64 56 Z" fill="#0f172a" />
+            </>
+          ) : (
+            <>
+              <circle cx="40" cy="31" r="9.5" fill="#0f172a" />
+              <path d="M23 56 C23 45, 57 45, 57 56 Z" fill="#0f172a" />
+            </>
+          )}
+        </svg>
+      )}
       <span
         className="prof-role-badge"
         title={card.tipoLabel || card.tipo}
         aria-label={card.tipoLabel || card.tipo}
       >
-        {card.icone || ROLE_ICONS[card.tipo] || '🎭'}
+        {card.tipo === 'casal_mspb' ? (
+          <PavilhaoRoleIcon />
+        ) : (
+          card.icone || ROLE_ICONS[card.tipo] || '🎭'
+        )}
       </span>
     </div>
   );
@@ -123,6 +180,8 @@ export default function CardItem({
   card,
   isEquipped = false,
   isDisabled = false,
+  displayGeral = null,
+  bonusTotal = 0,
   onUnequip,
   onDisabledClick
 }) {
@@ -131,6 +190,14 @@ export default function CardItem({
   if (!card) return null;
 
   const isProfissional = card.geral !== null && card.geral !== undefined;
+  const shownGeral = isEquipped && displayGeral !== null ? displayGeral : card.geral;
+  const geralDeltaClass = isEquipped
+    ? bonusTotal > 0
+      ? 'geral-boosted'
+      : bonusTotal < 0
+      ? 'geral-penalized'
+      : ''
+    : '';
   const tier = getCardTier(card);
   const escolasList = Array.isArray(card.escolas)
     ? card.escolas
@@ -185,6 +252,21 @@ export default function CardItem({
           {isDisabled && (
             <span className="especial-locked-badge" title="Apenas 1 carta Especial por deck">
               🔒 Inativa
+            </span>
+          )}
+          {isProfissional && (
+            <span
+              className={`card-front-geral-circle ${geralDeltaClass}`}
+              title={
+                isEquipped && bonusTotal !== 0
+                  ? `Geral: ${shownGeral} (Base: ${card.geral} | Ajuste: ${
+                      bonusTotal > 0 ? `+${bonusTotal}` : bonusTotal
+                    })`
+                  : `Geral: ${shownGeral}`
+              }
+              aria-label={`Geral ${shownGeral}`}
+            >
+              {shownGeral}
             </span>
           )}
           <button

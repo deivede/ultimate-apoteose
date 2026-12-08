@@ -1,5 +1,17 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './SchoolLogoCSS.css';
+
+const SCHOOL_CUSTOM_IMAGES = {
+  salgueiro: '/images/escolas/salgueiro.png',
+  mocidade: '/images/escolas/mocidade.png',
+  imperatriz: '/images/escolas/imperatriz.png',
+  mangueira: '/images/escolas/mangueira.png',
+  viradouro: '/images/escolas/viradouro.png',
+  'grande-rio': '/images/escolas/grande-rio.png',
+  tijuca: '/images/escolas/tijuca.jpg',
+  'vila-isabel': '/images/escolas/vila-isabel.png',
+  'beija-flor': '/images/escolas/beija-flor.png'
+};
 
 const SCHOOL_SLUG_RULES = [
   [['portela'], 'portela'],
@@ -55,10 +67,35 @@ export function getSchoolSlug(nome = '') {
 }
 
 /**
- * Logos minimalistas 100% em CSS puro para cada Escola de Samba (sem <svg> e sem <img>).
+ * Logos das Escolas de Samba: usa imagem oficial quando configurada (com fallback automático
+ * para o escudo em CSS puro caso a imagem não carregue).
  */
 export default function SchoolLogoCSS({ schoolName }) {
   const slug = getSchoolSlug(schoolName);
+  const customImageSrc = SCHOOL_CUSTOM_IMAGES[slug] || null;
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [slug]);
+
+  if (customImageSrc && !imgFailed) {
+    return (
+      <div
+        className={`css-school-crest css-school-crest-image crest-${slug}`}
+        aria-label={`Escudo ${schoolName}`}
+      >
+        <img
+          src={customImageSrc}
+          alt={`Escudo de ${schoolName}`}
+          className="school-crest-img"
+          draggable={false}
+          onError={() => setImgFailed(true)}
+        />
+      </div>
+    );
+  }
+
   const parts = CREST_PARTS[slug];
   const artClass = parts ? `art-${slug}` : 'art-default-crest';
   const spanClasses = parts || ['def-star'];

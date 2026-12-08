@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import DeckSlot from './DeckSlot';
+import SambodromoMapSVG from './SambodromoMapSVG';
 import { calculateDeckStats } from '../utils/synergy';
 
 export default function DeckBoard({
@@ -11,6 +12,14 @@ export default function DeckBoard({
   onClearDeck,
   onOpenApuracao,
   onAutoFillDeck,
+  onNovoSorteio,
+  onOpenCarnavalescosGallery,
+  onOpenCoreografosGallery,
+  onOpenInterpretesGallery,
+  onOpenMestresBateriaGallery,
+  onOpenCasaisMspbGallery,
+  onOpenDiretoresCarnavalGallery,
+  loading = false,
   draggedCard
 }) {
   // Calcula os bônus de sinergia de cada carta posicionada no deck
@@ -81,6 +90,77 @@ export default function DeckBoard({
         </div>
 
         <div className="deck-actions">
+          {onOpenCarnavalescosGallery && (
+            <button
+              type="button"
+              className="btn-action btn-gallery-carnavalescos"
+              onClick={onOpenCarnavalescosGallery}
+              title="Abrir página provisória com todas as cartas de Carnavalescos"
+            >
+              🎨 Galeria Carnavalescos
+            </button>
+          )}
+          {onOpenCoreografosGallery && (
+            <button
+              type="button"
+              className="btn-action btn-gallery-coreografos"
+              onClick={onOpenCoreografosGallery}
+              title="Abrir página provisória com todas as cartas de Coreógrafos"
+            >
+              🎭 Galeria Coreógrafos
+            </button>
+          )}
+          {onOpenInterpretesGallery && (
+            <button
+              type="button"
+              className="btn-action btn-gallery-interpretes"
+              onClick={onOpenInterpretesGallery}
+              title="Abrir página provisória com todas as cartas de Intérpretes"
+            >
+              🎤 Galeria Intérpretes
+            </button>
+          )}
+          {onOpenMestresBateriaGallery && (
+            <button
+              type="button"
+              className="btn-action btn-gallery-mestres-bateria"
+              onClick={onOpenMestresBateriaGallery}
+              title="Abrir página provisória com todas as cartas de Mestres de Bateria"
+            >
+              🥁 Galeria Bateria
+            </button>
+          )}
+          {onOpenCasaisMspbGallery && (
+            <button
+              type="button"
+              className="btn-action btn-gallery-casais-mspb"
+              onClick={onOpenCasaisMspbGallery}
+              title="Abrir página provisória com todas as cartas de Mestre-Sala e Porta-Bandeira"
+            >
+              💃🕺 Galeria MS e PB
+            </button>
+          )}
+          {onOpenDiretoresCarnavalGallery && (
+            <button
+              type="button"
+              className="btn-action btn-gallery-diretores-carnaval"
+              onClick={onOpenDiretoresCarnavalGallery}
+              title="Abrir página provisória com todas as cartas de Diretores de Carnaval"
+            >
+              📋 Galeria Diretores
+            </button>
+          )}
+          {onNovoSorteio && (
+            <button
+              type="button"
+              className="btn-action btn-novo-sorteio"
+              onClick={onNovoSorteio}
+              disabled={loading}
+              title="Sortear novas cartas (5 de cada tipo)"
+            >
+              {loading ? '⏳ Sorteando...' : '🎲 Novo Sorteio'}
+            </button>
+          )}
           {!stats.isComplete && onAutoFillDeck && (
             <button
               type="button"
@@ -112,26 +192,30 @@ export default function DeckBoard({
         </div>
       </div>
 
-      {/* Grade 3x3 dos 9 Espaços do Deck */}
-      <div className="deck-slots-grid">
-        {slotsConfig.map((slot) => {
-          const equippedCard = deck[slot.tipo] || null;
-          const bonusInfo = equippedCard ? stats.cardBonusesMap[equippedCard.uid] : null;
+      {/* Mapa Vetorial Monocromático do Sambódromo com os 9 Espaços Posicionados */}
+      <div className="sambodromo-map-container">
+        <SambodromoMapSVG />
+        <div className="deck-slots-grid sambodromo-deck-grid">
+          {slotsConfig.map((slot) => {
+            const equippedCard = deck[slot.tipo] || null;
+            const bonusInfo = equippedCard ? stats.cardBonusesMap[equippedCard.uid] : null;
 
-          return (
-            <DeckSlot
-              key={slot.tipo}
-              slotConfig={slot}
-              equippedCard={equippedCard}
-              bonusInfo={bonusInfo}
-              onDropCard={onDropCard}
-              onUnequip={onUnequipSlot}
-              onSlotClick={onSlotClick}
-              draggedCard={draggedCard}
-              equippedEspecialUid={equippedEspecialUid}
-            />
-          );
-        })}
+            return (
+              <div key={slot.tipo} className={`sambodromo-slot-cell slot-pos-${slot.tipo}`}>
+                <DeckSlot
+                  slotConfig={slot}
+                  equippedCard={equippedCard}
+                  bonusInfo={bonusInfo}
+                  onDropCard={onDropCard}
+                  onUnequip={onUnequipSlot}
+                  onSlotClick={onSlotClick}
+                  draggedCard={draggedCard}
+                  equippedEspecialUid={equippedEspecialUid}
+                />
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

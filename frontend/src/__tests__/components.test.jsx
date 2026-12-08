@@ -6,6 +6,14 @@ import DeckSlot from '../components/DeckSlot';
 import DeckBoard from '../components/DeckBoard';
 import InventoryPanel from '../components/InventoryPanel';
 import ApuracaoModal from '../components/ApuracaoModal';
+import CarnavalescosGalleryPage from '../components/CarnavalescosGalleryPage';
+import CoreografosGalleryPage from '../components/CoreografosGalleryPage';
+import InterpretesGalleryPage from '../components/InterpretesGalleryPage';
+import MestresBateriaGalleryPage from '../components/MestresBateriaGalleryPage';
+import CasaisMspbGalleryPage from '../components/CasaisMspbGalleryPage';
+import DiretoresCarnavalGalleryPage from '../components/DiretoresCarnavalGalleryPage';
+import { hasCustomAvatarPictogram } from '../components/ProfessionalAvatarPictogram';
+import catalogoFallback from '../data/catalogoFallback.json';
 
 const SLOTS_CONFIG = [
   { tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', ordem: 1, isProfissional: false, descricao: 'Agremiação' },
@@ -37,6 +45,7 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     const htmlBase = renderToStaticMarkup(<CardItem card={card} isEquipped={false} />);
     expect(htmlBase).toContain('playing-card');
     expect(htmlBase).toContain('generic-logo-svg');
+    expect(htmlBase).toContain('card-front-geral-circle');
     expect(htmlBase).toContain('prof-role-badge');
     expect(htmlBase).toContain('🎨');
     expect(htmlBase).toContain('card-back-geral-bar');
@@ -57,9 +66,177 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     expect(prataHtml).toContain('card-tier-prata');
     expect(bronzeHtml).toContain('card-tier-bronze');
     expect(especialHtml).toContain('card-tier-especial');
+
+    const renatoHtml = renderToStaticMarkup(
+      <CardItem card={{ ...card, uid: 'carnavalesco_8', nome: 'Renato Lage', geral: 80 }} />
+    );
+    expect(renatoHtml).toContain('prof-pictogram-svg');
+    expect(renatoHtml).toContain('Avatar pictograma de Renato Lage');
+
+    const annikHtml = renderToStaticMarkup(
+      <CardItem card={{ ...card, uid: 'carnavalesco_16', nome: 'Annik Salmon', geral: 77 }} />
+    );
+    expect(annikHtml).toContain('prof-pictogram-svg');
+    expect(annikHtml).toContain('Avatar pictograma de Annik Salmon');
+
+    const jorgeHtml = renderToStaticMarkup(
+      <CardItem card={{ ...card, uid: 'carnavalesco_11', nome: 'Jorge Silveira', geral: 79 }} />
+    );
+    expect(jorgeHtml).toContain('prof-pictogram-svg');
+    expect(jorgeHtml).toContain('Avatar pictograma de Jorge Silveira');
+
+    const sidneiHtml = renderToStaticMarkup(
+      <CardItem card={{ ...card, uid: 'carnavalesco_12', nome: 'Sidnei França', geral: 78 }} />
+    );
+    expect(sidneiHtml).toContain('prof-pictogram-svg');
+    expect(sidneiHtml).toContain('Avatar pictograma de Sidnei França');
+
+    const andreHtml = renderToStaticMarkup(
+      <CardItem card={{ ...card, uid: 'carnavalesco_14', nome: 'André Rodrigues', geral: 75 }} />
+    );
+    expect(andreHtml).toContain('prof-pictogram-svg');
+    expect(andreHtml).toContain('Avatar pictograma de André Rodrigues');
+
+    // Todos os 22 carnavalescos do catálogo devem possuir avatar pictograma próprio
+    catalogoFallback.carnavalesco.forEach((carnavalescoCard) => {
+      expect(hasCustomAvatarPictogram(carnavalescoCard.nome)).toBe(true);
+      const rendered = renderToStaticMarkup(<CardItem card={carnavalescoCard} isEquipped={false} />);
+      expect(rendered).toContain('prof-pictogram-svg');
+    });
+
+    // Todos os 16 coreógrafos do catálogo devem possuir avatar pictograma próprio
+    catalogoFallback.coreografo.forEach((coreografoCard) => {
+      expect(hasCustomAvatarPictogram(coreografoCard.nome)).toBe(true);
+      const rendered = renderToStaticMarkup(<CardItem card={coreografoCard} isEquipped={false} />);
+      expect(rendered).toContain('prof-pictogram-svg');
+    });
+
+    // Todos os 19 intérpretes do catálogo devem possuir avatar pictograma próprio
+    catalogoFallback.interprete.forEach((interpreteCard) => {
+      expect(hasCustomAvatarPictogram(interpreteCard.nome)).toBe(true);
+      const rendered = renderToStaticMarkup(<CardItem card={interpreteCard} isEquipped={false} />);
+      expect(rendered).toContain('prof-pictogram-svg');
+    });
+
+    // Todos os 15 mestres de bateria do catálogo devem possuir avatar pictograma próprio
+    catalogoFallback.mestre_bateria.forEach((mestreCard) => {
+      expect(hasCustomAvatarPictogram(mestreCard.nome)).toBe(true);
+      const rendered = renderToStaticMarkup(<CardItem card={mestreCard} isEquipped={false} />);
+      expect(rendered).toContain('prof-pictogram-svg');
+    });
+
+    // Todos os 14 casais de mestre-sala e porta-bandeira do catálogo devem possuir avatar pictograma próprio e ícone de pavilhão
+    catalogoFallback.casal_mspb.forEach((casalCard) => {
+      expect(hasCustomAvatarPictogram(casalCard.nome)).toBe(true);
+      const rendered = renderToStaticMarkup(<CardItem card={casalCard} isEquipped={false} />);
+      expect(rendered).toContain('prof-pictogram-svg');
+      expect(rendered).toContain('pavilhao-role-icon-svg');
+      expect(rendered).not.toContain('💃🕺');
+    });
+
+    // Todos os 16 diretores de carnaval do catálogo devem possuir avatar pictograma próprio
+    catalogoFallback.diretor_carnaval.forEach((diretorCard) => {
+      expect(hasCustomAvatarPictogram(diretorCard.nome)).toBe(true);
+      const rendered = renderToStaticMarkup(<CardItem card={diretorCard} isEquipped={false} />);
+      expect(rendered).toContain('prof-pictogram-svg');
+    });
+
+    // Cartas das escolas com escudos oficiais configurados usam as imagens respectivas (com fallback CSS no onError)
+    const escolasComImagem = [
+      { nome: 'Acadêmicos do Salgueiro', src: '/images/escolas/salgueiro.png' },
+      { nome: 'Mocidade Independente de Padre Miguel', src: '/images/escolas/mocidade.png' },
+      { nome: 'Unidos do Viradouro', src: '/images/escolas/viradouro.png' },
+      { nome: 'Acadêmicos do Grande Rio', src: '/images/escolas/grande-rio.png' },
+      { nome: 'Unidos da Tijuca', src: '/images/escolas/tijuca.jpg' },
+      { nome: 'Unidos de Vila Isabel', src: '/images/escolas/vila-isabel.png' },
+      { nome: 'Beija-Flor de Nilópolis', src: '/images/escolas/beija-flor.png' }
+    ];
+
+    escolasComImagem.forEach(({ nome, src }, idx) => {
+      const escolaHtml = renderToStaticMarkup(
+        <CardItem
+          card={{
+            uid: `escola_custom_${idx}`,
+            tipo: 'escola',
+            tipoLabel: 'Escola',
+            icone: '🏛️',
+            nome
+          }}
+          isEquipped={false}
+        />
+      );
+      expect(escolaHtml).toContain('css-school-crest-image');
+      expect(escolaHtml).toContain(src);
+    });
   });
 
-  it('DeckSlot renderiza moldura vazia com ícone dourado e estado preenchido com escudo de Geral sem numeração #', () => {
+  it('CarnavalescosGalleryPage exibe todas as 22 cartas de carnavalescos com status 22 / 22', () => {
+    const galleryHtml = renderToStaticMarkup(
+      <CarnavalescosGalleryPage catalogo={catalogoFallback} onBack={() => {}} />
+    );
+    expect(galleryHtml).toContain('Galeria Provisória — Carnavalescos');
+    expect(galleryHtml).toContain('22 / 22 avatares prontos');
+    catalogoFallback.carnavalesco.forEach((c) => {
+      expect(galleryHtml).toContain(c.nome);
+    });
+  });
+
+  it('CoreografosGalleryPage exibe todas as 16 cartas de coreógrafos com status 16 / 16', () => {
+    const galleryHtml = renderToStaticMarkup(
+      <CoreografosGalleryPage catalogo={catalogoFallback} onBack={() => {}} />
+    );
+    expect(galleryHtml).toContain('Galeria Provisória — Coreógrafos');
+    expect(galleryHtml).toContain('16 / 16 avatares prontos');
+    catalogoFallback.coreografo.forEach((c) => {
+      expect(galleryHtml).toContain(c.nome);
+    });
+  });
+
+  it('InterpretesGalleryPage exibe todas as 19 cartas de intérpretes com status 19 / 19', () => {
+    const galleryHtml = renderToStaticMarkup(
+      <InterpretesGalleryPage catalogo={catalogoFallback} onBack={() => {}} />
+    );
+    expect(galleryHtml).toContain('Galeria Provisória — Intérpretes');
+    expect(galleryHtml).toContain('19 / 19 avatares prontos');
+    catalogoFallback.interprete.forEach((c) => {
+      expect(galleryHtml).toContain(c.nome);
+    });
+  });
+
+  it('MestresBateriaGalleryPage exibe todas as 15 cartas de mestres de bateria com status 15 / 15', () => {
+    const galleryHtml = renderToStaticMarkup(
+      <MestresBateriaGalleryPage catalogo={catalogoFallback} onBack={() => {}} />
+    );
+    expect(galleryHtml).toContain('Galeria Provisória — Mestres de Bateria');
+    expect(galleryHtml).toContain('15 / 15 avatares prontos');
+    catalogoFallback.mestre_bateria.forEach((c) => {
+      expect(galleryHtml).toContain(c.nome);
+    });
+  });
+
+  it('CasaisMspbGalleryPage exibe todas as 14 cartas de mestre-sala e porta-bandeira com status 14 / 14', () => {
+    const galleryHtml = renderToStaticMarkup(
+      <CasaisMspbGalleryPage catalogo={catalogoFallback} onBack={() => {}} />
+    );
+    expect(galleryHtml).toContain('Galeria Provisória — Mestre-Sala e Porta-Bandeira');
+    expect(galleryHtml).toContain('14 / 14 avatares prontos');
+    catalogoFallback.casal_mspb.forEach((c) => {
+      expect(galleryHtml).toContain(c.nome);
+    });
+  });
+
+  it('DiretoresCarnavalGalleryPage exibe todas as 16 cartas de diretores de carnaval com status 16 / 16', () => {
+    const galleryHtml = renderToStaticMarkup(
+      <DiretoresCarnavalGalleryPage catalogo={catalogoFallback} onBack={() => {}} />
+    );
+    expect(galleryHtml).toContain('Galeria Provisória — Diretores de Carnaval');
+    expect(galleryHtml).toContain('16 / 16 avatares prontos');
+    catalogoFallback.diretor_carnaval.forEach((c) => {
+      expect(galleryHtml).toContain(c.nome);
+    });
+  });
+
+  it('DeckSlot renderiza moldura vazia com ícone dourado e estado preenchido com Geral destacado na carta sem escudo lateral', () => {
     const slotConfig = SLOTS_CONFIG[1]; // Carnavalesco
     const emptyHtml = renderToStaticMarkup(
       <DeckSlot slotConfig={slotConfig} equippedCard={null} />
@@ -94,14 +271,33 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
       />
     );
     expect(filledHtml).toContain('Edson Pereira');
-    expect(filledHtml).toContain('slot-geral-shield');
+    expect(filledHtml).toContain('card-front-geral-circle');
+    expect(filledHtml).toContain('geral-boosted');
     expect(filledHtml).toContain('82');
-    expect(filledHtml).toContain('Moderno');
-    expect(filledHtml).toContain('+1');
+    expect(filledHtml).not.toContain('slot-geral-shield');
+    expect(filledHtml).not.toContain('deck-trait-pill');
     expect(filledHtml).not.toContain('#2');
+
+    const penalizedHtml = renderToStaticMarkup(
+      <DeckSlot
+        slotConfig={slotConfig}
+        bonusInfo={{ ...bonusInfo, bonusTotal: -1, finalGeral: 80 }}
+        equippedCard={{
+          uid: 'carnavalesco_1',
+          tipo: 'carnavalesco',
+          tipoLabel: 'Carnavalesco',
+          icone: '🎨',
+          nome: 'Edson Pereira',
+          geral: 81,
+          estilo: 'moderno'
+        }}
+      />
+    );
+    expect(penalizedHtml).toContain('geral-penalized');
+    expect(penalizedHtml).toContain('80');
   });
 
-  it('DeckBoard renderiza máscara de carnaval, botões e os 9 slots com sinergias laterais', () => {
+  it('DeckBoard renderiza máscara de carnaval, botões e os 9 slots no mapa do Sambódromo', () => {
     const deck = {
       escola: { uid: 'escola_1', tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', nome: 'Portela', estilo: 'moderno' },
       carnavalesco: {
@@ -122,30 +318,41 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     expect(html).toContain('Portela');
     expect(html).toContain('Edson Pereira');
     expect(html).toContain('82'); // 81 + 1 de harmonia de estilo moderno com Portela
-    expect(html).toContain('Moderno');
-    expect(html).toContain('+1');
+    expect(html).not.toContain('deck-trait-pill');
   });
 
-  it('InventoryPanel renderiza busca, abas de categorias e grade de cartas disponíveis', () => {
-    const inventory = [
-      {
-        uid: 'escola_1',
-        tipo: 'escola',
-        tipoLabel: 'Escola',
-        icone: '🏛️',
-        nome: 'Portela'
-      },
-      {
-        uid: 'interprete_1',
-        tipo: 'interprete',
-        tipoLabel: 'Intérprete',
-        icone: '🎤',
-        nome: 'Gilsinho',
-        geral: 85,
-        escolas: ['Portela']
-      }
-    ];
-    const deck = { escola: null };
+  it('InventoryPanel renderiza busca, abas de categorias (incluindo No Deck), cartas disponíveis e carta fantasma com sinergias', () => {
+    const escolaCard = {
+      uid: 'escola_1',
+      tipo: 'escola',
+      tipoLabel: 'Escola',
+      icone: '🏛️',
+      nome: 'Portela',
+      estilo: 'moderno'
+    };
+    const carnavalescoCard = {
+      uid: 'carnavalesco_1',
+      tipo: 'carnavalesco',
+      tipoLabel: 'Carnavalesco',
+      icone: '🎨',
+      nome: 'Edson Pereira',
+      geral: 81,
+      estilo: 'moderno'
+    };
+    const interpreteCard = {
+      uid: 'interprete_1',
+      tipo: 'interprete',
+      tipoLabel: 'Intérprete',
+      icone: '🎤',
+      nome: 'Gilsinho',
+      geral: 85,
+      escolas: ['Portela']
+    };
+    const inventory = [escolaCard, carnavalescoCard, interpreteCard];
+    const deck = {
+      escola: escolaCard,
+      carnavalesco: carnavalescoCard
+    };
 
     const html = renderToStaticMarkup(
       <InventoryPanel
@@ -157,8 +364,27 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
       />
     );
     expect(html).toContain('playing-cards-grid');
-    expect(html).toContain('Portela');
+    expect(html).toContain('No Deck');
+    expect(html).toContain('ghost-card');
+    expect(html).toContain('NO DECK');
+    expect(html).toContain('Edson Pereira');
+    expect(html).toContain('82');
+    expect(html).toContain('Moderno');
+    expect(html).toContain('+1');
     expect(html).toContain('Gilsinho');
+
+    const noDeckHtml = renderToStaticMarkup(
+      <InventoryPanel
+        inventory={inventory}
+        deck={deck}
+        slotsConfig={SLOTS_CONFIG}
+        selectedCategory="no_deck"
+        onSelectCategory={() => {}}
+      />
+    );
+    expect(noDeckHtml).toContain('Edson Pereira');
+    expect(noDeckHtml).toContain('Portela');
+    expect(noDeckHtml).not.toContain('Gilsinho');
   });
 
   it('ApuracaoModal fechado retorna vazio', () => {

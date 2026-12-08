@@ -2,6 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import InventoryPanel from './components/InventoryPanel';
 import DeckBoard from './components/DeckBoard';
 import ApuracaoModal from './components/ApuracaoModal';
+import CarnavalescosGalleryPage from './components/CarnavalescosGalleryPage';
+import CoreografosGalleryPage from './components/CoreografosGalleryPage';
+import InterpretesGalleryPage from './components/InterpretesGalleryPage';
+import MestresBateriaGalleryPage from './components/MestresBateriaGalleryPage';
+import CasaisMspbGalleryPage from './components/CasaisMspbGalleryPage';
+import DiretoresCarnavalGalleryPage from './components/DiretoresCarnavalGalleryPage';
 import { isEspecialCard } from './utils/synergy';
 import catalogoFallback from './data/catalogoFallback.json';
 import './App.css';
@@ -56,6 +62,95 @@ export default function App() {
   const [draggedCard, setDraggedCard] = useState(null);
   const [isApuracaoOpen, setIsApuracaoOpen] = useState(false);
   const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoFallback);
+  const [activeGallery, setActiveGallery] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    if (
+      window.location.search.includes('galeria=diretores_carnaval') ||
+      window.location.hash === '#diretores_carnaval'
+    ) {
+      return 'diretores_carnaval';
+    }
+    if (
+      window.location.search.includes('galeria=casais_mspb') ||
+      window.location.hash === '#casais_mspb'
+    ) {
+      return 'casais_mspb';
+    }
+    if (
+      window.location.search.includes('galeria=mestres_bateria') ||
+      window.location.hash === '#mestres_bateria'
+    ) {
+      return 'mestres_bateria';
+    }
+    if (
+      window.location.search.includes('galeria=interpretes') ||
+      window.location.hash === '#interpretes'
+    ) {
+      return 'interpretes';
+    }
+    if (
+      window.location.search.includes('galeria=coreografos') ||
+      window.location.hash === '#coreografos'
+    ) {
+      return 'coreografos';
+    }
+    if (
+      window.location.search.includes('galeria=carnavalescos') ||
+      window.location.hash === '#carnavalescos'
+    ) {
+      return 'carnavalescos';
+    }
+    return null;
+  });
+
+  const openCarnavalescosGallery = useCallback(() => {
+    setActiveGallery('carnavalescos');
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', '?galeria=carnavalescos');
+    }
+  }, []);
+
+  const openCoreografosGallery = useCallback(() => {
+    setActiveGallery('coreografos');
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', '?galeria=coreografos');
+    }
+  }, []);
+
+  const openInterpretesGallery = useCallback(() => {
+    setActiveGallery('interpretes');
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', '?galeria=interpretes');
+    }
+  }, []);
+
+  const openMestresBateriaGallery = useCallback(() => {
+    setActiveGallery('mestres_bateria');
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', '?galeria=mestres_bateria');
+    }
+  }, []);
+
+  const openCasaisMspbGallery = useCallback(() => {
+    setActiveGallery('casais_mspb');
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', '?galeria=casais_mspb');
+    }
+  }, []);
+
+  const openDiretoresCarnavalGallery = useCallback(() => {
+    setActiveGallery('diretores_carnaval');
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', '?galeria=diretores_carnaval');
+    }
+  }, []);
+
+  const closeGallery = useCallback(() => {
+    setActiveGallery(null);
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', window.location.pathname || '/');
+    }
+  }, []);
 
   const showToast = useCallback((message, type = 'info') => {
     setToast({ message, type });
@@ -256,37 +351,62 @@ export default function App() {
     showToast('⚡ Espaços vazios do deck preenchidos automaticamente!', 'success');
   };
 
+  if (activeGallery === 'carnavalescos') {
+    return (
+      <CarnavalescosGalleryPage
+        catalogo={catalogoCompleto}
+        onBack={closeGallery}
+      />
+    );
+  }
+
+  if (activeGallery === 'coreografos') {
+    return (
+      <CoreografosGalleryPage
+        catalogo={catalogoCompleto}
+        onBack={closeGallery}
+      />
+    );
+  }
+
+  if (activeGallery === 'interpretes') {
+    return (
+      <InterpretesGalleryPage
+        catalogo={catalogoCompleto}
+        onBack={closeGallery}
+      />
+    );
+  }
+
+  if (activeGallery === 'mestres_bateria') {
+    return (
+      <MestresBateriaGalleryPage
+        catalogo={catalogoCompleto}
+        onBack={closeGallery}
+      />
+    );
+  }
+
+  if (activeGallery === 'casais_mspb') {
+    return (
+      <CasaisMspbGalleryPage
+        catalogo={catalogoCompleto}
+        onBack={closeGallery}
+      />
+    );
+  }
+
+  if (activeGallery === 'diretores_carnaval') {
+    return (
+      <DiretoresCarnavalGalleryPage
+        catalogo={catalogoCompleto}
+        onBack={closeGallery}
+      />
+    );
+  }
+
   return (
     <div className="game-container">
-      {/* Top Navbar */}
-      <header className="game-navbar">
-        <div className="nav-brand">
-          <span className="brand-logo">🎭</span>
-          <div className="brand-titles">
-            <h1 className="brand-name">ESTANDARTE TCG</h1>
-            <span className="brand-tagline">Dinâmica de Montagem do Desfile</span>
-          </div>
-        </div>
-
-        <div className="nav-controls">
-          <button
-            type="button"
-            className="btn-nav-apuracao"
-            onClick={() => setIsApuracaoOpen(true)}
-          >
-            🏆 Executar Apuração
-          </button>
-          <button
-            type="button"
-            className="btn-nav-action"
-            onClick={fetchSorteio}
-            disabled={loading}
-          >
-            {loading ? '⏳ Sorteando...' : '🎲 Novo Sorteio (5 por tipo)'}
-          </button>
-        </div>
-      </header>
-
       {/* Main Split Layout: Left Inventory, Right Deck */}
       <main className="game-main-layout">
         {/* Left Side: Inventory Panel */}
@@ -318,6 +438,14 @@ export default function App() {
           onClearDeck={handleClearDeck}
           onOpenApuracao={() => setIsApuracaoOpen(true)}
           onAutoFillDeck={handleAutoFillDeck}
+          onNovoSorteio={fetchSorteio}
+          onOpenCarnavalescosGallery={openCarnavalescosGallery}
+          onOpenCoreografosGallery={openCoreografosGallery}
+          onOpenInterpretesGallery={openInterpretesGallery}
+          onOpenMestresBateriaGallery={openMestresBateriaGallery}
+          onOpenCasaisMspbGallery={openCasaisMspbGallery}
+          onOpenDiretoresCarnavalGallery={openDiretoresCarnavalGallery}
+          loading={loading}
           draggedCard={draggedCard}
         />
       </main>

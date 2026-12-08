@@ -301,3 +301,59 @@ export function calculateDeckStats(deck, slotsConfig) {
     cardBonusesMap
   };
 }
+
+/**
+ * Monta a lista de características e efeitos de sinergia de uma carta,
+ * incluindo o indicador de bônus/penalidade (+1, +2, -1) quando ativo.
+ */
+export function getCardTraitPills(card, bonusInfo) {
+  if (!card) return [];
+  const pills = [];
+  const styleBonuses = bonusInfo?.styleBonuses || [];
+  const schoolBonuses = bonusInfo?.schoolBonuses || [];
+
+  const capitalize = (str) =>
+    str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
+
+  const rawTraits = [card.estilo, card.estilo2, card.estilo3].filter(Boolean);
+
+  rawTraits.forEach((trait) => {
+    const normTrait = trait.toLowerCase().trim();
+    let pts = 0;
+    styleBonuses.forEach((b) => {
+      if (b.value && b.value.toLowerCase().trim() === normTrait) {
+        pts += b.points !== undefined ? b.points : 1;
+      } else if (
+        (b.type === 'estilo_samba' || b.type === 'conflito_estilo_samba') &&
+        normTrait === (card.estilo || '').toLowerCase().trim()
+      ) {
+        pts += b.points !== undefined ? b.points : 1;
+      }
+    });
+    pills.push({
+      label: capitalize(trait),
+      bonus: pts
+    });
+  });
+
+  if (schoolBonuses.length > 0) {
+    const bySchool = {};
+    schoolBonuses.forEach((sb) => {
+      const sName = sb.school || 'Escola';
+      bySchool[sName] = (bySchool[sName] || 0) + (sb.points || 1);
+    });
+    Object.entries(bySchool).forEach(([schoolName, pts]) => {
+      pills.push({
+        label: schoolName,
+        bonus: pts
+      });
+    });
+  } else if ((card.tipo === 'enredo' || card.tipo === 'samba') && card.escola) {
+    pills.push({
+      label: card.escola,
+      bonus: 0
+    });
+  }
+
+  return pills;
+}
