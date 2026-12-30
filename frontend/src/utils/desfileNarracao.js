@@ -17,6 +17,11 @@ export const SCHOOL_PALETTES = {
   'porto-da-pedra': { primary: '#dc2626', secondary: '#ffffff', accent: '#f59e0b' },
   'uniao-da-ilha': { primary: '#1d4ed8', secondary: '#dc2626', accent: '#ffffff' },
   'uniao-de-marica': { primary: '#dc2626', secondary: '#ffffff', accent: '#facc15' },
+  'imperio-serrano': { primary: '#15803d', secondary: '#ffffff', accent: '#facc15' },
+  'sao-clemente': { primary: '#111827', secondary: '#facc15', accent: '#ffffff' },
+  estacio: { primary: '#dc2626', secondary: '#ffffff', accent: '#facc15' },
+  'unidos-de-padre-miguel': { primary: '#b91c1c', secondary: '#ffffff', accent: '#facc15' },
+  caprichosos: { primary: '#1d4ed8', secondary: '#06b6d4', accent: '#ffffff' },
   'default-escola': { primary: '#0284c7', secondary: '#facc15', accent: '#ffffff' }
 };
 

@@ -277,13 +277,14 @@ export function gerarApuracaoCompleta(
   slotsConfig,
   mediaNotasDezSelecionada = 4,
   decksMaquinaExistentes = null,
-  catalogoCompleto = null
+  catalogoCompleto = null,
+  divisao = 'grupo_acesso'
 ) {
-  // 1. Garante os 11 decks das escolas comandadas pela máquina
+  // 1. Garante os 11 decks das escolas comandadas pela máquina (ajustados pela divisão atual)
   const participantesMaquina =
     Array.isArray(decksMaquinaExistentes) && decksMaquinaExistentes.length === 11
       ? decksMaquinaExistentes
-      : sortearDecksMaquina(deckJogador, catalogoCompleto, slotsConfig);
+      : sortearDecksMaquina(deckJogador, catalogoCompleto, slotsConfig, divisao);
 
   // 2. Monta a lista oficial das 12 escolas participantes do desfile
   const participanteJogador = {
@@ -489,7 +490,8 @@ export function gerarApuracaoCompleta(
     // Todas as 12 escolas e decks da máquina para comparação e inspeção
     classificacaoFinal,
     decksMaquina: participantesMaquina,
-    estandarteDeOuro
+    estandarteDeOuro,
+    divisao
   };
 }
 

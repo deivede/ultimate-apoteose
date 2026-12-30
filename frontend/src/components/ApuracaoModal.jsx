@@ -47,9 +47,15 @@ export default function ApuracaoModal({
   onClose,
   deck,
   slotsConfig,
-  catalogo
+  catalogo,
+  divisao = 'grupo_acesso',
+  onDesfileStarted = null,
+  onApuracaoFinished = null,
+  premiacaoResultado = null,
+  onGoToDeposito = null
 }) {
   const [phase, setPhase] = useState('setup');
+  const [savedConquistaForResult, setSavedConquistaForResult] = useState(null);
   const [mediaNotasDez, setMediaNotasDez] = useState(4);
   const [resultado, setResultado] = useState(null);
 
@@ -111,6 +117,19 @@ export default function ApuracaoModal({
     return () => clearTimeout(timer);
   }, [phase, isPlaying, currentStep, totalSteps, speedId]);
 
+  useEffect(() => {
+    if (
+      phase === 'broadcast' &&
+      resultado &&
+      currentStep >= totalSteps &&
+      onApuracaoFinished &&
+      savedConquistaForResult !== resultado
+    ) {
+      setSavedConquistaForResult(resultado);
+      onApuracaoFinished(resultado);
+    }
+  }, [phase, resultado, currentStep, totalSteps, onApuracaoFinished, savedConquistaForResult]);
+
   if (!isOpen) return null;
 
   const resetBroadcastState = (nextPhase, autoPlay) => {
@@ -129,9 +148,13 @@ export default function ApuracaoModal({
         slotsConfig,
         mediaNotasDez,
         null,
-        catalogo
+        catalogo,
+        divisao
       )
     );
+    if (onDesfileStarted) {
+      onDesfileStarted(deck);
+    }
     resetBroadcastState('desfile', false);
   };
 
@@ -211,9 +234,24 @@ export default function ApuracaoModal({
         {phase === 'setup' && (
           <div className="apuracao-pre-setup">
             <div className="pre-setup-header">
-              <span className="pre-setup-icon">🥁</span>
+              <span className="pre-setup-icon">
+                {divisao === 'grupo_especial' ? '👑' : '🥁'}
+              </span>
+              <span
+                className={`divisao-pill ${
+                  divisao === 'grupo_especial' ? 'divisao-especial' : 'divisao-acesso'
+                }`}
+              >
+                {divisao === 'grupo_especial'
+                  ? '👑 GRUPO ESPECIAL — NÍVEL AVANÇADO'
+                  : '🥈 GRUPO DE ACESSO — NÍVEL INICIAL'}
+              </span>
               <h2>Preparação para o Desfile &amp; Apuração</h2>
-              <p>Defina a média de notas 10 por jurado antes de entrar na Marquês de Sapucaí.</p>
+              <p>
+                {divisao === 'grupo_especial'
+                  ? 'Você compete na elite! As 11 escolas adversárias contam com cartas mais fortes e elencos altamente sinérgicos.'
+                  : 'Conquiste o 1º lugar pela primeira vez para subir ao Grupo Especial!'}
+              </p>
             </div>
 
             <div className="pre-setup-selector-box">
@@ -356,6 +394,69 @@ export default function ApuracaoModal({
                 </button>
               </div>
             </div>
+
+            {currentStep >= totalSteps && premiacaoResultado && (
+              <div
+                className={`apuracao-reward-banner ${
+                  premiacaoResultado.pacote ||
+                  (premiacaoResultado.pacotesEstandarte || []).length > 0
+                    ? 'reward-won'
+                    : 'reward-none'
+                }`}
+              >
+                <div className="reward-banner-text">
+                  {premiacaoResultado.pacote ? (
+                    <>
+                      <strong>
+                        🎁 Premiação pelo {premiacaoResultado.posicao}º Lugar:{' '}
+                        {premiacaoResultado.pacote.titulo}!
+                      </strong>{' '}
+                      <span>{premiacaoResultado.pacote.descricao}</span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>
+                        ⚠️ {premiacaoResultado.posicao}º Lugar — Sem pacote de colocação
+                      </strong>{' '}
+                      <span>
+                        As duas últimas posições (11º e 12º) não recebem pacote de colocação.
+                      </span>
+                    </>
+                  )}
+                  {(premiacaoResultado.pacotesEstandarte || []).length > 0 && (
+                    <strong>
+                      🏅 + {premiacaoResultado.pacotesEstandarte.length} Pacote(s) Estandarte de
+                      Ouro (1 Carta Especial cada)!
+                    </strong>
+                  )}
+                  {premiacaoResultado.subiuGrupoEspecial && (
+                    <div className="divisao-promocao-alert">
+                      👑 <strong>ACESSO CONQUISTADO!</strong> A partir do próximo desfile você
+                      competirá no <strong>Grupo Especial</strong> contra escolas com cartas
+                      melhores e maiores sinergias!
+                    </div>
+                  )}
+                  {premiacaoResultado.rebaixadoAcesso && (
+                    <div className="divisao-rebaixamento-alert">
+                      ⬇️ <strong>REBAIXAMENTO!</strong> Com o {premiacaoResultado.posicao}º lugar no
+                      Grupo Especial, sua escola volta para o <strong>Grupo de Acesso</strong> no
+                      próximo desfile.
+                    </div>
+                  )}
+                </div>
+                {(premiacaoResultado.pacote ||
+                  (premiacaoResultado.pacotesEstandarte || []).length > 0) &&
+                  onGoToDeposito && (
+                    <button
+                      type="button"
+                      className="btn-open-reward-deposito"
+                      onClick={onGoToDeposito}
+                    >
+                      📦 Abrir no Depósito
+                    </button>
+                  )}
+              </div>
+            )}
 
             <div className="tv-quesitos-strip">
               {QUESITOS_CONFIG.map((q, idx) => {
