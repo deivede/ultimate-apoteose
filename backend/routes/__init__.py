@@ -1,5 +1,5 @@
 """
-Pacote de rotas (Blueprints) da API REST do Estandarte TCG.
+Pacote de rotas (Blueprints) da API REST do Ultimate Apoteose.
 """
 from routes.items_routes import items_bp
 from routes.cartas_routes import cartas_bp

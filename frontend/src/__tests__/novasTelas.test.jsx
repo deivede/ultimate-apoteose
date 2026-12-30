@@ -24,7 +24,7 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
     const html = renderToStaticMarkup(
       <LoginScreen onAuthSuccess={() => {}} onEnterTestMode={() => {}} />
     );
-    expect(html).toContain('ESTANDARTE TCG');
+    expect(html).toContain('ULTIMATE APOTEOSE');
     expect(html).toContain('Entrar');
     expect(html).toContain('Nova Inscrição');
     expect(html).toContain('value="jogador"');

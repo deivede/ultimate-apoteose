@@ -1,3 +1,3 @@
 """
-Pacote de serviços de regras de negócio do Estandarte TCG.
+Pacote de serviços de regras de negócio do Ultimate Apoteose.
 """

@@ -84,7 +84,7 @@ export default function DepositoScreen({
         <div className="nav-brand">
           <span className="brand-logo">🎭</span>
           <div className="brand-titles">
-            <h1 className="brand-name">ESTANDARTE TCG</h1>
+            <h1 className="brand-name">ULTIMATE APOTEOSE</h1>
             <span className="brand-tagline">
               Depósito de Cartas • {jogador?.nomeExibicao || jogador?.username} •{' '}
               <strong

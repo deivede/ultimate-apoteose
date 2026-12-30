@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 /**
- * Página inicial do jogo Estandarte TCG com login de teste e inscrição de novos jogadores.
+ * Página inicial do jogo Ultimate Apoteose com login de teste e inscrição de novos jogadores.
  * Mantém um acesso discreto ao Modo Teste (sorteio livre) apenas para testes.
  */
 export default function LoginScreen({ onAuthSuccess, onEnterTestMode }) {
@@ -53,7 +53,7 @@ export default function LoginScreen({ onAuthSuccess, onEnterTestMode }) {
       <div className="login-hero-card">
         <div className="login-brand-header">
           <div className="login-crest-badge">🎭</div>
-          <h1 className="login-title">ESTANDARTE TCG</h1>
+          <h1 className="login-title">ULTIMATE APOTEOSE</h1>
           <p className="login-subtitle">
             Monte sua escola de samba, gerencie seu depósito de cartas e dispute a apuração na Sapucaí.
           </p>
