@@ -64,13 +64,13 @@ class CartaEscola(db.Model):
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nomeCarta = db.Column(db.String(150), nullable=False)
-    estilo = db.Column(db.String(30), nullable=True)
-    estilo2 = db.Column(db.String(40), nullable=True)
+    estilo = db.Column(db.Integer, nullable=True)
+    estilo2 = db.Column(db.Integer, nullable=True)
     raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
-        db.CheckConstraint("estilo IN ('moderno', 'clássico', 'moderno e clássico')", name='check_estilo_escola'),
-        db.CheckConstraint("estilo2 IN ('pomposo', 'irreverente', 'irreverente e pomposo', 'pomposo e irreverente')", name='check_estilo2_escola'),
+        db.CheckConstraint("estilo IN (-2, -1, 0, 1, 2)", name='check_estilo_escola'),
+        db.CheckConstraint("estilo2 IN (-2, -1, 0, 1, 2)", name='check_estilo2_escola'),
     )
 
     def to_dict(self):
@@ -86,15 +86,15 @@ class CartaEscola(db.Model):
 class CartaCarnavalesco(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaCarnavalesco'
 
-    estilo = db.Column(db.String(20), nullable=True)
-    estilo2 = db.Column(db.String(30), nullable=True)
-    estilo3 = db.Column(db.String(30), nullable=True)
+    estilo = db.Column(db.Integer, nullable=True)
+    estilo2 = db.Column(db.Integer, nullable=True)
+    estilo3 = db.Column(db.Integer, nullable=True)
     raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
-        db.CheckConstraint("estilo IN ('moderno', 'clássico')", name='check_estilo_carnavalesco'),
-        db.CheckConstraint("estilo2 IN ('irreverente', 'pomposo')", name='check_estilo2_carnavalesco'),
-        db.CheckConstraint("estilo3 IN ('fantasioso', 'objetivo')", name='check_estilo3_carnavalesco'),
+        db.CheckConstraint("estilo IN (-2, -1, 0, 1, 2)", name='check_estilo_carnavalesco'),
+        db.CheckConstraint("estilo2 IN (-2, -1, 0, 1, 2)", name='check_estilo2_carnavalesco'),
+        db.CheckConstraint("estilo3 IN (-2, -1, 0, 1, 2)", name='check_estilo3_carnavalesco'),
     )
 
     escolas = db.relationship('CartaEscola', secondary=carnavalesco_escolas, lazy='subquery',
@@ -116,14 +116,14 @@ class CartaEnredo(db.Model):
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nome = db.Column(db.String(255), nullable=False)
-    estilo = db.Column(db.String(20), nullable=True)
-    estilo2 = db.Column(db.String(20), nullable=True)
+    estilo = db.Column(db.Integer, nullable=True)
+    estilo2 = db.Column(db.Integer, nullable=True)
     escola = db.Column(db.String(150), nullable=True)
     raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
-        db.CheckConstraint("estilo IN ('clássico', 'moderno')", name='check_estilo_enredo'),
-        db.CheckConstraint("estilo2 IN ('fantasioso', 'objetivo')", name='check_estilo2_enredo'),
+        db.CheckConstraint("estilo IN (-2, -1, 0, 1, 2)", name='check_estilo_enredo'),
+        db.CheckConstraint("estilo2 IN (-2, -1, 0, 1, 2)", name='check_estilo2_enredo'),
     )
 
     def to_dict(self):
@@ -142,12 +142,12 @@ class CartaSamba(db.Model):
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nome = db.Column(db.String(255), nullable=False)
-    estilo = db.Column(db.String(30), nullable=True)
+    estilo = db.Column(db.Integer, nullable=True)
     escola = db.Column(db.String(150), nullable=True)
     raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
-        db.CheckConstraint("estilo IN ('lírico', 'oba-oba')", name='check_estilo_samba'),
+        db.CheckConstraint("estilo IN (-2, -1, 0, 1, 2)", name='check_estilo_samba'),
     )
 
     def to_dict(self):
@@ -163,11 +163,11 @@ class CartaSamba(db.Model):
 class CartaInterprete(ProfissionalBaseMixin, db.Model):
     __tablename__ = 'CartaInterprete'
 
-    estilo = db.Column(db.String(30), nullable=True)
+    estilo = db.Column(db.Integer, nullable=True)
     raridade = db.Column(db.String(30), nullable=True)
 
     __table_args__ = (
-        db.CheckConstraint("estilo IN ('oba-oba', 'lírico')", name='check_estilo_interprete'),
+        db.CheckConstraint("estilo IN (-2, -1, 0, 1, 2)", name='check_estilo_interprete'),
     )
 
     escolas = db.relationship('CartaEscola', secondary=interprete_escolas, lazy='subquery',
@@ -236,3 +236,121 @@ class CartaCasalMSPB(ProfissionalBaseMixin, db.Model):
         data = super().to_dict()
         data['raridade'] = self.raridade
         return data
+
+
+
+# ==================== MODELOS DE JOGADOR, DEPÓSITO, PACOTES E CONQUISTAS ====================
+
+class Jogador(db.Model):
+    __tablename__ = 'jogadores'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    username = db.Column(db.String(80), unique=True, nullable=False, index=True)
+    nome_exibicao = db.Column(db.String(120), nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    pacote_inicial_aberto = db.Column(db.Boolean, default=False, nullable=False)
+    criado_em = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    cartas = db.relationship('JogadorCarta', backref='jogador', lazy=True, cascade='all, delete-orphan')
+    pacotes = db.relationship('JogadorPacote', backref='jogador', lazy=True, cascade='all, delete-orphan')
+    conquistas = db.relationship('JogadorConquista', backref='jogador', lazy=True, cascade='all, delete-orphan')
+    trocas_concluidas = db.relationship('JogadorTrocaConcluida', backref='jogador', lazy=True, cascade='all, delete-orphan')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'username': self.username,
+            'nomeExibicao': self.nome_exibicao,
+            'pacoteInicialAberto': self.pacote_inicial_aberto,
+            'criadoEm': self.criado_em.isoformat() if self.criado_em else None,
+        }
+
+
+class JogadorCarta(db.Model):
+    """
+    Cada linha representa uma INSTÂNCIA ÚNICA de uma carta no depósito do jogador.
+    Cartas repetidas criam novas linhas independentes, cada uma com seu próprio contador de uso.
+    Uma carta pode ser usada em no máximo `usos_maximos` (2) desfiles; ao atingir o limite
+    ou ser utilizada em uma troca, a instância é removida do depósito.
+    """
+    __tablename__ = 'jogador_cartas'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    jogador_id = db.Column(db.Integer, db.ForeignKey('jogadores.id'), nullable=False, index=True)
+    carta_tipo = db.Column(db.String(40), nullable=False)
+    carta_id = db.Column(db.Integer, nullable=False)
+    usos_realizados = db.Column(db.Integer, default=0, nullable=False)
+    usos_maximos = db.Column(db.Integer, default=2, nullable=False)
+    origem = db.Column(db.String(50), default='pacote_inicial', nullable=False)
+    obtida_em = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    @property
+    def usos_restantes(self):
+        return max(0, int(self.usos_maximos) - int(self.usos_realizados))
+
+
+class JogadorPacote(db.Model):
+    __tablename__ = 'jogador_pacotes'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    jogador_id = db.Column(db.Integer, db.ForeignKey('jogadores.id'), nullable=False, index=True)
+    tipo_pacote = db.Column(db.String(40), default='inicial', nullable=False)
+    titulo = db.Column(db.String(120), nullable=False)
+    descricao = db.Column(db.String(255), nullable=True)
+    aberto = db.Column(db.Boolean, default=False, nullable=False)
+    criado_em = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    aberto_em = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'tipoPacote': self.tipo_pacote,
+            'titulo': self.titulo,
+            'descricao': self.descricao,
+            'aberto': self.aberto,
+            'criadoEm': self.criado_em.isoformat() if self.criado_em else None,
+            'abertoEm': self.aberto_em.isoformat() if self.aberto_em else None,
+        }
+
+
+class JogadorConquista(db.Model):
+    __tablename__ = 'jogador_conquistas'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    jogador_id = db.Column(db.Integer, db.ForeignKey('jogadores.id'), nullable=False, index=True)
+    escola_nome = db.Column(db.String(150), nullable=False)
+    posicao = db.Column(db.Integer, nullable=False)
+    pontuacao_total = db.Column(db.Float, nullable=False)
+    estandartes_ouro = db.Column(db.Integer, default=0, nullable=False)
+    divisao = db.Column(db.String(32), default='grupo_acesso', nullable=False)
+    criado_em = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    def to_dict(self):
+        div = self.divisao or 'grupo_acesso'
+        return {
+            'id': self.id,
+            'escolaNome': self.escola_nome,
+            'posicao': self.posicao,
+            'pontuacaoTotal': self.pontuacao_total,
+            'estandartesOuro': self.estandartes_ouro,
+            'divisao': div,
+            'divisaoNome': 'Grupo Especial' if div == 'grupo_especial' else 'Grupo de Acesso',
+            'criadoEm': self.criado_em.isoformat() if self.criado_em else None,
+        }
+
+
+
+class JogadorTrocaConcluida(db.Model):
+    __tablename__ = 'jogador_trocas_concluidas'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    jogador_id = db.Column(db.Integer, db.ForeignKey('jogadores.id'), nullable=False, index=True)
+    troca_id = db.Column(db.String(60), nullable=False)
+    concluida_em = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'trocaId': self.troca_id,
+            'concluidaEm': self.concluida_em.isoformat() if self.concluida_em else None,
+        }

@@ -52,8 +52,8 @@ class TestModels(unittest.TestCase):
     def test_carta_escola_creation_and_constraints(self):
         escola = CartaEscola(
             nomeCarta='Estação Primeira de Mangueira',
-            estilo='clássico',
-            estilo2='irreverente e pomposo',
+            estilo=1,
+            estilo2=0,
             raridade='lendária',
         )
         db.session.add(escola)
@@ -62,16 +62,16 @@ class TestModels(unittest.TestCase):
         self.assertEqual(escola.to_dict(), {
             'id': escola.id,
             'nomeCarta': 'Estação Primeira de Mangueira',
-            'estilo': 'clássico',
-            'estilo2': 'irreverente e pomposo',
+            'estilo': 1,
+            'estilo2': 0,
             'raridade': 'lendária',
         })
 
-        # Testa violação de CheckConstraint em estilo
+        # Testa violação de CheckConstraint em estilo (fora de -2..2)
         escola_invalida = CartaEscola(
             nomeCarta='Escola Inválida',
-            estilo='futurista',
-            estilo2='pomposo',
+            estilo=3,
+            estilo2=1,
         )
         db.session.add(escola_invalida)
         with self.assertRaises(IntegrityError):
@@ -79,17 +79,17 @@ class TestModels(unittest.TestCase):
         db.session.rollback()
 
     def test_carta_carnavalesco_and_many_to_many_escolas(self):
-        mangueira = CartaEscola(nomeCarta='Mangueira', estilo='clássico', estilo2='pomposo')
-        viradouro = CartaEscola(nomeCarta='Viradouro', estilo='moderno', estilo2='pomposo')
+        mangueira = CartaEscola(nomeCarta='Mangueira', estilo=1, estilo2=1)
+        viradouro = CartaEscola(nomeCarta='Viradouro', estilo=-1, estilo2=1)
         db.session.add_all([mangueira, viradouro])
         db.session.commit()
 
         carnavalesco = CartaCarnavalesco(
             nome='Leandro Vieira',
             Geral=84,
-            estilo='clássico',
-            estilo2='pomposo',
-            estilo3='fantasioso',
+            estilo=1,
+            estilo2=1,
+            estilo3=1,
             escolas=[mangueira, viradouro],
         )
         db.session.add(carnavalesco)
@@ -98,42 +98,42 @@ class TestModels(unittest.TestCase):
         d = carnavalesco.to_dict()
         self.assertEqual(d['nome'], 'Leandro Vieira')
         self.assertEqual(d['Geral'], 84)
-        self.assertEqual(d['estilo'], 'clássico')
-        self.assertEqual(d['estilo2'], 'pomposo')
-        self.assertEqual(d['estilo3'], 'fantasioso')
+        self.assertEqual(d['estilo'], 1)
+        self.assertEqual(d['estilo2'], 1)
+        self.assertEqual(d['estilo3'], 1)
         self.assertEqual(set(d['escolas']), {'Mangueira', 'Viradouro'})
 
     def test_carta_enredo_and_samba_to_dict_and_constraints(self):
         enredo = CartaEnredo(
             nome='História pra Ninar Gente Grande',
-            estilo='moderno',
-            estilo2='objetivo',
+            estilo=-1,
+            estilo2=-1,
             escola='Estação Primeira de Mangueira',
         )
         samba = CartaSamba(
             nome='Brasil com Z é pra Cabra da Peste',
-            estilo='oba-oba',
+            estilo=-1,
             escola='Estação Primeira de Mangueira',
         )
         db.session.add_all([enredo, samba])
         db.session.commit()
 
         self.assertEqual(enredo.to_dict()['nome'], 'História pra Ninar Gente Grande')
-        self.assertEqual(enredo.to_dict()['estilo2'], 'objetivo')
-        self.assertEqual(samba.to_dict()['estilo'], 'oba-oba')
+        self.assertEqual(enredo.to_dict()['estilo2'], -1)
+        self.assertEqual(samba.to_dict()['estilo'], -1)
 
-        samba_invalido = CartaSamba(nome='Samba Inválido', estilo='rock', escola='Mangueira')
+        samba_invalido = CartaSamba(nome='Samba Inválido', estilo=-3, escola='Mangueira')
         db.session.add(samba_invalido)
         with self.assertRaises(IntegrityError):
             db.session.commit()
         db.session.rollback()
 
     def test_demais_profissionais_models_and_relationships(self):
-        escola = CartaEscola(nomeCarta='Portela', estilo='clássico', estilo2='pomposo')
+        escola = CartaEscola(nomeCarta='Portela', estilo=1, estilo2=1)
         db.session.add(escola)
         db.session.commit()
 
-        interprete = CartaInterprete(nome='Gilsinho', Geral=85, estilo='oba-oba', raridade='ouro', escolas=[escola])
+        interprete = CartaInterprete(nome='Gilsinho', Geral=85, estilo=-1, raridade='ouro', escolas=[escola])
         coreografo = CartaCoreografo(nome='Patrick Carvalho', Geral=81, raridade='prata', escolas=[escola])
         mestre = CartaMestreBateria(nome='Mestre Nilo Sérgio', Geral=86, raridade='ouro', escolas=[escola])
         diretor = CartaDiretorCarnaval(nome='Junior Schall', Geral=83, raridade='bronze', escolas=[escola])

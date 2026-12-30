@@ -52,7 +52,7 @@ class TestServices(unittest.TestCase):
             'Vila Isabel', 'Mocidade', 'União da Ilha', 'Tuiuti',
         ]
         for nome in nomes_escolas:
-            e = CartaEscola(nomeCarta=nome, estilo='clássico', estilo2='pomposo')
+            e = CartaEscola(nomeCarta=nome, estilo=1, estilo2=1)
             escolas.append(e)
         db.session.add_all(escolas)
         db.session.commit()
@@ -61,20 +61,20 @@ class TestServices(unittest.TestCase):
             rar = 'especial' if i == 0 else ('ouro' if i == 1 else 'prata')
             db.session.add(CartaCarnavalesco(
                 nome=f'Carnavalesco {i}', Geral=80 + i,
-                estilo='clássico', estilo2='pomposo', estilo3='fantasioso',
+                estilo=1, estilo2=1, estilo3=1,
                 raridade=rar,
                 escolas=[escolas[i]],
             ))
             db.session.add(CartaEnredo(
-                nome=f'Enredo {i}', estilo='clássico', estilo2='fantasioso',
+                nome=f'Enredo {i}', estilo=1, estilo2=1,
                 escola=escolas[i].nomeCarta, raridade=rar,
             ))
             db.session.add(CartaSamba(
-                nome=f'Samba {i}', estilo='lírico',
+                nome=f'Samba {i}', estilo=1,
                 escola=escolas[i].nomeCarta, raridade=rar,
             ))
             db.session.add(CartaInterprete(
-                nome=f'Interprete {i}', Geral=80 + i, estilo='lírico',
+                nome=f'Interprete {i}', Geral=80 + i, estilo=1,
                 raridade=rar, escolas=[escolas[i]],
             ))
             db.session.add(CartaCoreografo(

@@ -44,16 +44,16 @@ class TestRoutes(unittest.TestCase):
         self.ctx.pop()
 
     def _seed_minimal_cards(self):
-        e1 = CartaEscola(nomeCarta='Mangueira', estilo='clássico', estilo2='pomposo')
-        e2 = CartaEscola(nomeCarta='Portela', estilo='clássico', estilo2='pomposo')
+        e1 = CartaEscola(nomeCarta='Mangueira', estilo=1, estilo2=1)
+        e2 = CartaEscola(nomeCarta='Portela', estilo=1, estilo2=1)
         db.session.add_all([e1, e2])
         db.session.commit()
 
         db.session.add_all([
-            CartaCarnavalesco(nome='Leandro Vieira', Geral=84, estilo='clássico', estilo2='pomposo', estilo3='fantasioso', escolas=[e1]),
-            CartaEnredo(nome='Enredo Mangueira', estilo='clássico', estilo2='fantasioso', escola='Mangueira'),
-            CartaSamba(nome='Samba Mangueira', estilo='lírico', escola='Mangueira'),
-            CartaInterprete(nome='Dowglas Diniz', Geral=82, estilo='lírico', escolas=[e1]),
+            CartaCarnavalesco(nome='Leandro Vieira', Geral=84, estilo=1, estilo2=1, estilo3=1, escolas=[e1]),
+            CartaEnredo(nome='Enredo Mangueira', estilo=1, estilo2=1, escola='Mangueira'),
+            CartaSamba(nome='Samba Mangueira', estilo=1, escola='Mangueira'),
+            CartaInterprete(nome='Dowglas Diniz', Geral=82, estilo=1, escolas=[e1]),
             CartaCoreografo(nome='Rodrigo Negri', Geral=83, escolas=[e1]),
             CartaMestreBateria(nome='Mestre Taranta', Geral=81, escolas=[e1]),
             CartaDiretorCarnaval(nome='Dudu Azevedo', Geral=82, escolas=[e1]),
@@ -151,14 +151,14 @@ class TestRoutes(unittest.TestCase):
                     'geral': 83,
                     'escolas': ['Mangueira'],
                 },
-                'samba': {'uid': 'samba_1', 'tipo': 'samba', 'nome': 'Samba', 'estilo': 'lírico'},
+                'samba': {'uid': 'samba_1', 'tipo': 'samba', 'nome': 'Samba', 'estilo': 1},
                 'interprete': {
                     'uid': 'int_1',
                     'tipo': 'interprete',
                     'tipoLabel': 'Intérprete',
                     'nome': 'Intérprete',
                     'geral': 82,
-                    'estilo': 'oba-oba',
+                    'estilo': -1,
                     'escolas': [],
                 },
             }
