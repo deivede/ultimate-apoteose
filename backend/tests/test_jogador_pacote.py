@@ -421,6 +421,49 @@ class TestJogadorEPacoteInicial(unittest.TestCase):
         self.assertFalse(r4['rebaixadoAcesso'])
         self.assertEqual(r4['resumoConquistas']['divisao'], 'grupo_especial')
 
+    def test_reset_progresso_jogador_limpa_cartas_e_historico_e_recria_pacote_inicial(self):
+        r_reg = self.client.post(
+            '/api/auth/register',
+            json={'username': 'resetavel', 'password': '1234', 'nomeExibicao': 'Teste Reset'},
+        )
+        jogador_id = r_reg.get_json()['jogador']['id']
+
+        # Abre pacote inicial (ganha 19 cartas) e registra conquista no histórico
+        r_open = self.client.post(f'/api/jogador/{jogador_id}/pacotes/abrir-inicial')
+        self.assertEqual(r_open.status_code, 200)
+        self.assertEqual(r_open.get_json()['totalCartas'], 19)
+
+        r_conq = self.client.post(
+            f'/api/jogador/{jogador_id}/conquistas',
+            json={'escolaNome': 'Portela', 'posicao': 1, 'pontuacaoTotal': 399.5, 'estandartesOuro': 2},
+        )
+        self.assertEqual(r_conq.status_code, 201)
+        self.assertEqual(r_conq.get_json()['resumoConquistas']['totalDesfiles'], 1)
+        self.assertEqual(r_conq.get_json()['resumoConquistas']['divisao'], 'grupo_especial')
+
+        # Executa o reset
+        r_reset = self.client.post(f'/api/jogador/{jogador_id}/reset')
+        self.assertEqual(r_reset.status_code, 200)
+        reset_data = r_reset.get_json()
+
+        self.assertEqual(reset_data['totalCartas'], 0)
+        self.assertEqual(reset_data['cartas'], [])
+        self.assertEqual(reset_data['conquistas'], [])
+        self.assertEqual(reset_data['resumoConquistas']['totalDesfiles'], 0)
+        self.assertEqual(reset_data['resumoConquistas']['titulos'], 0)
+        self.assertIsNone(reset_data['resumoConquistas']['melhorPosicao'])
+        self.assertEqual(reset_data['resumoConquistas']['totalEstandartesOuro'], 0)
+        self.assertEqual(reset_data['resumoConquistas']['divisao'], 'grupo_acesso')
+        self.assertFalse(reset_data['jogador']['pacoteInicialAberto'])
+        self.assertEqual(reset_data['pacotesPendentes'], 1)
+        self.assertEqual(len(reset_data['pacotes']), 1)
+        self.assertEqual(reset_data['pacotes'][0]['tipoPacote'], 'inicial')
+        self.assertFalse(reset_data['pacotes'][0]['aberto'])
+
+        # Jogador inexistente retorna 404
+        r_404 = self.client.post('/api/jogador/999999/reset')
+        self.assertEqual(r_404.status_code, 404)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -4,7 +4,13 @@ Gestão do Depósito de Cartas do jogador, sorteio/abertura de pacotes
 """
 import random
 from datetime import datetime, timezone
-from models import db, JogadorCarta, JogadorPacote, JogadorConquista
+from models import (
+    db,
+    JogadorCarta,
+    JogadorPacote,
+    JogadorConquista,
+    JogadorTrocaConcluida,
+)
 from services.cartas_config import (
     TIPOS_CARTAS_CONFIG,
     obter_catalogo_cartas,
@@ -486,3 +492,19 @@ def obter_deposito_jogador(jogador):
         },
         'slots': obter_slots_metadata(),
     }
+
+
+def resetar_progresso_jogador(jogador):
+    """
+    Reseta completamente as cartas, pacotes, histórico de desfiles (conquistas)
+    e trocas concluídas do jogador, disponibilizando um novo Pacote Inicial.
+    """
+    JogadorCarta.query.filter_by(jogador_id=jogador.id).delete(synchronize_session=False)
+    JogadorConquista.query.filter_by(jogador_id=jogador.id).delete(synchronize_session=False)
+    JogadorPacote.query.filter_by(jogador_id=jogador.id).delete(synchronize_session=False)
+    JogadorTrocaConcluida.query.filter_by(jogador_id=jogador.id).delete(synchronize_session=False)
+
+    jogador.pacote_inicial_aberto = False
+    db.session.flush()
+    criar_pacote_inicial_para_jogador(jogador)
+    db.session.commit()

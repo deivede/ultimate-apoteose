@@ -12,6 +12,7 @@ from services.pacote_service import (
     calcular_divisao_atual_jogador,
     consumir_cartas_desfile,
     consumir_carta_troca,
+    resetar_progresso_jogador,
 )
 from services.troca_service import listar_trocas_dme, executar_troca_dme
 
@@ -191,3 +192,13 @@ def executar_troca_dme_api(jogador, troca_id):
     except RuntimeError as err:
         return jsonify({'error': str(err)}), 500
     return _resposta_deposito(jogador, **resultado_troca, trocas=listar_trocas_dme(jogador))
+
+
+@jogador_bp.route('/api/jogador/<int:jogador_id>/reset', methods=['POST'])
+@_com_jogador
+def resetar_jogador_api(jogador):
+    resetar_progresso_jogador(jogador)
+    return _resposta_deposito(
+        jogador,
+        message='Cartas e histórico resetados com sucesso! Um novo Pacote Inicial está disponível.',
+    )

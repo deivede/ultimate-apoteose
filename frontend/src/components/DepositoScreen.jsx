@@ -31,12 +31,15 @@ export default function DepositoScreen({
   onOpenPack,
   onStartPlaying,
   onOpenTrocas,
+  onResetAccount,
+  resettingAccount = false,
   onLogout,
   openingPackId
 }) {
   const [selectedType, setSelectedType] = useState('todas');
   const [selectedRarity, setSelectedRarity] = useState('todas');
   const [lastOpenedInfo, setLastOpenedInfo] = useState(null);
+  const [confirmingReset, setConfirmingReset] = useState(false);
 
   const jogador = depositoData?.jogador;
   const cartas = depositoData?.cartas || [];
@@ -74,6 +77,17 @@ export default function DepositoScreen({
     const abertas = await onOpenPack(pacote);
     if (Array.isArray(abertas) && abertas.length > 0) {
       setLastOpenedInfo({ titulo: pacote.titulo, cartas: abertas });
+    }
+  };
+
+  const handleConfirmReset = async () => {
+    if (!onResetAccount) return;
+    const ok = await onResetAccount();
+    if (ok) {
+      setLastOpenedInfo(null);
+      setSelectedType('todas');
+      setSelectedRarity('todas');
+      setConfirmingReset(false);
     }
   };
 
@@ -117,6 +131,38 @@ export default function DepositoScreen({
               🎭 Jogar com Minhas Cartas ({cartas.length})
             </button>
           )}
+          {onResetAccount &&
+            (confirmingReset ? (
+              <div className="reset-confirm-group" role="group" aria-label="Confirmar reset">
+                <span className="reset-confirm-label">Resetar tudo?</span>
+                <button
+                  type="button"
+                  className="btn-action btn-reset-confirm"
+                  onClick={handleConfirmReset}
+                  disabled={resettingAccount}
+                >
+                  {resettingAccount ? '⏳ Resetando...' : 'Confirmar'}
+                </button>
+                <button
+                  type="button"
+                  className="btn-action btn-reset-cancel"
+                  onClick={() => setConfirmingReset(false)}
+                  disabled={resettingAccount}
+                >
+                  Cancelar
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn-action btn-reset-account"
+                onClick={() => setConfirmingReset(true)}
+                disabled={resettingAccount}
+                title="Resetar todas as cartas e histórico de desfiles"
+              >
+                ♻️ Resetar
+              </button>
+            ))}
           <button
             type="button"
             className="btn-action btn-clear-deck"

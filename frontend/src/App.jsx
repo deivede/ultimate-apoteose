@@ -61,6 +61,7 @@ export default function App() {
   const [trocasDme, setTrocasDme] = useState([]);
   const [loadingTrocas, setLoadingTrocas] = useState(false);
   const [submittingTroca, setSubmittingTroca] = useState(false);
+  const [resettingAccount, setResettingAccount] = useState(false);
 
   const [inventory, setInventory] = useState([]);
   const [slotsConfig, setSlotsConfig] = useState(DEFAULT_SLOTS);
@@ -255,6 +256,31 @@ export default function App() {
     setIsApuracaoOpen(false);
     setScreen('login');
   }, []);
+
+  const handleResetAccount = useCallback(async () => {
+    if (!jogadorId) return false;
+    setResettingAccount(true);
+    try {
+      const { ok, data } = await postJson(`/api/jogador/${jogadorId}/reset`);
+      if (!ok) {
+        showToast(data.error || 'Não foi possível resetar suas cartas e histórico.', 'error');
+        return false;
+      }
+      setDepositoData(data);
+      setInventory(data.cartas || []);
+      setDeck(createEmptyDeck());
+      setTrocasDme([]);
+      setUltimoPacoteGanho(null);
+      setIsApuracaoOpen(false);
+      showToast('♻️ Cartas e histórico resetados! Abra seu novo Pacote Inicial.', 'success');
+      return true;
+    } catch {
+      showToast('Erro de conexão ao resetar suas cartas e histórico.', 'error');
+      return false;
+    } finally {
+      setResettingAccount(false);
+    }
+  }, [jogadorId, showToast]);
 
   const handleDesfileStarted = useCallback(
     async (deckUsado) => {
@@ -458,6 +484,8 @@ export default function App() {
           onOpenPack={handleOpenPack}
           onStartPlaying={handleStartPlaying}
           onOpenTrocas={handleOpenTrocas}
+          onResetAccount={handleResetAccount}
+          resettingAccount={resettingAccount}
           onLogout={handleLogout}
           openingPackId={openingPackId}
         />

@@ -62,6 +62,7 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
         onOpenPack={() => {}}
         onStartPlaying={() => {}}
         onOpenTrocas={() => {}}
+        onResetAccount={() => {}}
         onLogout={() => {}}
         openingPackId={null}
       />
@@ -70,6 +71,7 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
     expect(html).toContain('Mestre Novato');
     expect(html).toContain('Grupo de Acesso');
     expect(html).toContain('PACOTE INICIAL NO DEPÓSITO');
+    expect(html).toContain('Resetar');
     expect(html).toContain('Abrir Pacote Inicial do Carnavalesco');
     expect(html).toContain('7 Bronzes');
     expect(html).toContain('7 Pratas');

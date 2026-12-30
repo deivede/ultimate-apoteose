@@ -4831,6 +4831,54 @@
   border: 1px solid #fca5a5;
 }
 
+.btn-reset-account {
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fdba74;
+}
+
+.btn-reset-account:hover {
+  background: #ffedd5;
+  border-color: #f97316;
+}
+
+.reset-confirm-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+}
+
+.reset-confirm-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #991b1b;
+  white-space: nowrap;
+}
+
+.btn-reset-confirm {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #b91c1c;
+}
+
+.btn-reset-confirm:hover {
+  background: #b91c1c;
+}
+
+.btn-reset-cancel {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.btn-reset-cancel:hover {
+  background: #f1f5f9;
+}
+
 .btn-gallery-escolas:hover {
   background: #fee2e2;
   border-color: #f87171;
