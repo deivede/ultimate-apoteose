@@ -31,6 +31,7 @@ const SCHOOL_SLUG_RULES = [
   [['estacio'], 'estacio'],
   [['imperio serrano'], 'imperio-serrano'],
   [['sao clemente'], 'sao-clemente'],
+  [['unidos de padre miguel'], 'unidos-de-padre-miguel'],
   [['caprichosos'], 'caprichosos']
 ];
 
@@ -48,7 +49,12 @@ const CREST_PARTS = {
   tuiuti: ['tui-crown', 'tui-lyre-outer', 'tui-lyre-inner', 'tui-lyre-strings', 'tui-lyre-base'],
   'porto-da-pedra': ['pdp-ear-l', 'pdp-ear-r', 'pdp-tiger-head', 'pdp-stripe-l', 'pdp-stripe-r', 'pdp-eye-l', 'pdp-eye-r', 'pdp-muzzle'],
   'uniao-da-ilha': ['ilha-sun', 'ilha-seahorse', 'ilha-wave-1', 'ilha-wave-2'],
-  'uniao-de-marica': ['mar-sun', 'mar-star', 'mar-wave-1', 'mar-wave-2']
+  'uniao-de-marica': ['mar-sun', 'mar-star', 'mar-wave-1', 'mar-wave-2'],
+  'imperio-serrano': ['impser-cross', 'impser-dome', 'impser-arch-l', 'impser-arch-r', 'impser-arch-c', 'impser-band'],
+  'sao-clemente': ['sc-pandeiro-rim', 'sc-urca', 'sc-pao-acucar', 'sc-cable', 'sc-bay'],
+  estacio: ['est-star', 'est-mane', 'est-ear-l', 'est-ear-r', 'est-face', 'est-eye-l', 'est-eye-r', 'est-muzzle'],
+  'unidos-de-padre-miguel': ['upm-horn-l', 'upm-horn-r', 'upm-ear-l', 'upm-ear-r', 'upm-head', 'upm-eye-l', 'upm-eye-r', 'upm-snout', 'upm-ring'],
+  caprichosos: ['cap-shield', 'cap-snake-l', 'cap-snake-r', 'cap-head-l', 'cap-head-r', 'cap-tail']
 };
 
 /**
@@ -64,6 +70,15 @@ export function getSchoolSlug(nome = '') {
     keywords.some((kw) => norm.includes(kw))
   );
   return match ? match[1] : 'default-escola';
+}
+
+/**
+ * Retorna true se a escola possui imagem oficial ou escudo em CSS personalizado
+ * (isto é, não cai no fallback genérico art-default-crest).
+ */
+export function hasSchoolCrest(nome = '') {
+  const slug = getSchoolSlug(nome);
+  return Boolean(SCHOOL_CUSTOM_IMAGES[slug] || CREST_PARTS[slug]);
 }
 
 /**

@@ -982,6 +982,603 @@
   border-radius: 60% 40% 0 0;
 }
 
+/* ==========================================================================
+   15. IMPÉRIO SERRANO (Verde e Branco - Coroa Imperial Brasileira)
+   ========================================================================== */
+.crest-imperio-serrano .crest-rays {
+  background: repeating-conic-gradient(from -15deg, #15803d 0deg 30deg, #ffffff 30deg 60deg);
+}
+
+.crest-imperio-serrano .crest-core {
+  background: radial-gradient(circle, #16a34a 0%, #14532d 100%);
+  box-shadow: 0 0 0 2px #facc15, 0 0 0 3.5px #ffffff;
+}
+
+.art-imperio-serrano {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-imperio-serrano .impser-cross {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  background: #facc15;
+  border: 1px solid #92400e;
+  border-radius: 50%;
+  z-index: 4;
+}
+
+.art-imperio-serrano .impser-cross::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  transform: translateX(-50%);
+  width: 2.5px;
+  height: 7px;
+  background: #fde047;
+  border-radius: 1px;
+}
+
+.art-imperio-serrano .impser-cross::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 2.5px;
+  background: #fde047;
+  border-radius: 1px;
+}
+
+.art-imperio-serrano .impser-dome {
+  position: absolute;
+  left: 7px;
+  top: 12px;
+  width: 30px;
+  height: 18px;
+  background: radial-gradient(circle at 50% 35%, #22c55e 0%, #14532d 85%);
+  border: 2px solid #facc15;
+  border-radius: 50% 50% 25% 25% / 75% 75% 25% 25%;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.25);
+  z-index: 1;
+}
+
+.art-imperio-serrano .impser-arch-l,
+.art-imperio-serrano .impser-arch-r {
+  position: absolute;
+  top: 10px;
+  width: 14px;
+  height: 20px;
+  border: 2.5px solid #facc15;
+  border-radius: 50%;
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+.art-imperio-serrano .impser-arch-l {
+  left: 8px;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  transform: rotate(-16deg);
+}
+
+.art-imperio-serrano .impser-arch-r {
+  right: 8px;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  transform: rotate(16deg);
+}
+
+.art-imperio-serrano .impser-arch-c {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 20px;
+  background: linear-gradient(180deg, #fef08a 0%, #d97706 100%);
+  border-radius: 2px;
+  z-index: 3;
+}
+
+.art-imperio-serrano .impser-band {
+  position: absolute;
+  left: 6px;
+  top: 27px;
+  width: 32px;
+  height: 9px;
+  background: linear-gradient(180deg, #fde047 0%, #ca8a04 100%);
+  border: 1.5px solid #92400e;
+  border-radius: 3px 3px 5px 5px;
+  box-sizing: border-box;
+  z-index: 4;
+}
+
+.art-imperio-serrano .impser-band::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #dc2626;
+  transform: translate(-50%, -50%);
+  box-shadow: -8px 0 0 #15803d, 8px 0 0 #15803d;
+}
+
+/* ==========================================================================
+   16. SÃO CLEMENTE (Preto e Amarelo - Pandeiro, Pão de Açúcar e Enseada)
+   ========================================================================== */
+.crest-sao-clemente .crest-rays {
+  background: repeating-conic-gradient(from -9deg, #111827 0deg 18deg, #facc15 18deg 36deg);
+}
+
+.crest-sao-clemente .crest-core {
+  background: radial-gradient(circle, #fef08a 0%, #facc15 100%);
+  box-shadow: 0 0 0 2.5px #111827, 0 0 0 4px #facc15;
+  overflow: hidden;
+}
+
+.art-sao-clemente {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-sao-clemente .sc-pandeiro-rim {
+  position: absolute;
+  inset: 2px;
+  border: 2px dashed #111827;
+  border-radius: 50%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.art-sao-clemente .sc-urca {
+  position: absolute;
+  left: 4px;
+  bottom: 10px;
+  width: 18px;
+  height: 14px;
+  background: #111827;
+  border-radius: 60% 45% 0 0;
+  z-index: 2;
+}
+
+.art-sao-clemente .sc-pao-acucar {
+  position: absolute;
+  right: 5px;
+  bottom: 10px;
+  width: 17px;
+  height: 24px;
+  background: #111827;
+  border-radius: 52% 48% 10% 10% / 78% 72% 10% 10%;
+  z-index: 2;
+}
+
+.art-sao-clemente .sc-cable {
+  position: absolute;
+  left: 13px;
+  top: 15px;
+  width: 17px;
+  height: 1.5px;
+  background: #111827;
+  transform: rotate(-22deg);
+  z-index: 3;
+}
+
+.art-sao-clemente .sc-cable::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: -1.5px;
+  width: 4px;
+  height: 3.5px;
+  background: #facc15;
+  border: 1px solid #111827;
+  border-radius: 1px;
+}
+
+.art-sao-clemente .sc-bay {
+  position: absolute;
+  left: -4px;
+  bottom: -2px;
+  width: 52px;
+  height: 14px;
+  background: #111827;
+  border-top: 2px solid #fef08a;
+  border-radius: 50% 50% 0 0 / 35% 35% 0 0;
+  z-index: 3;
+}
+
+.art-sao-clemente .sc-bay::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 4px;
+  width: 18px;
+  height: 1.5px;
+  background: #facc15;
+  border-radius: 2px;
+  box-shadow: 12px 3px 0 #facc15;
+}
+
+/* ==========================================================================
+   17. ESTÁCIO DE SÁ (Vermelho, Branco e Ouro - O Leão do Estácio + Estrela)
+   ========================================================================== */
+.crest-estacio .crest-rays {
+  background: repeating-conic-gradient(from -7.5deg, #dc2626 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-estacio .crest-core {
+  background: radial-gradient(circle, #ffffff 45%, #fee2e2 100%);
+  box-shadow: 0 0 0 2.5px #dc2626, 0 0 0 4px #facc15;
+}
+
+.art-estacio {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-estacio .est-star {
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
+  background: #facc15;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  z-index: 5;
+}
+
+.art-estacio .est-mane {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 33px;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  clip-path: polygon(
+    50% 0%, 64% 12%, 82% 8%, 85% 26%, 100% 36%, 91% 54%,
+    96% 74%, 78% 82%, 68% 98%, 50% 90%, 32% 98%, 22% 82%,
+    4% 74%, 9% 54%, 0% 36%, 15% 26%, 18% 8%, 36% 12%
+  );
+  z-index: 1;
+}
+
+.art-estacio .est-ear-l,
+.art-estacio .est-ear-r {
+  position: absolute;
+  top: 12px;
+  width: 8px;
+  height: 8px;
+  background: #f59e0b;
+  border: 1.5px solid #7f1d1d;
+  border-radius: 50%;
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+.art-estacio .est-ear-l { left: 10px; }
+.art-estacio .est-ear-r { right: 10px; }
+
+.art-estacio .est-face {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 21px;
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 85%);
+  border: 1.5px solid #7f1d1d;
+  border-radius: 48% 48% 44% 44%;
+  z-index: 3;
+  box-sizing: border-box;
+}
+
+.art-estacio .est-eye-l,
+.art-estacio .est-eye-r {
+  position: absolute;
+  top: 20px;
+  width: 3.5px;
+  height: 3.5px;
+  background: #450a0a;
+  border-radius: 50%;
+  z-index: 4;
+}
+
+.art-estacio .est-eye-l { left: 16px; }
+.art-estacio .est-eye-r { right: 16px; }
+
+.art-estacio .est-muzzle {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 8px;
+  background: #fef3c7;
+  border-radius: 50%;
+  z-index: 4;
+}
+
+.art-estacio .est-muzzle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 4px;
+  background: #450a0a;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* ==========================================================================
+   18. UNIDOS DE PADRE MIGUEL (Vermelho e Branco - Boi Vermelho da Vila Vintém)
+   ========================================================================== */
+.crest-unidos-de-padre-miguel .crest-rays {
+  background: repeating-conic-gradient(from 0deg, #b91c1c 0deg 15deg, #ffffff 15deg 30deg);
+}
+
+.crest-unidos-de-padre-miguel .crest-core {
+  background: #ffffff;
+  box-shadow: 0 0 0 2.5px #b91c1c, 0 0 0 4px #facc15;
+}
+
+.art-unidos-de-padre-miguel {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-unidos-de-padre-miguel .upm-horn-l,
+.art-unidos-de-padre-miguel .upm-horn-r {
+  position: absolute;
+  top: 4px;
+  width: 13px;
+  height: 15px;
+  background: linear-gradient(180deg, #fef9c3 0%, #e7e5e4 100%);
+  border: 1.5px solid #450a0a;
+  z-index: 1;
+  box-sizing: border-box;
+}
+
+.art-unidos-de-padre-miguel .upm-horn-l {
+  left: 3px;
+  border-radius: 90% 10% 70% 10%;
+  transform: rotate(-28deg);
+  clip-path: polygon(0% 15%, 55% 0%, 100% 100%, 40% 90%, 0% 45%);
+}
+
+.art-unidos-de-padre-miguel .upm-horn-r {
+  right: 3px;
+  border-radius: 10% 90% 10% 70%;
+  transform: rotate(28deg);
+  clip-path: polygon(45% 0%, 100% 15%, 100% 45%, 60% 90%, 0% 100%);
+}
+
+.art-unidos-de-padre-miguel .upm-ear-l,
+.art-unidos-de-padre-miguel .upm-ear-r {
+  position: absolute;
+  top: 15px;
+  width: 9px;
+  height: 6px;
+  background: #991b1b;
+  border: 1px solid #450a0a;
+  border-radius: 50%;
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+.art-unidos-de-padre-miguel .upm-ear-l {
+  left: 4px;
+  transform: rotate(18deg);
+}
+
+.art-unidos-de-padre-miguel .upm-ear-r {
+  right: 4px;
+  transform: rotate(-18deg);
+}
+
+.art-unidos-de-padre-miguel .upm-head {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 23px;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border: 1.5px solid #450a0a;
+  clip-path: polygon(10% 0%, 90% 0%, 100% 38%, 74% 100%, 26% 100%, 0% 38%);
+  z-index: 3;
+  box-sizing: border-box;
+}
+
+.art-unidos-de-padre-miguel .upm-eye-l,
+.art-unidos-de-padre-miguel .upm-eye-r {
+  position: absolute;
+  top: 18px;
+  width: 4.5px;
+  height: 3px;
+  background: #fef08a;
+  border: 1px solid #450a0a;
+  border-radius: 50%;
+  z-index: 4;
+}
+
+.art-unidos-de-padre-miguel .upm-eye-l {
+  left: 14px;
+  transform: rotate(14deg);
+}
+
+.art-unidos-de-padre-miguel .upm-eye-r {
+  right: 14px;
+  transform: rotate(-14deg);
+}
+
+.art-unidos-de-padre-miguel .upm-snout {
+  position: absolute;
+  left: 50%;
+  top: 25px;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 9px;
+  background: #450a0a;
+  border-radius: 40% 40% 50% 50%;
+  z-index: 4;
+}
+
+.art-unidos-de-padre-miguel .upm-snout::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 2.5px;
+  width: 2.5px;
+  height: 3px;
+  border-radius: 50%;
+  background: #991b1b;
+  box-shadow: 5.5px 0 0 #991b1b;
+}
+
+.art-unidos-de-padre-miguel .upm-ring {
+  position: absolute;
+  left: 50%;
+  top: 31px;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
+  border: 2px solid #facc15;
+  border-radius: 50%;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  z-index: 5;
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   19. CAPRICHOSOS DE PILARES (Azul-Royal, Turquesa e Branco - Duas Serpentes)
+   ========================================================================== */
+.crest-caprichosos .crest-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    #1d4ed8 0deg 12deg,
+    #ffffff 12deg 24deg,
+    #06b6d4 24deg 36deg
+  );
+}
+
+.crest-caprichosos .crest-core {
+  background: radial-gradient(circle, #ffffff 45%, #e0f2fe 100%);
+  box-shadow: 0 0 0 2px #1d4ed8, 0 0 0 3.5px #06b6d4;
+}
+
+.art-caprichosos {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+.art-caprichosos .cap-shield {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 22px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #1d4ed8 50%, #06b6d4 50%, #06b6d4 100%);
+  border: 1.5px solid #ffffff;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 62%, 50% 100%, 0% 62%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+
+.art-caprichosos .cap-snake-l,
+.art-caprichosos .cap-snake-r {
+  position: absolute;
+  top: 8px;
+  width: 16px;
+  height: 28px;
+  border: 4px solid #1d4ed8;
+  border-radius: 50%;
+  box-sizing: border-box;
+  z-index: 3;
+}
+
+.art-caprichosos .cap-snake-l {
+  left: 4px;
+  border-right-color: transparent;
+  border-top-color: #06b6d4;
+  transform: rotate(-10deg);
+}
+
+.art-caprichosos .cap-snake-r {
+  right: 4px;
+  border-left-color: transparent;
+  border-top-color: #06b6d4;
+  transform: rotate(10deg);
+}
+
+.art-caprichosos .cap-head-l,
+.art-caprichosos .cap-head-r {
+  position: absolute;
+  top: 6px;
+  width: 8px;
+  height: 6px;
+  background: #0e7490;
+  border: 1px solid #1e3a8a;
+  border-radius: 50% 50% 35% 35%;
+  z-index: 4;
+  box-sizing: border-box;
+}
+
+.art-caprichosos .cap-head-l {
+  left: 11px;
+  transform: rotate(18deg);
+}
+
+.art-caprichosos .cap-head-r {
+  right: 11px;
+  transform: rotate(-18deg);
+}
+
+.art-caprichosos .cap-head-l::after,
+.art-caprichosos .cap-head-r::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #facc15;
+}
+
+.art-caprichosos .cap-head-l::after { right: 1px; }
+.art-caprichosos .cap-head-r::after { left: 1px; }
+
+.art-caprichosos .cap-tail {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 6px;
+  background: linear-gradient(90deg, #1d4ed8 0%, #06b6d4 50%, #1d4ed8 100%);
+  border-radius: 999px;
+  border: 1px solid #ffffff;
+  z-index: 4;
+}
+
 /* Fallback Clássico em CSS */
 .crest-default-escola .crest-rays {
   background: repeating-conic-gradient(from 0deg, #1e3a8a 0deg 15deg, #facc15 15deg 30deg);

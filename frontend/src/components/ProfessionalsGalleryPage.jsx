@@ -1,9 +1,40 @@
 import React, { useMemo } from 'react';
 import CardItem from './CardItem';
 import { hasCustomAvatarPictogram } from './ProfessionalAvatarPictogram';
+import { hasSchoolCrest } from './SchoolLogoCSS';
 import catalogoFallback from '../data/catalogoFallback.json';
 
 export const GALLERIES_CONFIG = {
+  escolas: {
+    key: 'escolas',
+    catalogTipo: 'escola',
+    title: '🏛️ Galeria Provisória — Escolas',
+    pluralLabel: 'escolas',
+    buttonLabel: '🏛️ Galeria Escolas',
+    buttonClass: 'btn-gallery-escolas',
+    buttonTitle: 'Abrir página provisória com todas as cartas de Escolas',
+    visualKind: 'crest'
+  },
+  enredos: {
+    key: 'enredos',
+    catalogTipo: 'enredo',
+    title: '📖 Galeria Provisória — Enredos',
+    pluralLabel: 'enredos',
+    buttonLabel: '📖 Galeria Enredos',
+    buttonClass: 'btn-gallery-enredos',
+    buttonTitle: 'Abrir página provisória com todas as cartas de Enredos',
+    visualKind: 'crest'
+  },
+  sambas: {
+    key: 'sambas',
+    catalogTipo: 'samba',
+    title: '🎵 Galeria Provisória — Samba-Enredo',
+    pluralLabel: 'samba-enredo',
+    buttonLabel: '🎵 Galeria Samba-Enredo',
+    buttonClass: 'btn-gallery-sambas',
+    buttonTitle: 'Abrir página provisória com todas as cartas de Samba-Enredo',
+    visualKind: 'crest'
+  },
   carnavalescos: {
     key: 'carnavalescos',
     catalogTipo: 'carnavalesco',
@@ -70,12 +101,13 @@ export const GALLERIES_LIST = Object.values(GALLERIES_CONFIG);
 
 /**
  * Página provisória genérica para inspecionar lado a lado todas as cartas de uma categoria
- * profissional e acompanhar os avatares pictogramas flat-design.
+ * (profissionais com avatares pictogramas ou escolas/enredos/sambas com escudos).
  */
 export default function ProfessionalsGalleryPage({ galleryKey, catalogo, onBack }) {
   const config = GALLERIES_CONFIG[galleryKey] || GALLERIES_CONFIG.carnavalescos;
+  const isCrestGallery = config.visualKind === 'crest';
 
-  const { items, comAvatar } = useMemo(() => {
+  const { items, comVisual } = useMemo(() => {
     const fromCatalog = catalogo?.[config.catalogTipo];
     const list =
       Array.isArray(fromCatalog) && fromCatalog.length > 0
@@ -84,16 +116,23 @@ export default function ProfessionalsGalleryPage({ galleryKey, catalogo, onBack 
 
     const mapped = list.map((card) => ({
       card,
-      hasAvatar: hasCustomAvatarPictogram(card.nome)
+      hasVisual: isCrestGallery
+        ? hasSchoolCrest(card.tipo === 'escola' ? card.nome : card.escola || card.nome)
+        : hasCustomAvatarPictogram(card.nome)
     }));
 
     return {
       items: mapped,
-      comAvatar: mapped.filter((entry) => entry.hasAvatar).length
+      comVisual: mapped.filter((entry) => entry.hasVisual).length
     };
-  }, [catalogo, config.catalogTipo]);
+  }, [catalogo, config.catalogTipo, isCrestGallery]);
 
   const total = items.length;
+  const visualNounPlural = isCrestGallery ? 'escudos' : 'avatares';
+  const visualSubtitleDetail = isCrestGallery
+    ? 'escudo personalizado'
+    : 'avatar pictograma personalizado';
+  const readyLabel = isCrestGallery ? '✅ Escudo' : '✅ Avatar';
 
   return (
     <div className="carnavalescos-gallery-page">
@@ -105,18 +144,18 @@ export default function ProfessionalsGalleryPage({ galleryKey, catalogo, onBack 
           <div>
             <h1 className="gallery-title">{config.title}</h1>
             <p className="gallery-subtitle">
-              Exibindo todas as {total} cartas de {config.pluralLabel} ({comAvatar}/{total} com
-              avatar pictograma personalizado)
+              Exibindo todas as {total} cartas de {config.pluralLabel} ({comVisual}/{total} com{' '}
+              {visualSubtitleDetail})
             </p>
           </div>
         </div>
         <div className="gallery-progress-badge">
-          {comAvatar} / {total} avatares prontos
+          {comVisual} / {total} {visualNounPlural} prontos
         </div>
       </header>
 
       <div className="gallery-cards-grid">
-        {items.map(({ card, hasAvatar }, idx) => (
+        {items.map(({ card, hasVisual }, idx) => (
           <div key={card.uid || idx} className="gallery-card-tile">
             <div className="gallery-card-zoom">
               <CardItem card={card} isEquipped={false} />
@@ -124,12 +163,15 @@ export default function ProfessionalsGalleryPage({ galleryKey, catalogo, onBack 
             <div className="gallery-card-meta">
               <span className="gallery-card-index">#{idx + 1}</span>
               <span className="gallery-card-fullname">{card.nome}</span>
+              {isCrestGallery && card.escola && (
+                <span className="gallery-card-school">{card.escola}</span>
+              )}
               <span
                 className={`gallery-avatar-status ${
-                  hasAvatar ? 'status-ready' : 'status-pending'
+                  hasVisual ? 'status-ready' : 'status-pending'
                 }`}
               >
-                {hasAvatar ? '✅ Avatar' : '⏳ Genérico'}
+                {hasVisual ? readyLabel : '⏳ Genérico'}
               </span>
             </div>
           </div>

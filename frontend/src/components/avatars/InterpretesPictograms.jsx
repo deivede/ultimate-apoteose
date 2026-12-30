@@ -579,6 +579,194 @@ function PaulinhoMocidadePictogram({ uid }) {
   );
 }
 
+/* 20. Emerson Dias (SOLO) */
+function EmersonDiasPictogram({ uid }) {
+  return (
+    <AvatarFrame uid={uid} keyName="emerson_dias" label="Emerson Dias" bgColor="#e8d0d4">
+      <TorsoBase shirtColor="#f8fafc" neckColor="#a36a47" shadowColor="#875436" />
+      {/* Detalhe em V vermelho (Salgueiro / Grande Rio), gola aberta branca e guia discreta */}
+      <polygon points="33,54.6 47,54.6 40,68.5" fill="#dc2626" />
+      <path d="M 31 54.5 L 38 69 L 27.5 62 Z" fill="#ffffff" stroke="#cbd5e1" strokeWidth="0.9" />
+      <path d="M 49 54.5 L 42 69 L 52.5 62 Z" fill="#ffffff" stroke="#cbd5e1" strokeWidth="0.9" />
+      <path
+        d="M 32.2 55.6 Q 40 64.2 47.8 55.6"
+        fill="none"
+        stroke="#dc2626"
+        strokeWidth="1.6"
+        strokeDasharray="1.8 1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 32.2 55.6 Q 40 64.2 47.8 55.6"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="1.6"
+        strokeDasharray="1.6 1.8"
+        strokeDashoffset="1.7"
+        strokeLinecap="round"
+      />
+
+      {/* Orelhas */}
+      <ellipse cx="23.6" cy="36.6" rx="3.1" ry="4.8" fill="#b07652" />
+      <ellipse cx="56.4" cy="36.6" rx="3.1" ry="4.8" fill="#b07652" />
+      <path d="M 23.2 34.8 C 22.3 36, 22.3 37.6, 23.2 38.6" fill="none" stroke="#8f5b3c" strokeWidth="0.9" strokeLinecap="round" />
+      <path d="M 56.8 34.8 C 57.7 36, 57.7 37.6, 56.8 38.6" fill="none" stroke="#8f5b3c" strokeWidth="0.9" strokeLinecap="round" />
+
+      {/* Rosto oval-médio, totalmente sem barba/bigode */}
+      <path
+        d="M 24.8 34.5 C 24.8 20.8, 30.8 15.2, 40 15.2 C 49.2 15.2, 55.2 20.8, 55.2 34.5 C 55.2 45.8, 48.8 53.4, 40 53.4 C 31.2 53.4, 24.8 45.8, 24.8 34.5 Z"
+        fill="#b67b56"
+      />
+
+      {/* Cabelo bem curto (máquina baixa) com entradas suaves e fios grisalhos nas têmporas/topo */}
+      <path
+        d="M 24.4 33 C 24 22.4, 28.6 14.4, 40 14.4 C 51.4 14.4, 56 22.4, 55.6 33 L 53.9 33.2 C 53.5 27, 51.8 22.4, 48.4 20.8 C 46.2 20, 44 21.8, 40 21.8 C 36 21.8, 33.8 20, 31.6 20.8 C 28.2 22.4, 26.5 27, 26.1 33.2 Z"
+        fill="#2b2623"
+      />
+      <path
+        d="M 32.5 16.5 Q 40 14.8 47.5 16.5"
+        fill="none"
+        stroke="#9ca3af"
+        strokeWidth="1.5"
+        opacity="0.72"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 25.4 27.2 Q 26.2 23.4 28.2 21.2"
+        fill="none"
+        stroke="#9ca3af"
+        strokeWidth="1.3"
+        opacity="0.72"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 54.6 27.2 Q 53.8 23.4 51.8 21.2"
+        fill="none"
+        stroke="#9ca3af"
+        strokeWidth="1.3"
+        opacity="0.72"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 36.2 18.8 Q 40 17.6 43.8 18.8"
+        fill="none"
+        stroke="#9ca3af"
+        strokeWidth="1.1"
+        opacity="0.65"
+        strokeLinecap="round"
+      />
+
+      {/* Sobrancelhas escuras marcantes */}
+      <path d="M 29.2 30.2 Q 33 28.5 36.8 30.1" fill="none" stroke="#1f1b18" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M 50.8 30.2 Q 47 28.5 43.2 30.1" fill="none" stroke="#1f1b18" strokeWidth="1.7" strokeLinecap="round" />
+    </AvatarFrame>
+  );
+}
+
+/* 21. Igor Vianna (SOLO) */
+function IgorViannaPictogram({ uid }) {
+  return (
+    <AvatarFrame uid={uid} keyName="igor_vianna" label="Igor Vianna" bgColor="#c7e0cf">
+      {/* Camisa social vermelha viva + pescoço mais largo */}
+      <path
+        d="M 8 80 L 11 63.5 C 12.8 57.5, 21.5 54.8, 30.5 53.8 L 49.5 53.8 C 58.5 54.8, 67.2 57.5, 69 63.5 L 72 80 Z"
+        fill="#dc2626"
+      />
+      <path d="M 31 48.2 L 49 48.2 L 50.4 58.2 C 46 63.5, 34 63.5, 29.6 58.2 Z" fill="#8a5538" />
+      <path
+        d="M 31.6 50.2 C 35.8 54.4, 44.2 54.4, 48.4 50.2 L 49.1 55 C 44.5 58.2, 35.5 58.2, 30.9 55 Z"
+        fill="#6e4129"
+        opacity="0.72"
+      />
+      {/* Gola aberta vermelha + corrente prateada fina */}
+      <path d="M 30 54.2 L 37.5 67.5 L 26.2 61.5 Z" fill="#ef4444" stroke="#991b1b" strokeWidth="0.9" />
+      <path d="M 50 54.2 L 42.5 67.5 L 53.8 61.5 Z" fill="#ef4444" stroke="#991b1b" strokeWidth="0.9" />
+      <path
+        d="M 31.5 56 Q 40 65.2 48.5 56"
+        fill="none"
+        stroke="#e2e8f0"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+
+      {/* Orelhas */}
+      <ellipse cx="22.4" cy="36.2" rx="3" ry="4.7" fill="#965e40" />
+      <ellipse cx="57.6" cy="36.2" rx="3" ry="4.7" fill="#965e40" />
+
+      {/* Rosto mais cheio e arredondado (mandíbula cheia) */}
+      <path
+        d="M 23.5 34.5 C 23.5 21.5, 29.6 15.8, 40 15.8 C 50.4 15.8, 56.5 21.5, 56.5 34.5 C 56.5 46.8, 50.6 54.2, 40 54.2 C 29.4 54.2, 23.5 46.8, 23.5 34.5 Z"
+        fill="#9b6344"
+      />
+
+      {/* Sombreado degradê nas laterais raspadas */}
+      <path d="M 23.8 33.4 C 23.6 26.5, 25.2 21.5, 28 19.6 L 27.6 33.6 Z" fill="#2b2522" opacity="0.28" />
+      <path d="M 56.2 33.4 C 56.4 26.5, 54.8 21.5, 52 19.6 L 52.4 33.6 Z" fill="#2b2522" opacity="0.28" />
+
+      {/* Cabelo afro curto crespo no topo com linha frontal reta quadrada */}
+      <path
+        d="M 26.8 23.2 C 26.8 16.4, 30.8 13, 40 13 C 49.2 13, 53.2 16.4, 53.2 23.2 L 51.8 22.8 C 48.2 21.6, 31.8 21.6, 28.2 22.8 Z"
+        fill="#171412"
+      />
+      <circle cx="29.5" cy="15.8" r="2.2" fill="#171412" />
+      <circle cx="33.5" cy="14" r="2.3" fill="#171412" />
+      <circle cx="37.8" cy="13.2" r="2.3" fill="#171412" />
+      <circle cx="42.2" cy="13.2" r="2.3" fill="#171412" />
+      <circle cx="46.5" cy="14" r="2.3" fill="#171412" />
+      <circle cx="50.5" cy="15.8" r="2.2" fill="#171412" />
+
+      {/* Barba aparada ao redor da mandíbula/queixo (chinstrap/cavanhaque) com grisalho */}
+      <path
+        d="M 24.4 38.2 C 24.2 46.8, 30.2 54.2, 40 54.2 C 49.8 54.2, 55.8 46.8, 55.6 38.2 L 53.2 38.6 C 52.8 45.2, 48.2 49.8, 40 49.8 C 31.8 49.8, 27.2 45.2, 26.8 38.6 Z"
+        fill="#262220"
+      />
+      {/* Toques grisalhos evidentes no queixo e laterais da barba */}
+      <path
+        d="M 32 50.6 Q 40 52.4 48 50.6"
+        fill="none"
+        stroke="#9ca3af"
+        strokeWidth="1.5"
+        opacity="0.78"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 26.8 44.5 Q 28.4 48 31.4 49.8"
+        fill="none"
+        stroke="#9ca3af"
+        strokeWidth="1.15"
+        opacity="0.68"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 53.2 44.5 Q 51.6 48 48.6 49.8"
+        fill="none"
+        stroke="#9ca3af"
+        strokeWidth="1.15"
+        opacity="0.68"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 35.6 52.4 Q 40 53.2 44.4 52.4"
+        fill="none"
+        stroke="#cbd5e1"
+        strokeWidth="1.2"
+        opacity="0.72"
+        strokeLinecap="round"
+      />
+
+      {/* Bigode fino aparado escuro */}
+      <path
+        d="M 33.8 43.2 Q 40 40.8 46.2 43.2 Q 40 42.6 33.8 43.2 Z"
+        fill="#1c1917"
+      />
+
+      {/* Sobrancelhas escuras levemente arqueadas */}
+      <path d="M 28.5 30.2 Q 32.6 27.8 36.8 29.8" fill="none" stroke="#171412" strokeWidth="1.65" strokeLinecap="round" />
+      <path d="M 51.5 30.2 Q 47.4 27.8 43.2 29.8" fill="none" stroke="#171412" strokeWidth="1.65" strokeLinecap="round" />
+    </AvatarFrame>
+  );
+}
+
 export const INTERPRETES_PICTOGRAMS = {
   'jessica martin e ninno': JessicaMartinENinnoPictogram,
   'evandro malandro': EvandroMalandroPictogram,
@@ -598,5 +786,7 @@ export const INTERPRETES_PICTOGRAMS = {
   'neguinho da beija-flor': NeguinhoDaBeijaFlorPictogram,
   'dominguinhos do estacio': DominguinhosDoEstacioPictogram,
   quinho: QuinhoPictogram,
-  'paulinho mocidade': PaulinhoMocidadePictogram
+  'paulinho mocidade': PaulinhoMocidadePictogram,
+  'emerson dias': EmersonDiasPictogram,
+  'igor vianna': IgorViannaPictogram
 };
