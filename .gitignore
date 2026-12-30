@@ -30,3 +30,9 @@ bun.lockb
 Thumbs.db
 .vscode/
 .idea/
+
+# Vercel
+.vercel/
+
+.vercel
+.env*
