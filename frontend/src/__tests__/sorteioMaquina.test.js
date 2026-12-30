@@ -89,4 +89,26 @@ describe('sorteioMaquina.js - Sorteio das 11 Escolas da Máquina', () => {
       expect(qtdEspeciais).toBeLessThanOrEqual(1);
     });
   });
+
+  it('diferencia Grupo de Acesso e Grupo Especial na geração de decks da máquina', () => {
+    const deckJogador = {
+      escola: { uid: 'escola_1', tipo: 'escola', nome: ESCOLAS_FALLBACK_NOMES[0].nome }
+    };
+
+    const decksAcesso = sortearDecksMaquina(deckJogador, null, SLOTS_CONFIG, 'grupo_acesso');
+    expect(decksAcesso).toHaveLength(11);
+    decksAcesso.forEach((p) => {
+      expect(p.comandoLabel).toBe('🤖 Máquina (Acesso)');
+    });
+
+    const decksEspecial = sortearDecksMaquina(deckJogador, null, SLOTS_CONFIG, 'grupo_especial');
+    expect(decksEspecial).toHaveLength(11);
+    decksEspecial.forEach((p) => {
+      expect(p.comandoLabel).toBe('👑 Máquina (Especial)');
+      const qtdEspeciais = Object.values(p.deck).filter(
+        (c) => c && (c.raridade || '').toLowerCase() === 'especial'
+      ).length;
+      expect(qtdEspeciais).toBeLessThanOrEqual(1);
+    });
+  });
 });

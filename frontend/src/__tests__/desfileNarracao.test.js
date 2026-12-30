@@ -7,6 +7,11 @@ describe('desfileNarracao.js - Paletas e Linha do Tempo de Narração do Desfile
     expect(SCHOOL_PALETTES.mangueira.primary).toBe('#16a34a');
     expect(SCHOOL_PALETTES.mangueira.secondary).toBe('#ec4899');
     expect(SCHOOL_PALETTES.portela.primary).toBe('#0284c7');
+    expect(SCHOOL_PALETTES['imperio-serrano']).toBeDefined();
+    expect(SCHOOL_PALETTES['sao-clemente']).toBeDefined();
+    expect(SCHOOL_PALETTES.estacio).toBeDefined();
+    expect(SCHOOL_PALETTES['unidos-de-padre-miguel']).toBeDefined();
+    expect(SCHOOL_PALETTES.caprichosos).toBeDefined();
   });
 
   it('buildCommentaryTimeline retorna lista vazia quando playerResult é nulo', () => {

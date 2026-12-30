@@ -1,0 +1,279 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, it, expect } from 'bun:test';
+import LoginScreen from '../components/LoginScreen';
+import DepositoScreen from '../components/DepositoScreen';
+import TrocasDmeScreen from '../components/TrocasDmeScreen';
+import CardItem from '../components/CardItem';
+import SchoolLogoCSS, { hasSchoolCrest } from '../components/SchoolLogoCSS';
+
+const SLOTS_CONFIG = [
+  { tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', ordem: 1, isProfissional: false },
+  { tipo: 'carnavalesco', tipoLabel: 'Carnavalesco', icone: '🎨', ordem: 2, isProfissional: true },
+  { tipo: 'enredo', tipoLabel: 'Enredo', icone: '📜', ordem: 3, isProfissional: false },
+  { tipo: 'samba', tipoLabel: 'Samba-Enredo', icone: '🎵', ordem: 4, isProfissional: false },
+  { tipo: 'interprete', tipoLabel: 'Intérprete', icone: '🎤', ordem: 5, isProfissional: true },
+  { tipo: 'coreografo', tipoLabel: 'Coreógrafo', icone: '🎭', ordem: 6, isProfissional: true },
+  { tipo: 'mestre_bateria', tipoLabel: 'Mestre de Bateria', icone: '🥁', ordem: 7, isProfissional: true },
+  { tipo: 'diretor_carnaval', tipoLabel: 'Diretor de Carnaval', icone: '📋', ordem: 8, isProfissional: true },
+  { tipo: 'casal_mspb', tipoLabel: 'Mestre-Sala e Porta-Bandeira', icone: '💃🕺', ordem: 9, isProfissional: true }
+];
+
+describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos Brasões', () => {
+  it('LoginScreen renderiza formulário de acesso, abas, conta de teste e link de modo teste', () => {
+    const html = renderToStaticMarkup(
+      <LoginScreen onAuthSuccess={() => {}} onEnterTestMode={() => {}} />
+    );
+    expect(html).toContain('ESTANDARTE TCG');
+    expect(html).toContain('Entrar');
+    expect(html).toContain('Nova Inscrição');
+    expect(html).toContain('value="jogador"');
+    expect(html).toContain('Entrar no Depósito de Cartas');
+    expect(html).toContain('Abrir Modo Teste (Sorteio Livre)');
+  });
+
+  it('DepositoScreen renderiza depósito vazio com Pacote Inicial pendente no Grupo de Acesso', () => {
+    const depositoVazio = {
+      jogador: { id: 1, username: 'novato', nomeExibicao: 'Mestre Novato' },
+      cartas: [],
+      pacotes: [
+        {
+          id: 10,
+          tipoPacote: 'inicial',
+          titulo: 'Pacote Inicial do Carnavalesco',
+          descricao: '19 cartas sortidas para começar.',
+          aberto: false
+        }
+      ],
+      conquistas: [],
+      resumoConquistas: {
+        totalDesfiles: 0,
+        titulos: 0,
+        melhorPosicao: null,
+        totalEstandartesOuro: 0,
+        divisao: 'grupo_acesso'
+      }
+    };
+
+    const html = renderToStaticMarkup(
+      <DepositoScreen
+        depositoData={depositoVazio}
+        slotsConfig={SLOTS_CONFIG}
+        onOpenPack={() => {}}
+        onStartPlaying={() => {}}
+        onOpenTrocas={() => {}}
+        onLogout={() => {}}
+        openingPackId={null}
+      />
+    );
+
+    expect(html).toContain('Mestre Novato');
+    expect(html).toContain('Grupo de Acesso');
+    expect(html).toContain('PACOTE INICIAL NO DEPÓSITO');
+    expect(html).toContain('Abrir Pacote Inicial do Carnavalesco');
+    expect(html).toContain('7 Bronzes');
+    expect(html).toContain('7 Pratas');
+    expect(html).toContain('5 Ouros');
+    expect(html).toContain('Seu depósito está vazio');
+    expect(html).not.toContain('Jogar com Minhas Cartas');
+  });
+
+  it('DepositoScreen renderiza coleção no Grupo Especial, pacotes de premiação e histórico de conquistas', () => {
+    const depositoCheio = {
+      jogador: { id: 2, username: 'campea', nomeExibicao: 'Rainha da Sapucaí' },
+      cartas: [
+        {
+          uid: 'escola_1_inst_1',
+          tipo: 'escola',
+          tipoLabel: 'Escola',
+          icone: '🏛️',
+          nome: 'Estação Primeira de Mangueira',
+          raridade: 'ouro',
+          usosRestantes: 2,
+          usosMaximos: 2
+        },
+        {
+          uid: 'carnavalesco_22_inst_2',
+          tipo: 'carnavalesco',
+          tipoLabel: 'Carnavalesco',
+          icone: '🎨',
+          nome: 'Fernando Pinto',
+          geral: 89,
+          raridade: 'especial',
+          usosRestantes: 1,
+          usosMaximos: 1
+        }
+      ],
+      pacotes: [
+        {
+          id: 21,
+          tipoPacote: 'premio_1',
+          titulo: 'Pacote Campeã (1º Lugar)',
+          descricao: '15 cartas aleatórias.',
+          aberto: false
+        },
+        {
+          id: 22,
+          tipoPacote: 'premio_estandarte',
+          titulo: 'Pacote Estandarte de Ouro',
+          descricao: '1 carta especial.',
+          aberto: false
+        }
+      ],
+      conquistas: [
+        {
+          id: 100,
+          escolaNome: 'Estação Primeira de Mangueira',
+          posicao: 1,
+          pontuacaoTotal: 399.8,
+          estandartesOuro: 3,
+          divisao: 'grupo_especial'
+        }
+      ],
+      resumoConquistas: {
+        totalDesfiles: 1,
+        titulos: 1,
+        melhorPosicao: 1,
+        totalEstandartesOuro: 3,
+        divisao: 'grupo_especial'
+      }
+    };
+
+    const html = renderToStaticMarkup(
+      <DepositoScreen
+        depositoData={depositoCheio}
+        slotsConfig={SLOTS_CONFIG}
+        onOpenPack={() => {}}
+        onStartPlaying={() => {}}
+        onOpenTrocas={() => {}}
+        onLogout={() => {}}
+        openingPackId={null}
+      />
+    );
+
+    expect(html).toContain('Rainha da Sapucaí');
+    expect(html).toContain('Grupo Especial');
+    expect(html).toContain('Trocas (DME)');
+    expect(html).toContain('Jogar com Minhas Cartas (2)');
+    expect(html).toContain('PREMIAÇÃO DE DESFILE DISPONÍVEL');
+    expect(html).toContain('PRÊMIO ESTANDARTE DE OURO');
+    expect(html).toContain('Especial: 1');
+    expect(html).toContain('Ouro: 1');
+    expect(html).toContain('Histórico de Conquistas');
+    expect(html).toContain('399.8 pts');
+  });
+
+  it('TrocasDmeScreen renderiza estado de carregamento e lista de desafios DME', () => {
+    const loadingHtml = renderToStaticMarkup(
+      <TrocasDmeScreen
+        jogador={{ nomeExibicao: 'Mestre' }}
+        cartasDeposito={[]}
+        trocas={[]}
+        loadingTrocas={true}
+        submittingTroca={false}
+        onExecuteTroca={() => {}}
+        onBackToDeposito={() => {}}
+        onStartPlaying={() => {}}
+        onLogout={() => {}}
+      />
+    );
+    expect(loadingHtml).toContain('TROCAS DE CARTAS (DME)');
+    expect(loadingHtml).toContain('Carregando desafios de troca...');
+
+    const trocasMock = [
+      {
+        id: 'dme_fernando_pinto',
+        titulo: 'Fernando Pinto Especial',
+        subtitulo: 'O gênio visionário de Mocidade e Império Serrano',
+        descricao: 'Monte 6 profissionais.',
+        slotsCount: 6,
+        requisitosTexto: ['6 cartas de Profissionais', 'Sinergia geral de pelo menos 24 pontos'],
+        recompensaCarta: {
+          uid: 'carnavalesco_22',
+          tipo: 'carnavalesco',
+          tipoLabel: 'Carnavalesco',
+          nome: 'Fernando Pinto',
+          geral: 89,
+          raridade: 'especial'
+        },
+        concluida: true,
+        vezesConcluida: 1
+      },
+      {
+        id: 'dme_upgrade_ouro',
+        titulo: 'Upgrade Ouro (3 Cartas Ouro)',
+        subtitulo: 'Transforme 5 Bronze e 5 Prata em 3 Ouro',
+        descricao: 'Escale 10 cartas.',
+        modo: 'raridade',
+        slotsCount: 10,
+        requisitosTexto: ['5 cartas de raridade Bronze', '5 cartas de raridade Prata'],
+        recompensaCarta: null,
+        recompensaPacote: { titulo: '3 Cartas Ouro Aleatórias', raridade: 'ouro', quantidade: 3, icone: '🥇' },
+        concluida: false,
+        vezesConcluida: 0
+      }
+    ];
+
+    const listHtml = renderToStaticMarkup(
+      <TrocasDmeScreen
+        jogador={{ nomeExibicao: 'Mestre' }}
+        cartasDeposito={[]}
+        trocas={trocasMock}
+        loadingTrocas={false}
+        submittingTroca={false}
+        onExecuteTroca={() => {}}
+        onBackToDeposito={() => {}}
+        onStartPlaying={() => {}}
+        onLogout={() => {}}
+      />
+    );
+    expect(listHtml).toContain('Fernando Pinto Especial');
+    expect(listHtml).toContain('Upgrade Ouro (3 Cartas Ouro)');
+    expect(listHtml).toContain('3x OURO');
+    expect(listHtml).toContain('PACOTE OURO');
+    expect(listHtml).toContain('Sinergia geral de pelo menos 24 pontos');
+  });
+
+  it('CardItem renderiza barra de energia de 5 segmentos (-2 a +2) e contador de usos no verso', () => {
+    const card = {
+      uid: 'carn_energy',
+      tipo: 'carnavalesco',
+      tipoLabel: 'Carnavalesco',
+      icone: '🎨',
+      nome: 'Leandro Vieira',
+      geral: 84,
+      estilo: 2,      // Clássico (+2): segmentos 0, 1, 2 acesos
+      estilo2: 0,     // Equilibrado (0): apenas segmento 0 aceso
+      estilo3: -1,    // Fantasioso (-1): segmentos -1, 0 acesos
+      escolas: ['Estação Primeira de Mangueira'],
+      usosRestantes: 1,
+      usosMaximos: 2
+    };
+
+    const html = renderToStaticMarkup(<CardItem card={card} isEquipped={false} />);
+    expect(html).toContain('style-energy-bar');
+    expect(html).toContain('data-value="2"');
+    expect(html).toContain('data-value="0"');
+    expect(html).toContain('data-value="-1"');
+    expect(html).toContain('card-back-uses-bar uses-last');
+    expect(html).toContain('Usos: 1/2');
+  });
+
+  it('SchoolLogoCSS e hasSchoolCrest suportam os novos brasões em CSS puro', () => {
+    const novasEscolas = [
+      { nome: 'Império Serrano', artClass: 'art-imperio-serrano' },
+      { nome: 'São Clemente', artClass: 'art-sao-clemente' },
+      { nome: 'Estácio de Sá', artClass: 'art-estacio' },
+      { nome: 'Unidos de Padre Miguel', artClass: 'art-unidos-de-padre-miguel' },
+      { nome: 'Caprichosos de Pilares', artClass: 'art-caprichosos' }
+    ];
+
+    novasEscolas.forEach(({ nome, artClass }) => {
+      expect(hasSchoolCrest(nome)).toBe(true);
+      const html = renderToStaticMarkup(<SchoolLogoCSS schoolName={nome} />);
+      expect(html).toContain(artClass);
+    });
+
+    expect(hasSchoolCrest('Escola Inventada XYZ')).toBe(false);
+  });
+});
