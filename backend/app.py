@@ -20,6 +20,8 @@ def _migrar_tabela_jogador_cartas():
     (sem `usos_realizados`/`usos_maximos` ou com a restrição UNIQUE antiga que impedia
     cartas repetidas como instâncias independentes).
     """
+    if db.engine.dialect.name != 'sqlite':
+        return
     try:
         cols_rows = db.session.execute(text("PRAGMA table_info(jogador_cartas)")).fetchall()
         if not cols_rows:
@@ -75,6 +77,8 @@ def _migrar_tabela_jogador_conquistas():
     e preenche o histórico cronológico corretamente (Acesso -> Especial no 1º lugar;
     Especial -> Acesso em 11º ou 12º lugar).
     """
+    if db.engine.dialect.name != 'sqlite':
+        return
     try:
         cols_rows = db.session.execute(text("PRAGMA table_info(jogador_conquistas)")).fetchall()
         if not cols_rows:
