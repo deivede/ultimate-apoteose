@@ -1,3 +1,4 @@
+from functools import wraps
 from flask import Blueprint, jsonify, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, Jogador, JogadorConquista
@@ -12,19 +13,28 @@ from services.pacote_service import (
     consumir_cartas_desfile,
     consumir_carta_troca,
 )
-from services.troca_service import (
-    listar_trocas_dme,
-    executar_troca_dme,
-)
+from services.troca_service import listar_trocas_dme, executar_troca_dme
 
 jogador_bp = Blueprint('jogador_bp', __name__)
 
 
+def _com_jogador(view_fn):
+    """Carrega o Jogador por `jogador_id` ou retorna 404 automaticamente."""
+    @wraps(view_fn)
+    def wrapper(jogador_id, *args, **kwargs):
+        jogador = db.session.get(Jogador, jogador_id)
+        if not jogador:
+            return jsonify({'error': 'Jogador não encontrado.'}), 404
+        return view_fn(jogador, *args, **kwargs)
+    return wrapper
+
+
+def _resposta_deposito(jogador, status_code=200, **extras):
+    return jsonify({'status': 'success', **extras, **obter_deposito_jogador(jogador)}), status_code
+
+
 @jogador_bp.route('/api/auth/register', methods=['POST'])
 def registrar_jogador():
-    """
-    Inscreve um novo jogador no jogo, criando seu depósito vazio com 1 Pacote Inicial (36 cartas).
-    """
     data = request.get_json(silent=True) or {}
     username = str(data.get('username') or '').strip().lower()
     password = str(data.get('password') or '').strip()
@@ -34,9 +44,7 @@ def registrar_jogador():
         return jsonify({'error': 'Informe um nome de usuário com pelo menos 3 caracteres.'}), 400
     if not password or len(password) < 4:
         return jsonify({'error': 'Informe uma senha com pelo menos 4 caracteres.'}), 400
-
-    existente = Jogador.query.filter_by(username=username).first()
-    if existente:
+    if Jogador.query.filter_by(username=username).first():
         return jsonify({'error': 'Este nome de usuário já está cadastrado.'}), 409
 
     jogador = Jogador(
@@ -47,23 +55,18 @@ def registrar_jogador():
     )
     db.session.add(jogador)
     db.session.flush()
-
     criar_pacote_inicial_para_jogador(jogador)
     db.session.commit()
 
-    deposito = obter_deposito_jogador(jogador)
-    return jsonify({
-        'status': 'success',
-        'message': 'Inscrição realizada com sucesso! Seu Pacote Inicial está disponível no depósito.',
-        **deposito,
-    }), 201
+    return _resposta_deposito(
+        jogador,
+        status_code=201,
+        message='Inscrição realizada com sucesso! Seu Pacote Inicial está disponível no depósito.',
+    )
 
 
 @jogador_bp.route('/api/auth/login', methods=['POST'])
 def login_jogador():
-    """
-    Autentica o jogador e retorna seus dados + depósito atual de cartas, pacotes e conquistas.
-    """
     data = request.get_json(silent=True) or {}
     username = str(data.get('username') or '').strip().lower()
     password = str(data.get('password') or '').strip()
@@ -75,88 +78,42 @@ def login_jogador():
     if not jogador or not check_password_hash(jogador.password_hash, password):
         return jsonify({'error': 'Usuário ou senha inválidos.'}), 401
 
-    deposito = obter_deposito_jogador(jogador)
-    return jsonify({
-        'status': 'success',
-        **deposito,
-    }), 200
+    return _resposta_deposito(jogador)
 
 
 @jogador_bp.route('/api/jogador/<int:jogador_id>/deposito', methods=['GET'])
-def get_deposito_jogador(jogador_id):
-    """
-    Retorna o depósito de cartas, pacotes e conquistas do jogador.
-    """
-    jogador = db.session.get(Jogador, jogador_id)
-    if not jogador:
-        return jsonify({'error': 'Jogador não encontrado.'}), 404
-
-    deposito = obter_deposito_jogador(jogador)
-    return jsonify({
-        'status': 'success',
-        **deposito,
-    }), 200
+@_com_jogador
+def get_deposito_jogador(jogador):
+    return _resposta_deposito(jogador)
 
 
 @jogador_bp.route('/api/jogador/<int:jogador_id>/pacotes/abrir-inicial', methods=['POST'])
-def abrir_pacote_inicial_api(jogador_id):
-    """
-    Abre o Pacote Inicial (36 cartas: 4 de cada tipo, 14 bronzes, 14 pratas, 6 ouros e 2 especiais)
-    e persiste as cartas no depósito do jogador.
-    """
-    jogador = db.session.get(Jogador, jogador_id)
-    if not jogador:
-        return jsonify({'error': 'Jogador não encontrado.'}), 404
-
+@_com_jogador
+def abrir_pacote_inicial_api(jogador):
     try:
         cartas_abertas = abrir_pacote_inicial(jogador)
     except ValueError as err:
         return jsonify({'error': str(err)}), 400
     except RuntimeError as err:
         return jsonify({'error': str(err)}), 500
-
-    deposito = obter_deposito_jogador(jogador)
-    return jsonify({
-        'status': 'success',
-        'cartasAbertas': cartas_abertas,
-        **deposito,
-    }), 200
+    return _resposta_deposito(jogador, cartasAbertas=cartas_abertas)
 
 
 @jogador_bp.route('/api/jogador/<int:jogador_id>/pacotes/<int:pacote_id>/abrir', methods=['POST'])
-def abrir_pacote_por_id_api(jogador_id, pacote_id):
-    """
-    Abre qualquer pacote pendente no depósito do jogador (inicial ou premiação por colocação).
-    """
-    jogador = db.session.get(Jogador, jogador_id)
-    if not jogador:
-        return jsonify({'error': 'Jogador não encontrado.'}), 404
-
+@_com_jogador
+def abrir_pacote_por_id_api(jogador, pacote_id):
     try:
         cartas_abertas = abrir_pacote_jogador(jogador, pacote_id)
     except ValueError as err:
         return jsonify({'error': str(err)}), 400
     except RuntimeError as err:
         return jsonify({'error': str(err)}), 500
-
-    deposito = obter_deposito_jogador(jogador)
-    return jsonify({
-        'status': 'success',
-        'cartasAbertas': cartas_abertas,
-        **deposito,
-    }), 200
+    return _resposta_deposito(jogador, cartasAbertas=cartas_abertas)
 
 
 @jogador_bp.route('/api/jogador/<int:jogador_id>/conquistas', methods=['POST'])
-def registrar_conquista_api(jogador_id):
-    """
-    Registra o resultado de uma apuração concluída no histórico de conquistas do jogador
-    e concede o pacote de premiação correspondente à colocação (exceto 11º e 12º lugares).
-    """
-    jogador = db.session.get(Jogador, jogador_id)
-    if not jogador:
-        return jsonify({'error': 'Jogador não encontrado.'}), 404
-
+@_com_jogador
+def registrar_conquista_api(jogador):
     data = request.get_json(silent=True) or {}
     escola_nome = str(data.get('escolaNome') or 'Agremiação').strip()
     try:
@@ -167,12 +124,11 @@ def registrar_conquista_api(jogador_id):
         return jsonify({'error': 'Dados de conquista inválidos.'}), 400
 
     conquistas_anteriores = (
-        JogadorConquista.query
-        .filter_by(jogador_id=jogador.id)
+        JogadorConquista.query.filter_by(jogador_id=jogador.id)
         .order_by(JogadorConquista.criado_em.asc(), JogadorConquista.id.asc())
         .all()
     )
-    divisao_deste_desfile = calcular_divisao_atual_jogador(conquistas_anteriores)
+    divisao = calcular_divisao_atual_jogador(conquistas_anteriores)
 
     conquista = JogadorConquista(
         jogador_id=jogador.id,
@@ -180,116 +136,58 @@ def registrar_conquista_api(jogador_id):
         posicao=posicao,
         pontuacao_total=pontuacao_total,
         estandartes_ouro=estandartes_ouro,
-        divisao=divisao_deste_desfile,
+        divisao=divisao,
     )
     db.session.add(conquista)
-
     pacote_ganho = conceder_pacote_por_colocacao(jogador, posicao)
     pacotes_estandarte = conceder_pacotes_estandarte_ouro(jogador, estandartes_ouro)
     db.session.commit()
 
-    subiu_grupo_especial = (divisao_deste_desfile == 'grupo_acesso') and (posicao == 1)
-    rebaixado_acesso = (divisao_deste_desfile == 'grupo_especial') and (posicao in (11, 12))
-
-    deposito = obter_deposito_jogador(jogador)
-    return jsonify({
-        'status': 'success',
-        'conquista': conquista.to_dict(),
-        'pacoteGanho': pacote_ganho.to_dict() if pacote_ganho else None,
-        'pacotesEstandarteGanhos': [p.to_dict() for p in pacotes_estandarte],
-        'subiuGrupoEspecial': subiu_grupo_especial,
-        'rebaixadoAcesso': rebaixado_acesso,
-        **deposito,
-    }), 201
+    return _resposta_deposito(
+        jogador,
+        status_code=201,
+        conquista=conquista.to_dict(),
+        pacoteGanho=pacote_ganho.to_dict() if pacote_ganho else None,
+        pacotesEstandarteGanhos=[p.to_dict() for p in pacotes_estandarte],
+        subiuGrupoEspecial=(divisao == 'grupo_acesso') and (posicao == 1),
+        rebaixadoAcesso=(divisao == 'grupo_especial') and (posicao in (11, 12)),
+    )
 
 
 @jogador_bp.route('/api/jogador/<int:jogador_id>/desfile/consumir', methods=['POST'])
-def consumir_cartas_desfile_api(jogador_id):
-    """
-    Registra 1 uso de desfile para cada instância de carta escalada no deck do jogador.
-    Cartas que atingirem o limite de 2 desfiles são removidas permanentemente do depósito.
-    """
-    jogador = db.session.get(Jogador, jogador_id)
-    if not jogador:
-        return jsonify({'error': 'Jogador não encontrado.'}), 404
-
+@_com_jogador
+def consumir_cartas_desfile_api(jogador):
     data = request.get_json(silent=True) or {}
     instancia_ids = data.get('instanciaIds', [])
     if not isinstance(instancia_ids, list):
         return jsonify({'error': 'instanciaIds deve ser uma lista de IDs de instância.'}), 400
-
-    resumo_consumo = consumir_cartas_desfile(jogador, instancia_ids)
-    deposito = obter_deposito_jogador(jogador)
-    return jsonify({
-        'status': 'success',
-        **resumo_consumo,
-        **deposito,
-    }), 200
+    return _resposta_deposito(jogador, **consumir_cartas_desfile(jogador, instancia_ids))
 
 
 @jogador_bp.route('/api/jogador/<int:jogador_id>/cartas/<int:instancia_id>/trocar', methods=['POST'])
-def consumir_carta_troca_api(jogador_id, instancia_id):
-    """
-    Remove a instância de carta do depósito quando utilizada em uma troca.
-    """
-    jogador = db.session.get(Jogador, jogador_id)
-    if not jogador:
-        return jsonify({'error': 'Jogador não encontrado.'}), 404
-
+@_com_jogador
+def consumir_carta_troca_api(jogador, instancia_id):
     try:
         carta_removida = consumir_carta_troca(jogador, instancia_id)
     except ValueError as err:
         return jsonify({'error': str(err)}), 404
-
-    deposito = obter_deposito_jogador(jogador)
-    return jsonify({
-        'status': 'success',
-        'cartaRemovida': carta_removida,
-        **deposito,
-    }), 200
+    return _resposta_deposito(jogador, cartaRemovida=carta_removida)
 
 
 @jogador_bp.route('/api/jogador/<int:jogador_id>/trocas', methods=['GET'])
-def listar_trocas_dme_api(jogador_id):
-    """
-    Lista todas as opções de Trocas (DME) disponíveis com suas cartas especiais de recompensa.
-    """
-    jogador = db.session.get(Jogador, jogador_id)
-    if not jogador:
-        return jsonify({'error': 'Jogador não encontrado.'}), 404
-
-    trocas = listar_trocas_dme(jogador)
-    return jsonify({
-        'status': 'success',
-        'trocas': trocas,
-    }), 200
+@_com_jogador
+def listar_trocas_dme_api(jogador):
+    return jsonify({'status': 'success', 'trocas': listar_trocas_dme(jogador)}), 200
 
 
 @jogador_bp.route('/api/jogador/<int:jogador_id>/trocas/<string:troca_id>/executar', methods=['POST'])
-def executar_troca_dme_api(jogador_id, troca_id):
-    """
-    Executa uma troca DME: valida os requisitos, remove as 4 cartas trocadas do depósito
-    e concede a carta Especial de premiação ao jogador.
-    """
-    jogador = db.session.get(Jogador, jogador_id)
-    if not jogador:
-        return jsonify({'error': 'Jogador não encontrado.'}), 404
-
+@_com_jogador
+def executar_troca_dme_api(jogador, troca_id):
     data = request.get_json(silent=True) or {}
-    instancia_ids = data.get('instanciaIds', [])
-
     try:
-        resultado_troca = executar_troca_dme(jogador, troca_id, instancia_ids)
+        resultado_troca = executar_troca_dme(jogador, troca_id, data.get('instanciaIds', []))
     except ValueError as err:
         return jsonify({'error': str(err)}), 400
     except RuntimeError as err:
         return jsonify({'error': str(err)}), 500
-
-    deposito = obter_deposito_jogador(jogador)
-    trocas = listar_trocas_dme(jogador)
-    return jsonify({
-        'status': 'success',
-        **resultado_troca,
-        'trocas': trocas,
-        **deposito,
-    }), 200
+    return _resposta_deposito(jogador, **resultado_troca, trocas=listar_trocas_dme(jogador))

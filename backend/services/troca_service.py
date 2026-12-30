@@ -1,17 +1,15 @@
 """
-Serviço de Trocas de Cartas (DME — Desafio de Montagem de Elenco),
-inspirado no DME do Ultimate Team.
-
-Cada troca define um conjunto de condições sobre um grupo de cartas do depósito
-do jogador. Ao cumprir todas as condições, as cartas entregues são removidas do
-depósito e o jogador recebe uma nova instância única (2 usos) da carta especial
-de premiação.
+Serviço de Trocas de Cartas (DME — Desafio de Montagem de Elenco).
 """
 from datetime import datetime, timezone
 import random
 from models import db, JogadorCarta, JogadorTrocaConcluida
 from services.cartas_config import obter_catalogo_cartas
-from services.pacote_service import obter_raridade_efetiva, obter_usos_maximos_por_raridade
+from services.pacote_service import (
+    indexar_catalogo,
+    obter_raridade_efetiva,
+    obter_usos_maximos_por_raridade,
+)
 from services.sinergia_service import normalize_str, calcular_sinergias_deck
 
 SLOTS_PROFISSIONAIS_ORDEM = [
@@ -22,7 +20,6 @@ SLOTS_PROFISSIONAIS_ORDEM = [
     {'tipo': 'diretor_carnaval', 'label': 'Diretor de Carnaval', 'icone': '📋'},
     {'tipo': 'casal_mspb', 'label': 'Casal MS e PB', 'icone': '💃🕺'},
 ]
-
 TIPOS_PROFISSIONAIS = {s['tipo'] for s in SLOTS_PROFISSIONAIS_ORDEM}
 
 SLOTS_UPGRADE_OURO = [
@@ -52,6 +49,14 @@ TROCAS_DME_CONFIG = [
             'Todas as 6 cartas com passagem pela Mocidade ou pelo Império Serrano',
             'Sinergia geral entre as 6 cartas de pelo menos 24 pontos',
         ],
+        'regra': {
+            'escolas': ('mocidade', 'imperio serrano'),
+            'escolaCheckId': 'todas_mocidade_ou_imperio',
+            'escolaLabel': 'Todas as 6 cartas trabalharam na Mocidade ou no Império Serrano',
+            'sinergiaMin': 24,
+            'sinergiaCheckId': 'sinergia_min_24',
+            'sinergiaLabel': 'Sinergia geral de pelo menos 24 pontos',
+        },
     },
     {
         'id': 'dme_quinho',
@@ -71,6 +76,14 @@ TROCAS_DME_CONFIG = [
             'Todas as 6 cartas com passagem pelo Salgueiro ou pela Grande Rio',
             'Sinergia geral entre as 6 cartas de pelo menos 24 pontos',
         ],
+        'regra': {
+            'escolas': ('salgueiro', 'grande rio'),
+            'escolaCheckId': 'todas_salgueiro_ou_grande_rio',
+            'escolaLabel': 'Todas as 6 cartas trabalharam no Salgueiro ou na Grande Rio',
+            'sinergiaMin': 24,
+            'sinergiaCheckId': 'sinergia_min_24',
+            'sinergiaLabel': 'Sinergia geral de pelo menos 24 pontos',
+        },
     },
     {
         'id': 'dme_odilon',
@@ -90,6 +103,14 @@ TROCAS_DME_CONFIG = [
             'Todas as 6 cartas com passagem pela Grande Rio ou pelo Salgueiro',
             'Sinergia geral entre as 6 cartas de pelo menos 24 pontos',
         ],
+        'regra': {
+            'escolas': ('salgueiro', 'grande rio'),
+            'escolaCheckId': 'todas_salgueiro_ou_grande_rio',
+            'escolaLabel': 'Todas as 6 cartas trabalharam no Salgueiro ou na Grande Rio',
+            'sinergiaMin': 24,
+            'sinergiaCheckId': 'sinergia_min_24',
+            'sinergiaLabel': 'Sinergia geral de pelo menos 24 pontos',
+        },
     },
     {
         'id': 'dme_neide_delegado',
@@ -109,6 +130,14 @@ TROCAS_DME_CONFIG = [
             'Todas as 6 cartas com passagem pela Mangueira',
             'Sinergia total entre as 6 cartas de pelo menos 20 pontos',
         ],
+        'regra': {
+            'escolas': ('mangueira',),
+            'escolaCheckId': 'todas_mangueira',
+            'escolaLabel': 'Todas as 6 cartas trabalharam na Mangueira',
+            'sinergiaMin': 20,
+            'sinergiaCheckId': 'sinergia_min_20',
+            'sinergiaLabel': 'Sinergia total de pelo menos 20 pontos',
+        },
     },
     {
         'id': 'dme_upgrade_ouro',
@@ -136,215 +165,101 @@ TROCAS_DME_CONFIG = [
     },
 ]
 
+_TROCAS_POR_ID = {cfg['id']: cfg for cfg in TROCAS_DME_CONFIG}
+
 
 def obter_cartas_exclusivas_dme():
-    """
-    Retorna o conjunto de (tipo, id) de todas as cartas Especiais que são prêmio
-    de algum DME. Essas cartas são exclusivas de trocas e não entram nos pacotes.
-    """
-    exclusivas = set()
-    for cfg in TROCAS_DME_CONFIG:
-        rec = cfg.get('recompensa')
-        if rec and rec.get('tipo') and rec.get('id') is not None:
-            exclusivas.add((str(rec['tipo']), int(rec['id'])))
-    return exclusivas
+    """Retorna {(tipo, id)} das cartas Especiais exclusivas de DME (fora de pacotes)."""
+    return {
+        (str(cfg['recompensa']['tipo']), int(cfg['recompensa']['id']))
+        for cfg in TROCAS_DME_CONFIG
+        if cfg.get('recompensa') and cfg['recompensa'].get('tipo') and cfg['recompensa'].get('id') is not None
+    }
 
 
 def _buscar_carta_recompensa(recompensa_cfg, catalogo):
-    tipo = recompensa_cfg['tipo']
+    lista = catalogo.get(recompensa_cfg['tipo'], [])
     alvo_id = recompensa_cfg.get('id')
     nome_fb = normalize_str(recompensa_cfg.get('nomeFallback', ''))
-    lista = catalogo.get(tipo, [])
 
-    encontrada = None
-    for c in lista:
-        if alvo_id is not None and int(c.get('id', -1)) == int(alvo_id):
-            encontrada = c
-            break
+    encontrada = next(
+        (c for c in lista if alvo_id is not None and int(c.get('id', -1)) == int(alvo_id)),
+        None,
+    )
     if not encontrada and nome_fb:
-        for c in lista:
-            if nome_fb in normalize_str(c.get('nome', '')) and normalize_str(c.get('raridade', '')) == 'especial':
-                encontrada = c
-                break
-
-    if not encontrada:
-        return None
-
-    res = dict(encontrada)
-    res['raridade'] = obter_raridade_efetiva(res)
-    return res
+        encontrada = next(
+            (c for c in lista if nome_fb in normalize_str(c.get('nome', '')) and normalize_str(c.get('raridade', '')) == 'especial'),
+            None,
+        )
+    return {**encontrada, 'raridade': obter_raridade_efetiva(encontrada)} if encontrada else None
 
 
-def _tem_escola(carta, termo):
-    termo_norm = normalize_str(termo)
-    escolas = carta.get('escolas') or []
-    return any(termo_norm in normalize_str(e) for e in escolas)
-
-
-def _calcular_sinergia_entre_profissionais(cartas):
-    """
-    Calcula o total de pontos de sinergia gerados entre as cartas de profissionais
-    selecionadas para a troca, usando a regra oficial do jogo.
-    """
-    pseudo_deck = {
-        f'slot_{idx}': carta
-        for idx, carta in enumerate(cartas)
-    }
-    res = calcular_sinergias_deck(pseudo_deck)
-    return int(res.get('totalSynergyPoints', 0))
+def _tem_alguma_escola(carta, termos):
+    escolas_norm = [normalize_str(e) for e in (carta.get('escolas') or [])]
+    return any(normalize_str(termo) in esc for termo in termos for esc in escolas_norm)
 
 
 def avaliar_troca_dme(troca_id, cartas_selecionadas):
-    """
-    Valida se as cartas selecionadas cumprem integralmente os requisitos da troca DME.
-    """
-    cfg = next((t for t in TROCAS_DME_CONFIG if t['id'] == troca_id), None)
+    """Valida se as cartas selecionadas cumprem integralmente os requisitos da troca DME."""
+    cfg = _TROCAS_POR_ID.get(troca_id)
     if not cfg:
         raise ValueError(f'Troca DME desconhecida: {troca_id}')
 
     slots_count = cfg['slotsCount']
     qtd = len(cartas_selecionadas)
-    tipos_presentes = {c.get('tipo') for c in cartas_selecionadas if c.get('tipo') in TIPOS_PROFISSIONAIS}
-    sinergia_total = _calcular_sinergia_entre_profissionais(cartas_selecionadas) if qtd > 0 else 0
+    sinergia_total = (
+        int(calcular_sinergias_deck({f'slot_{i}': c for i, c in enumerate(cartas_selecionadas)}).get('totalSynergyPoints', 0))
+        if qtd > 0
+        else 0
+    )
 
-    checks = []
-
-    if troca_id == 'dme_fernando_pinto':
-        um_de_cada_tipo = qtd == slots_count and tipos_presentes == TIPOS_PROFISSIONAIS
-        todas_moc_ou_imp = qtd == slots_count and all(
-            _tem_escola(c, 'mocidade') or _tem_escola(c, 'imperio serrano')
-            for c in cartas_selecionadas
-        )
-
-        checks.extend([
+    if cfg.get('modo') == 'raridade':
+        qtd_bronze = sum(1 for c in cartas_selecionadas if normalize_str(obter_raridade_efetiva(c)) == 'bronze')
+        qtd_prata = sum(1 for c in cartas_selecionadas if normalize_str(obter_raridade_efetiva(c)) == 'prata')
+        checks = [
+            {'id': 'cinco_bronze', 'label': f'5 cartas de raridade Bronze ({qtd_bronze}/5)', 'ok': qtd_bronze == 5},
+            {'id': 'cinco_prata', 'label': f'5 cartas de raridade Prata ({qtd_prata}/5)', 'ok': qtd_prata == 5},
+            {'id': 'total_10_cartas', 'label': f'Total de 10 cartas selecionadas ({qtd}/10)', 'ok': qtd == slots_count},
+        ]
+    else:
+        regra = cfg['regra']
+        tipos_presentes = {c.get('tipo') for c in cartas_selecionadas if c.get('tipo') in TIPOS_PROFISSIONAIS}
+        checks = [
             {
                 'id': 'seis_tipos_profissionais',
                 'label': f'6 cartas de Profissionais — 1 de cada tipo ({len(tipos_presentes)}/6 tipos)',
-                'ok': um_de_cada_tipo,
+                'ok': qtd == slots_count and tipos_presentes == TIPOS_PROFISSIONAIS,
             },
             {
-                'id': 'todas_mocidade_ou_imperio',
-                'label': 'Todas as 6 cartas trabalharam na Mocidade ou no Império Serrano',
-                'ok': todas_moc_ou_imp,
+                'id': regra['escolaCheckId'],
+                'label': regra['escolaLabel'],
+                'ok': qtd == slots_count and all(_tem_alguma_escola(c, regra['escolas']) for c in cartas_selecionadas),
             },
             {
-                'id': 'sinergia_min_24',
-                'label': f'Sinergia geral de pelo menos 24 pontos (atual: {sinergia_total} pts)',
-                'ok': qtd == slots_count and sinergia_total >= 24,
+                'id': regra['sinergiaCheckId'],
+                'label': f"{regra['sinergiaLabel']} (atual: {sinergia_total} pts)",
+                'ok': qtd == slots_count and sinergia_total >= regra['sinergiaMin'],
             },
-        ])
+        ]
 
-    elif troca_id in ('dme_quinho', 'dme_odilon'):
-        um_de_cada_tipo = qtd == slots_count and tipos_presentes == TIPOS_PROFISSIONAIS
-        todas_salg_ou_grio = qtd == slots_count and all(
-            _tem_escola(c, 'salgueiro') or _tem_escola(c, 'grande rio')
-            for c in cartas_selecionadas
-        )
-
-        checks.extend([
-            {
-                'id': 'seis_tipos_profissionais',
-                'label': f'6 cartas de Profissionais — 1 de cada tipo ({len(tipos_presentes)}/6 tipos)',
-                'ok': um_de_cada_tipo,
-            },
-            {
-                'id': 'todas_salgueiro_ou_grande_rio',
-                'label': 'Todas as 6 cartas trabalharam no Salgueiro ou na Grande Rio',
-                'ok': todas_salg_ou_grio,
-            },
-            {
-                'id': 'sinergia_min_24',
-                'label': f'Sinergia geral de pelo menos 24 pontos (atual: {sinergia_total} pts)',
-                'ok': qtd == slots_count and sinergia_total >= 24,
-            },
-        ])
-
-    elif troca_id == 'dme_neide_delegado':
-        um_de_cada_tipo = qtd == slots_count and tipos_presentes == TIPOS_PROFISSIONAIS
-        todas_mangueira = qtd == slots_count and all(
-            _tem_escola(c, 'mangueira')
-            for c in cartas_selecionadas
-        )
-
-        checks.extend([
-            {
-                'id': 'seis_tipos_profissionais',
-                'label': f'6 cartas de Profissionais — 1 de cada tipo ({len(tipos_presentes)}/6 tipos)',
-                'ok': um_de_cada_tipo,
-            },
-            {
-                'id': 'todas_mangueira',
-                'label': 'Todas as 6 cartas trabalharam na Mangueira',
-                'ok': todas_mangueira,
-            },
-            {
-                'id': 'sinergia_min_20',
-                'label': f'Sinergia total de pelo menos 20 pontos (atual: {sinergia_total} pts)',
-                'ok': qtd == slots_count and sinergia_total >= 20,
-            },
-        ])
-
-    elif troca_id == 'dme_upgrade_ouro':
-        qtd_bronze = sum(
-            1 for c in cartas_selecionadas
-            if normalize_str(obter_raridade_efetiva(c)) == 'bronze'
-        )
-        qtd_prata = sum(
-            1 for c in cartas_selecionadas
-            if normalize_str(obter_raridade_efetiva(c)) == 'prata'
-        )
-        checks.extend([
-            {
-                'id': 'cinco_bronze',
-                'label': f'5 cartas de raridade Bronze ({qtd_bronze}/5)',
-                'ok': qtd_bronze == 5,
-            },
-            {
-                'id': 'cinco_prata',
-                'label': f'5 cartas de raridade Prata ({qtd_prata}/5)',
-                'ok': qtd_prata == 5,
-            },
-            {
-                'id': 'total_10_cartas',
-                'label': f'Total de 10 cartas selecionadas ({qtd}/10)',
-                'ok': qtd == slots_count,
-            },
-        ])
-
-    valida = len(checks) > 0 and all(ch['ok'] for ch in checks)
     return {
-        'valida': valida,
+        'valida': bool(checks) and all(ch['ok'] for ch in checks),
         'sinergiaTotal': sinergia_total,
         'checks': checks,
     }
 
 
 def listar_trocas_dme(jogador, catalogo=None):
-    """
-    Retorna a lista de trocas (DMEs) disponíveis com os dados completos da carta
-    especial de premiação e o histórico de conclusão do jogador.
-    """
+    """Lista os DMEs disponíveis com a carta de premiação e contagem de conclusões do jogador."""
     if catalogo is None:
         catalogo = obter_catalogo_cartas()
 
-    concluidas_rows = (
-        JogadorTrocaConcluida.query
-        .filter_by(jogador_id=jogador.id)
-        .all()
-    )
-    contagem_conclusoes = {}
-    for row in concluidas_rows:
-        contagem_conclusoes[row.troca_id] = contagem_conclusoes.get(row.troca_id, 0) + 1
+    contagem = {}
+    for row in JogadorTrocaConcluida.query.filter_by(jogador_id=jogador.id).all():
+        contagem[row.troca_id] = contagem.get(row.troca_id, 0) + 1
 
-    resultado = []
-    for cfg in TROCAS_DME_CONFIG:
-        recompensa_carta = (
-            _buscar_carta_recompensa(cfg['recompensa'], catalogo)
-            if cfg.get('recompensa')
-            else None
-        )
-        vezes = contagem_conclusoes.get(cfg['id'], 0)
-        resultado.append({
+    return [
+        {
             'id': cfg['id'],
             'titulo': cfg['titulo'],
             'subtitulo': cfg['subtitulo'],
@@ -353,27 +268,41 @@ def listar_trocas_dme(jogador, catalogo=None):
             'slotsCount': cfg['slotsCount'],
             'slotTipos': cfg.get('slotTipos', []),
             'requisitosTexto': cfg['requisitosTexto'],
-            'recompensaCarta': recompensa_carta,
+            'recompensaCarta': _buscar_carta_recompensa(cfg['recompensa'], catalogo) if cfg.get('recompensa') else None,
             'recompensaPacote': cfg.get('recompensaPacote'),
-            'concluida': vezes > 0,
-            'vezesConcluida': vezes,
-        })
+            'concluida': contagem.get(cfg['id'], 0) > 0,
+            'vezesConcluida': contagem.get(cfg['id'], 0),
+        }
+        for cfg in TROCAS_DME_CONFIG
+    ]
 
-    return resultado
+
+def _sortear_recompensas_dme(cfg, catalogo):
+    recompensa_pacote = cfg.get('recompensaPacote')
+    if recompensa_pacote:
+        rar_alvo = normalize_str(recompensa_pacote.get('raridade', 'ouro'))
+        quantidade = int(recompensa_pacote.get('quantidade', 3))
+        pool = [
+            {**c, 'raridade': obter_raridade_efetiva(c)}
+            for lista in catalogo.values()
+            for c in lista
+            if normalize_str(obter_raridade_efetiva(c)) == rar_alvo
+        ]
+        if not pool:
+            raise RuntimeError(f'Nenhuma carta de raridade {rar_alvo} encontrada no catálogo.')
+        return random.sample(pool, quantidade) if len(pool) >= quantidade else [random.choice(pool) for _ in range(quantidade)]
+
+    recompensa_carta = _buscar_carta_recompensa(cfg['recompensa'], catalogo)
+    if not recompensa_carta:
+        raise RuntimeError('Carta de premiação desta troca não foi encontrada no catálogo.')
+    return [recompensa_carta]
 
 
 def executar_troca_dme(jogador, troca_id, instancia_ids):
-    """
-    Valida e executa uma troca DME:
-    1. Garante que todas as instâncias pertencem ao jogador e são distintas.
-    2. Valida todas as condições da troca DME.
-    3. Remove permanentemente as cartas entregues do depósito do jogador.
-    4. Adiciona a nova instância única (2 usos) da carta Especial de premiação ao depósito.
-    """
-    cfg = next((t for t in TROCAS_DME_CONFIG if t['id'] == troca_id), None)
+    """Valida e executa uma troca DME, removendo as cartas entregues e entregando a premiação."""
+    cfg = _TROCAS_POR_ID.get(troca_id)
     if not cfg:
         raise ValueError('Troca DME não encontrada.')
-
     if not isinstance(instancia_ids, list):
         raise ValueError('Selecione as cartas do seu depósito para concluir a troca.')
 
@@ -387,87 +316,48 @@ def executar_troca_dme(jogador, troca_id, instancia_ids):
             ids_unicos.append(iid)
 
     if len(ids_unicos) != cfg['slotsCount']:
-        raise ValueError(
-            f'É necessário selecionar exatamente {cfg["slotsCount"]} cartas diferentes do seu depósito.'
-        )
+        raise ValueError(f'É necessário selecionar exatamente {cfg["slotsCount"]} cartas diferentes do seu depósito.')
 
-    registros = (
-        JogadorCarta.query
-        .filter(
-            JogadorCarta.jogador_id == jogador.id,
-            JogadorCarta.id.in_(ids_unicos),
-        )
-        .all()
-    )
+    registros = JogadorCarta.query.filter(
+        JogadorCarta.jogador_id == jogador.id,
+        JogadorCarta.id.in_(ids_unicos),
+    ).all()
     if len(registros) != cfg['slotsCount']:
         raise ValueError('Uma ou mais cartas selecionadas não estão mais no seu depósito.')
 
     catalogo = obter_catalogo_cartas()
-    indice = {}
-    for tipo, lista in catalogo.items():
-        for c in lista:
-            c_copy = dict(c)
-            c_copy['raridade'] = obter_raridade_efetiva(c_copy)
-            indice[(tipo, int(c_copy['id']))] = c_copy
+    indice = indexar_catalogo(catalogo)
 
     cartas_selecionadas = []
     for reg in registros:
-        base_carta = indice.get((reg.carta_tipo, int(reg.carta_id)))
-        if not base_carta:
+        base = indice.get((reg.carta_tipo, int(reg.carta_id)))
+        if not base:
             raise ValueError('Carta inválida no depósito.')
-        item = dict(base_carta)
-        item['instanciaId'] = reg.id
-        item['uid'] = f"{reg.carta_tipo}_{reg.carta_id}_inst_{reg.id}"
-        cartas_selecionadas.append(item)
+        cartas_selecionadas.append({
+            **base,
+            'instanciaId': reg.id,
+            'uid': f"{reg.carta_tipo}_{reg.carta_id}_inst_{reg.id}",
+        })
 
     avaliacao = avaliar_troca_dme(troca_id, cartas_selecionadas)
     if not avaliacao['valida']:
         pendencias = [ch['label'] for ch in avaliacao['checks'] if not ch['ok']]
         raise ValueError('Requisitos não atendidos: ' + '; '.join(pendencias))
 
-    recompensa_pacote = cfg.get('recompensaPacote')
-    recompensa_cartas_base = []
-
-    if recompensa_pacote:
-        raridade_alvo = normalize_str(recompensa_pacote.get('raridade', 'ouro'))
-        quantidade = int(recompensa_pacote.get('quantidade', 3))
-        pool = []
-        for tipo, lista in catalogo.items():
-            for c in lista:
-                rar = normalize_str(obter_raridade_efetiva(c))
-                if rar == raridade_alvo:
-                    c_copy = dict(c)
-                    c_copy['raridade'] = obter_raridade_efetiva(c_copy)
-                    pool.append(c_copy)
-        if not pool:
-            raise RuntimeError(f'Nenhuma carta de raridade {raridade_alvo} encontrada no catálogo.')
-        if len(pool) >= quantidade:
-            recompensa_cartas_base = random.sample(pool, quantidade)
-        else:
-            recompensa_cartas_base = [random.choice(pool) for _ in range(quantidade)]
-    else:
-        recompensa_carta = _buscar_carta_recompensa(cfg['recompensa'], catalogo)
-        if not recompensa_carta:
-            raise RuntimeError('Carta de premiação desta troca não foi encontrada no catálogo.')
-        recompensa_cartas_base = [recompensa_carta]
-
+    recompensas_base = _sortear_recompensas_dme(cfg, catalogo)
     agora = datetime.now(timezone.utc)
 
-    # 1. Remove as cartas trocadas do depósito do jogador
-    cartas_trocadas = []
+    cartas_trocadas = [
+        {'instanciaId': reg.id, 'tipo': reg.carta_tipo, 'cartaId': reg.carta_id}
+        for reg in registros
+    ]
     for reg in registros:
-        cartas_trocadas.append({
-            'instanciaId': reg.id,
-            'tipo': reg.carta_tipo,
-            'cartaId': reg.carta_id,
-        })
         db.session.delete(reg)
 
-    # 2. Entrega a(s) carta(s) de premiação como nova(s) instância(s) única(s) (Especial = 1 uso; demais = 2 usos)
     novas_instancias = []
-    for base in recompensa_cartas_base:
+    for base in recompensas_base:
         usos_max = obter_usos_maximos_por_raridade(base.get('raridade'))
-        nova_inst = JogadorCarta(
+        inst = JogadorCarta(
             jogador_id=jogador.id,
             carta_tipo=base['tipo'],
             carta_id=int(base['id']),
@@ -476,33 +366,28 @@ def executar_troca_dme(jogador, troca_id, instancia_ids):
             origem=troca_id,
             obtida_em=agora,
         )
-        db.session.add(nova_inst)
-        novas_instancias.append((nova_inst, base, usos_max))
+        db.session.add(inst)
+        novas_instancias.append((inst, base, usos_max))
 
-    # 3. Registra a conclusão da troca
-    db.session.add(
-        JogadorTrocaConcluida(
-            jogador_id=jogador.id,
-            troca_id=troca_id,
-            concluida_em=agora,
-        )
-    )
+    db.session.add(JogadorTrocaConcluida(jogador_id=jogador.id, troca_id=troca_id, concluida_em=agora))
     db.session.commit()
 
-    cartas_premio_entregues = []
-    for nova_inst, base, usos_max in novas_instancias:
-        item = dict(base)
-        item['instanciaId'] = nova_inst.id
-        item['uid'] = f"{nova_inst.carta_tipo}_{nova_inst.carta_id}_inst_{nova_inst.id}"
-        item['usosRealizados'] = 0
-        item['usosMaximos'] = usos_max
-        item['usosRestantes'] = usos_max
-        item['origem'] = troca_id
-        cartas_premio_entregues.append(item)
+    cartas_premio = [
+        {
+            **base,
+            'instanciaId': inst.id,
+            'uid': f"{inst.carta_tipo}_{inst.carta_id}_inst_{inst.id}",
+            'usosRealizados': 0,
+            'usosMaximos': usos_max,
+            'usosRestantes': usos_max,
+            'origem': troca_id,
+        }
+        for inst, base, usos_max in novas_instancias
+    ]
 
     return {
-        'cartaPremio': cartas_premio_entregues[0],
-        'cartasPremio': cartas_premio_entregues,
+        'cartaPremio': cartas_premio[0],
+        'cartasPremio': cartas_premio,
         'cartasTrocadas': cartas_trocadas,
         'avaliacao': avaliacao,
     }

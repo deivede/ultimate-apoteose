@@ -10,7 +10,6 @@ const SLOTS_PROFISSIONAIS_DEFAULT = [
   { tipo: 'diretor_carnaval', label: 'Diretor de Carnaval', icone: '📋' },
   { tipo: 'casal_mspb', label: 'Casal MS e PB', icone: '💃🕺' }
 ];
-
 const TIPOS_PROFISSIONAIS = new Set(SLOTS_PROFISSIONAIS_DEFAULT.map((s) => s.tipo));
 
 const ROLE_FILTERS = [
@@ -29,19 +28,52 @@ const RARITY_FILTERS = [
   { key: 'prata', label: '🥈 Prata' }
 ];
 
-function normStr(s) {
-  return String(s || '')
+const DME_LOCAL_RULES = {
+  dme_fernando_pinto: {
+    escolas: ['mocidade', 'imperio serrano'],
+    escolaCheckId: 'todas_mocidade_ou_imperio',
+    escolaLabel: 'Todas as 6 cartas trabalharam na Mocidade ou no Império Serrano',
+    sinergiaMin: 24,
+    sinergiaCheckId: 'sinergia_min_24',
+    sinergiaLabel: 'Sinergia geral de pelo menos 24 pontos'
+  },
+  dme_quinho: {
+    escolas: ['salgueiro', 'grande rio'],
+    escolaCheckId: 'todas_salgueiro_ou_grande_rio',
+    escolaLabel: 'Todas as 6 cartas trabalharam no Salgueiro ou na Grande Rio',
+    sinergiaMin: 24,
+    sinergiaCheckId: 'sinergia_min_24',
+    sinergiaLabel: 'Sinergia geral de pelo menos 24 pontos'
+  },
+  dme_odilon: {
+    escolas: ['salgueiro', 'grande rio'],
+    escolaCheckId: 'todas_salgueiro_ou_grande_rio',
+    escolaLabel: 'Todas as 6 cartas trabalharam no Salgueiro ou na Grande Rio',
+    sinergiaMin: 24,
+    sinergiaCheckId: 'sinergia_min_24',
+    sinergiaLabel: 'Sinergia geral de pelo menos 24 pontos'
+  },
+  dme_neide_delegado: {
+    escolas: ['mangueira'],
+    escolaCheckId: 'todas_mangueira',
+    escolaLabel: 'Todas as 6 cartas trabalharam na Mangueira',
+    sinergiaMin: 20,
+    sinergiaCheckId: 'sinergia_min_20',
+    sinergiaLabel: 'Sinergia total de pelo menos 20 pontos'
+  }
+};
+
+const normStr = (s) =>
+  String(s || '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim();
-}
 
-function cardHasSchool(card, term) {
-  const t = normStr(term);
-  const escolas = Array.isArray(card?.escolas) ? card.escolas : [];
-  return escolas.some((e) => normStr(e).includes(t));
-}
+const cardHasAnySchool = (card, terms) => {
+  const escolas = Array.isArray(card?.escolas) ? card.escolas.map(normStr) : [];
+  return terms.some((t) => escolas.some((e) => e.includes(normStr(t))));
+};
 
 /**
  * Avalia em tempo real os requisitos de uma troca DME com base nas cartas escaladas.
@@ -50,16 +82,8 @@ function evaluateDmeLocal(troca, selectedCards) {
   const filled = selectedCards.filter(Boolean);
   const qtd = filled.length;
   const slotsCount = troca?.slotsCount || 6;
-  const tiposPresentes = new Set(
-    filled.map((c) => c.tipo).filter((t) => TIPOS_PROFISSIONAIS.has(t))
-  );
 
-  // Calcula a sinergia entre as cartas escaladas na troca usando o motor oficial do jogo
-  const pseudoDeck = {};
-  filled.forEach((c, idx) => {
-    pseudoDeck[`slot_${idx}`] = c;
-  });
-
+  const pseudoDeck = Object.fromEntries(filled.map((c, idx) => [`slot_${idx}`, c]));
   let sinergiaTotal = 0;
   const bonusByUid = {};
   filled.forEach((c) => {
@@ -68,102 +92,35 @@ function evaluateDmeLocal(troca, selectedCards) {
     sinergiaTotal += info.bonusTotal || 0;
   });
 
-  const checks = [];
-
-  if (troca?.id === 'dme_fernando_pinto') {
-    const umDeCada = qtd === slotsCount && tiposPresentes.size === 6;
-    const todasMocOuImp =
-      qtd === slotsCount &&
-      filled.every(
-        (c) => cardHasSchool(c, 'mocidade') || cardHasSchool(c, 'imperio serrano')
-      );
-
-    checks.push(
-      {
-        id: 'seis_tipos_profissionais',
-        label: `6 cartas de Profissionais — 1 de cada tipo (${tiposPresentes.size}/6 tipos)`,
-        ok: umDeCada
-      },
-      {
-        id: 'todas_mocidade_ou_imperio',
-        label: 'Todas as 6 cartas trabalharam na Mocidade ou no Império Serrano',
-        ok: todasMocOuImp
-      },
-      {
-        id: 'sinergia_min_24',
-        label: `Sinergia geral de pelo menos 24 pontos (atual: ${sinergiaTotal} pts)`,
-        ok: qtd === slotsCount && sinergiaTotal >= 24
-      }
-    );
-  } else if (troca?.id === 'dme_quinho' || troca?.id === 'dme_odilon') {
-    const umDeCada = qtd === slotsCount && tiposPresentes.size === 6;
-    const todasSalgOuGRio =
-      qtd === slotsCount &&
-      filled.every(
-        (c) => cardHasSchool(c, 'salgueiro') || cardHasSchool(c, 'grande rio')
-      );
-
-    checks.push(
-      {
-        id: 'seis_tipos_profissionais',
-        label: `6 cartas de Profissionais — 1 de cada tipo (${tiposPresentes.size}/6 tipos)`,
-        ok: umDeCada
-      },
-      {
-        id: 'todas_salgueiro_ou_grande_rio',
-        label: 'Todas as 6 cartas trabalharam no Salgueiro ou na Grande Rio',
-        ok: todasSalgOuGRio
-      },
-      {
-        id: 'sinergia_min_24',
-        label: `Sinergia geral de pelo menos 24 pontos (atual: ${sinergiaTotal} pts)`,
-        ok: qtd === slotsCount && sinergiaTotal >= 24
-      }
-    );
-  } else if (troca?.id === 'dme_neide_delegado') {
-    const umDeCada = qtd === slotsCount && tiposPresentes.size === 6;
-    const todasMangueira =
-      qtd === slotsCount &&
-      filled.every((c) => cardHasSchool(c, 'mangueira'));
-
-    checks.push(
-      {
-        id: 'seis_tipos_profissionais',
-        label: `6 cartas de Profissionais — 1 de cada tipo (${tiposPresentes.size}/6 tipos)`,
-        ok: umDeCada
-      },
-      {
-        id: 'todas_mangueira',
-        label: 'Todas as 6 cartas trabalharam na Mangueira',
-        ok: todasMangueira
-      },
-      {
-        id: 'sinergia_min_20',
-        label: `Sinergia total de pelo menos 20 pontos (atual: ${sinergiaTotal} pts)`,
-        ok: qtd === slotsCount && sinergiaTotal >= 20
-      }
-    );
-  } else if (troca?.id === 'dme_upgrade_ouro') {
+  let checks = [];
+  if (troca?.id === 'dme_upgrade_ouro' || troca?.modo === 'raridade') {
     const qtdBronze = filled.filter((c) => normStr(c.raridade) === 'bronze').length;
     const qtdPrata = filled.filter((c) => normStr(c.raridade) === 'prata').length;
-
-    checks.push(
+    checks = [
+      { id: 'cinco_bronze', label: `5 cartas de raridade Bronze (${qtdBronze}/5)`, ok: qtdBronze === 5 },
+      { id: 'cinco_prata', label: `5 cartas de raridade Prata (${qtdPrata}/5)`, ok: qtdPrata === 5 },
+      { id: 'total_10_cartas', label: `Total de 10 cartas selecionadas (${qtd}/10)`, ok: qtd === slotsCount }
+    ];
+  } else if (DME_LOCAL_RULES[troca?.id]) {
+    const rule = DME_LOCAL_RULES[troca.id];
+    const tiposPresentes = new Set(filled.map((c) => c.tipo).filter((t) => TIPOS_PROFISSIONAIS.has(t)));
+    checks = [
       {
-        id: 'cinco_bronze',
-        label: `5 cartas de raridade Bronze (${qtdBronze}/5)`,
-        ok: qtdBronze === 5
+        id: 'seis_tipos_profissionais',
+        label: `6 cartas de Profissionais — 1 de cada tipo (${tiposPresentes.size}/6 tipos)`,
+        ok: qtd === slotsCount && tiposPresentes.size === 6
       },
       {
-        id: 'cinco_prata',
-        label: `5 cartas de raridade Prata (${qtdPrata}/5)`,
-        ok: qtdPrata === 5
+        id: rule.escolaCheckId,
+        label: rule.escolaLabel,
+        ok: qtd === slotsCount && filled.every((c) => cardHasAnySchool(c, rule.escolas))
       },
       {
-        id: 'total_10_cartas',
-        label: `Total de 10 cartas selecionadas (${qtd}/10)`,
-        ok: qtd === slotsCount
+        id: rule.sinergiaCheckId,
+        label: `${rule.sinergiaLabel} (atual: ${sinergiaTotal} pts)`,
+        ok: qtd === slotsCount && sinergiaTotal >= rule.sinergiaMin
       }
-    );
+    ];
   }
 
   return {
@@ -174,11 +131,45 @@ function evaluateDmeLocal(troca, selectedCards) {
   };
 }
 
-/**
- * Aba de Trocas de Cartas (DME — Desafio de Montagem de Elenco).
- * - Visão 1: Lista de opções de trocas disponíveis.
- * - Visão 2: Tela de montagem dos espaços de profissionais com validação ao vivo e resgate da carta especial.
- */
+function DmeRewardPreview({ troca, variant = 'list' }) {
+  if (troca.recompensaCarta) {
+    return variant === 'list' ? (
+      <>
+        <div className="dme-reward-card-preview">
+          <CardItem card={troca.recompensaCarta} isEquipped={false} />
+        </div>
+        <span className="dme-reward-label">✨ PRÊMIO ESPECIAL</span>
+      </>
+    ) : (
+      <div className="dme-reward-showcase">
+        <span className="dme-reward-label">PRÊMIO DA TROCA</span>
+        <CardItem card={troca.recompensaCarta} isEquipped={false} />
+      </div>
+    );
+  }
+  if (troca.recompensaPacote) {
+    const packBox = (
+      <div className="dme-pack-preview-box">
+        <span className="dme-pack-icon">{troca.recompensaPacote.icone || '🥇'}</span>
+        <strong>{troca.recompensaPacote.quantidade}x OURO</strong>
+        <small>{variant === 'list' ? 'Aleatórias' : 'Cartas Aleatórias'}</small>
+      </div>
+    );
+    return variant === 'list' ? (
+      <>
+        {packBox}
+        <span className="dme-reward-label">🥇 PACOTE OURO</span>
+      </>
+    ) : (
+      <div className="dme-reward-showcase">
+        <span className="dme-reward-label">PRÊMIO DA TROCA</span>
+        {packBox}
+      </div>
+    );
+  }
+  return null;
+}
+
 export default function TrocasDmeScreen({
   jogador,
   cartasDeposito,
@@ -205,54 +196,38 @@ export default function TrocasDmeScreen({
 
   const slotDefs = useMemo(() => {
     if (!selectedTroca) return [];
-    if (Array.isArray(selectedTroca.slotTipos) && selectedTroca.slotTipos.length > 0) {
-      return selectedTroca.slotTipos;
-    }
-    return SLOTS_PROFISSIONAIS_DEFAULT.slice(0, selectedTroca.slotsCount || 6);
+    return selectedTroca.slotTipos?.length > 0
+      ? selectedTroca.slotTipos
+      : SLOTS_PROFISSIONAIS_DEFAULT.slice(0, selectedTroca.slotsCount || 6);
   }, [selectedTroca]);
 
-  const elegiveisDeposito = useMemo(() => {
-    const todas = cartasDeposito || [];
-    if (isRarityMode) {
-      return todas.filter((c) => {
-        const r = normStr(c.raridade);
-        return r === 'bronze' || r === 'prata';
-      });
-    }
-    return todas.filter((c) => TIPOS_PROFISSIONAIS.has(c.tipo));
-  }, [cartasDeposito, isRarityMode]);
-
-  const usedUids = useMemo(() => {
-    const set = new Set();
-    dmeSlots.forEach((c) => {
-      if (c?.uid) set.add(c.uid);
-    });
-    return set;
-  }, [dmeSlots]);
+  const usedUids = useMemo(() => new Set(dmeSlots.filter(Boolean).map((c) => c.uid)), [dmeSlots]);
 
   const availableCards = useMemo(() => {
     const q = normStr(searchTerm);
-    return elegiveisDeposito.filter((c) => {
+    return (cartasDeposito || []).filter((c) => {
       if (usedUids.has(c.uid)) return false;
+      const rar = normStr(c.raridade);
       if (isRarityMode) {
-        if (roleFilter !== 'todos' && normStr(c.raridade) !== roleFilter) return false;
-      } else if (roleFilter !== 'todos' && c.tipo !== roleFilter) {
-        return false;
+        if (rar !== 'bronze' && rar !== 'prata') return false;
+        if (roleFilter !== 'todos' && rar !== roleFilter) return false;
+      } else {
+        if (!TIPOS_PROFISSIONAIS.has(c.tipo)) return false;
+        if (roleFilter !== 'todos' && c.tipo !== roleFilter) return false;
       }
-      if (q) {
-        const matchName = normStr(c.nome).includes(q);
-        const matchSchool = (c.escolas || []).some((e) => normStr(e).includes(q));
-        const matchTipo = normStr(c.tipoLabel).includes(q);
-        return matchName || matchSchool || matchTipo;
-      }
-      return true;
+      if (!q) return true;
+      return (
+        normStr(c.nome).includes(q) ||
+        normStr(c.tipoLabel).includes(q) ||
+        (c.escolas || []).some((e) => normStr(e).includes(q))
+      );
     });
-  }, [elegiveisDeposito, usedUids, roleFilter, searchTerm, isRarityMode]);
+  }, [cartasDeposito, usedUids, roleFilter, searchTerm, isRarityMode]);
 
-  const evalResult = useMemo(() => {
-    if (!selectedTroca) return null;
-    return evaluateDmeLocal(selectedTroca, dmeSlots);
-  }, [selectedTroca, dmeSlots]);
+  const evalResult = useMemo(
+    () => (selectedTroca ? evaluateDmeLocal(selectedTroca, dmeSlots) : null),
+    [selectedTroca, dmeSlots]
+  );
 
   const handleSelectTroca = (troca) => {
     setSelectedTrocaId(troca.id);
@@ -262,17 +237,12 @@ export default function TrocasDmeScreen({
     setWonRewardCards([]);
   };
 
-  // Coloca a carta no espaço correspondente (por tipo de profissional ou por raridade)
   const handleAddCardToMatchingSlot = (card) => {
     if (!card || usedUids.has(card.uid)) return;
     setDmeSlots((prev) => {
-      let targetIdx = -1;
-      if (isRarityMode) {
-        const cardRar = normStr(card.raridade);
-        targetIdx = slotDefs.findIndex((s, idx) => s.raridade === cardRar && !prev[idx]);
-      } else {
-        targetIdx = slotDefs.findIndex((s) => s.tipo === card.tipo);
-      }
+      const targetIdx = isRarityMode
+        ? slotDefs.findIndex((s, idx) => s.raridade === normStr(card.raridade) && !prev[idx])
+        : slotDefs.findIndex((s) => s.tipo === card.tipo);
       if (targetIdx === -1) return prev;
       const next = [...prev];
       next[targetIdx] = card;
@@ -281,11 +251,7 @@ export default function TrocasDmeScreen({
   };
 
   const handleRemoveFromSlot = (slotIdx) => {
-    setDmeSlots((prev) => {
-      const next = [...prev];
-      next[slotIdx] = null;
-      return next;
-    });
+    setDmeSlots((prev) => prev.map((c, i) => (i === slotIdx ? null : c)));
   };
 
   const handleDropOnSlot = (e, slotIdx) => {
@@ -295,17 +261,11 @@ export default function TrocasDmeScreen({
       if (!raw) return;
       const card = JSON.parse(raw);
       const slotDef = slotDefs[slotIdx];
-      if (isRarityMode) {
-        if (slotDef?.raridade && normStr(card.raridade) !== slotDef.raridade) return;
-      } else if (slotDef?.tipo && card.tipo !== slotDef.tipo) {
-        return;
-      }
-      if (usedUids.has(card.uid)) return;
-      setDmeSlots((prev) => {
-        const next = [...prev];
-        next[slotIdx] = card;
-        return next;
-      });
+      const compatible = isRarityMode
+        ? !slotDef?.raridade || normStr(card.raridade) === slotDef.raridade
+        : !slotDef?.tipo || card.tipo === slotDef.tipo;
+      if (!compatible || usedUids.has(card.uid)) return;
+      setDmeSlots((prev) => prev.map((c, i) => (i === slotIdx ? card : c)));
     } catch {
       // ignore
     }
@@ -325,9 +285,10 @@ export default function TrocasDmeScreen({
     }
   };
 
+  const qtdDeposito = (cartasDeposito || []).length;
+
   return (
     <div className="deposito-shell">
-      {/* Top Navbar */}
       <header className="game-navbar">
         <div className="nav-brand">
           <span className="brand-logo">🔄</span>
@@ -340,34 +301,21 @@ export default function TrocasDmeScreen({
         </div>
 
         <div className="nav-controls">
-          <button
-            type="button"
-            className="btn-action btn-back-deposito"
-            onClick={onBackToDeposito}
-          >
-            📦 Meu Depósito ({(cartasDeposito || []).length})
+          <button type="button" className="btn-action btn-back-deposito" onClick={onBackToDeposito}>
+            📦 Meu Depósito ({qtdDeposito})
           </button>
-          {(cartasDeposito || []).length > 0 && (
-            <button
-              type="button"
-              className="btn-nav-apuracao"
-              onClick={onStartPlaying}
-            >
+          {qtdDeposito > 0 && (
+            <button type="button" className="btn-nav-apuracao" onClick={onStartPlaying}>
               🎭 Jogar com Minhas Cartas
             </button>
           )}
-          <button
-            type="button"
-            className="btn-action btn-clear-deck"
-            onClick={onLogout}
-          >
+          <button type="button" className="btn-action btn-clear-deck" onClick={onLogout}>
             🚪 Sair
           </button>
         </div>
       </header>
 
-      {/* VISÃO 1: LISTA DE OPÇÕES DE TROCAS (DME HUB) */}
-      {!selectedTroca && (
+      {!selectedTroca ? (
         <main className="deposito-main">
           <section className="dme-hub-intro">
             <h2>🔄 Escolha um Desafio de Troca (DME)</h2>
@@ -385,32 +333,14 @@ export default function TrocasDmeScreen({
               {(trocas || []).map((troca) => (
                 <div key={troca.id} className="dme-option-card">
                   <div className="dme-option-left">
-                    {troca.recompensaCarta ? (
-                      <>
-                        <div className="dme-reward-card-preview">
-                          <CardItem card={troca.recompensaCarta} isEquipped={false} />
-                        </div>
-                        <span className="dme-reward-label">✨ PRÊMIO ESPECIAL</span>
-                      </>
-                    ) : troca.recompensaPacote ? (
-                      <>
-                        <div className="dme-pack-preview-box">
-                          <span className="dme-pack-icon">{troca.recompensaPacote.icone || '🥇'}</span>
-                          <strong>{troca.recompensaPacote.quantidade}x OURO</strong>
-                          <small>Aleatórias</small>
-                        </div>
-                        <span className="dme-reward-label">🥇 PACOTE OURO</span>
-                      </>
-                    ) : null}
+                    <DmeRewardPreview troca={troca} variant="list" />
                   </div>
 
                   <div className="dme-option-body">
                     <div className="dme-option-top-row">
                       <span className="dme-pill-tag">DME • {troca.slotsCount} CARTAS</span>
                       {troca.concluida && (
-                        <span className="dme-done-badge">
-                          ✅ Concluída {troca.vezesConcluida}x
-                        </span>
+                        <span className="dme-done-badge">✅ Concluída {troca.vezesConcluida}x</span>
                       )}
                     </div>
                     <h3 className="dme-option-title">{troca.titulo}</h3>
@@ -436,12 +366,8 @@ export default function TrocasDmeScreen({
             </div>
           )}
         </main>
-      )}
-
-      {/* VISÃO 2: TELA DE MONTAGEM DA TROCA SELECIONADA */}
-      {selectedTroca && (
+      ) : (
         <main className="dme-builder-layout">
-          {/* Coluna Esquerda: Cartas do Depósito do Jogador */}
           <aside className="dme-inventory-sidebar">
             <div className="dme-sidebar-header">
               <h3>
@@ -481,9 +407,7 @@ export default function TrocasDmeScreen({
 
             <div className="dme-sidebar-cards">
               {availableCards.length === 0 ? (
-                <div className="dme-empty-box">
-                  Nenhuma carta disponível com este filtro.
-                </div>
+                <div className="dme-empty-box">Nenhuma carta disponível com este filtro.</div>
               ) : (
                 <div className="dme-cards-grid">
                   {availableCards.map((card) => (
@@ -501,7 +425,6 @@ export default function TrocasDmeScreen({
             </div>
           </aside>
 
-          {/* Coluna Direita: Montagem dos 6 Espaços + Requisitos + Prêmio */}
           <section className="dme-builder-board">
             <div className="dme-builder-topbar">
               <button
@@ -562,7 +485,6 @@ export default function TrocasDmeScreen({
                 <h2>{selectedTroca.titulo}</h2>
                 <p>{selectedTroca.descricao}</p>
 
-                {/* Checklist em tempo real */}
                 <div className="dme-checklist-box">
                   <h4>📋 Requisitos da Troca</h4>
                   <ul className="dme-checklist">
@@ -576,33 +498,17 @@ export default function TrocasDmeScreen({
                 </div>
               </div>
 
-              {selectedTroca.recompensaCarta ? (
-                <div className="dme-reward-showcase">
-                  <span className="dme-reward-label">PRÊMIO DA TROCA</span>
-                  <CardItem card={selectedTroca.recompensaCarta} isEquipped={false} />
-                </div>
-              ) : selectedTroca.recompensaPacote ? (
-                <div className="dme-reward-showcase">
-                  <span className="dme-reward-label">PRÊMIO DA TROCA</span>
-                  <div className="dme-pack-preview-box">
-                    <span className="dme-pack-icon">{selectedTroca.recompensaPacote.icone || '🥇'}</span>
-                    <strong>{selectedTroca.recompensaPacote.quantidade}x OURO</strong>
-                    <small>Cartas Aleatórias</small>
-                  </div>
-                </div>
-              ) : null}
+              <DmeRewardPreview troca={selectedTroca} variant="builder" />
             </div>
 
-            {/* Espaços da Troca */}
             <div className={`dme-slots-grid ${isRarityMode ? 'dme-slots-grid-10' : ''}`}>
               {slotDefs.map((slotDef, idx) => {
                 const card = dmeSlots[idx] || null;
                 const bonusInfo = !isRarityMode && card ? evalResult?.bonusByUid?.[card.uid] : null;
-                const slotKey = slotDef.slotKey || slotDef.tipo || idx;
                 const filterTarget = isRarityMode ? slotDef.raridade : slotDef.tipo;
                 return (
                   <div
-                    key={slotKey}
+                    key={slotDef.slotKey || slotDef.tipo || idx}
                     className={`dme-slot-box ${card ? 'filled' : 'empty'}`}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => handleDropOnSlot(e, idx)}
@@ -635,7 +541,7 @@ export default function TrocasDmeScreen({
                           bonusTotal={bonusInfo ? bonusInfo.bonusTotal : 0}
                           onUnequip={() => handleRemoveFromSlot(idx)}
                         />
-                        {bonusInfo && bonusInfo.bonusTotal > 0 && (
+                        {bonusInfo?.bonusTotal > 0 && (
                           <span className="dme-slot-synergy-tag">
                             🔥 +{bonusInfo.bonusTotal} sinergia
                           </span>
@@ -652,7 +558,6 @@ export default function TrocasDmeScreen({
               })}
             </div>
 
-            {/* Rodapé de Entrega da Troca */}
             <div className="dme-submit-footer">
               <span className="dme-warning-note">
                 ⚠️ Atenção: ao concluir a troca, as {selectedTroca.slotsCount} cartas escaladas
