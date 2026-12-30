@@ -356,6 +356,114 @@ class TestSinergiaService(unittest.TestCase):
         self.assertEqual(res_int['finalGeral'], 81)
         self.assertEqual(res_int['styleBonuses'][0]['type'], 'conflito_estilo_samba')
 
+    def test_metrica_numerica_estilo_5_posicoes(self):
+        """Valida suporte à métrica numérica (-2, -1, 0, 1, 2) incluindo valor 0 (equilibrado)."""
+        self.assertTrue(match_style(1, 2))
+        self.assertTrue(match_style(-2, -1))
+        self.assertTrue(match_style(0, -1))
+        self.assertTrue(match_style(1, 0))
+        self.assertTrue(match_style(0, 0))
+        self.assertFalse(match_style(1, -1))
+        self.assertFalse(match_style(-2, 2))
+
+        deck = {
+            'escola': {'uid': 'e1', 'tipo': 'escola', 'nome': 'Salgueiro', 'estilo': 0, 'estilo2': 0},
+            'carnavalesco': {
+                'uid': 'c1', 'tipo': 'carnavalesco', 'nome': 'Carnavalesco Num',
+                'geral': 80, 'estilo': -1, 'estilo2': 1, 'estilo3': 1, 'escolas': [],
+            },
+            'samba': {'uid': 's1', 'tipo': 'samba', 'nome': 'Samba Num', 'estilo': 2},
+            'interprete': {
+                'uid': 'i1', 'tipo': 'interprete', 'nome': 'Intérprete Num',
+                'geral': 80, 'estilo': -2, 'escolas': [],
+            },
+        }
+        res_c = calcular_bonus_carta(deck['carnavalesco'], deck)
+        # Escola com 0 em ambos os eixos (equilibrada) dá +2 em cada eixo (+4 total)
+        self.assertEqual(res_c['bonusTotal'], 4)
+        res_i = calcular_bonus_carta(deck['interprete'], deck)
+        # Samba +2 vs Intérprete -2 -> conflito extremo (-3)
+        self.assertEqual(res_i['bonusTotal'], -3)
+        self.assertEqual(res_i['finalGeral'], 77)
+
+        # Carnavalesco vs Escola + Enredo com intensidades variadas (+2/+2=+3, +1/-2=-2, +2/+1=+2, 0/-1=+2)
+        deck_carn = {
+            'escola': {'uid': 'e1', 'tipo': 'escola', 'nome': 'Beija-Flor', 'estilo': 2, 'estilo2': -2},
+            'enredo': {'uid': 'en1', 'tipo': 'enredo', 'nome': 'Enredo', 'estilo': 1, 'estilo2': 0},
+            'carnavalesco': {
+                'uid': 'c1', 'tipo': 'carnavalesco', 'nome': 'Carnavalesco',
+                'geral': 80, 'estilo': 2, 'estilo2': 1, 'estilo3': -1, 'escolas': [],
+            },
+        }
+        # Escola: estilo (2 vs 2 -> +3) + estilo2 (1 vs -2 -> -2) = +1
+        # Enredo: estilo (2 vs 1 -> +2) + estilo3/2 (-1 vs 0 -> +2) = +4
+        # Total = +5
+        res_carn_5 = calcular_bonus_carta(deck_carn['carnavalesco'], deck_carn)
+        self.assertEqual(res_carn_5['bonusTotal'], 5)
+        self.assertEqual(res_carn_5['finalGeral'], 85)
+
+    def test_sinergia_interprete_samba_matriz_completa(self):
+        """Valida toda a matriz 5x5 de sinergia entre Intérprete e Samba-Enredo."""
+        casos = [
+            # Mesmo polo positivo
+            (1, 1, 1),
+            (2, 1, 2),
+            (1, 2, 2),
+            (2, 2, 3),
+            # Mesmo polo negativo
+            (-1, -1, 1),
+            (-2, -1, 2),
+            (-1, -2, 2),
+            (-2, -2, 3),
+            # Equilibrado (0) em qualquer uma das cartas -> sempre +2
+            (0, -2, 2),
+            (0, -1, 2),
+            (0, 0, 2),
+            (0, 1, 2),
+            (0, 2, 2),
+            (-2, 0, 2),
+            (-1, 0, 2),
+            (1, 0, 2),
+            (2, 0, 2),
+            # Polos opostos (conflito)
+            (1, -1, -1),
+            (-1, 1, -1),
+            (2, -1, -2),
+            (-1, 2, -2),
+            (-2, 1, -2),
+            (1, -2, -2),
+            (2, -2, -3),
+            (-2, 2, -3),
+        ]
+        for est_int, est_samba, esperado in casos:
+            deck = {
+                'samba': {'uid': 's1', 'tipo': 'samba', 'nome': 'Samba', 'estilo': est_samba},
+                'interprete': {
+                    'uid': 'i1', 'tipo': 'interprete', 'nome': 'Intérprete',
+                    'geral': 80, 'estilo': est_int, 'escolas': [],
+                },
+            }
+            res = calcular_bonus_carta(deck['interprete'], deck)
+            self.assertEqual(
+                res['bonusTotal'],
+                esperado,
+                f'Falha para interprete={est_int}, samba={est_samba}',
+            )
+            self.assertEqual(res['finalGeral'], 80 + esperado)
+
+        # Samba especial soma +1 extra apenas quando há sinergia positiva
+        deck_esp_ok = {
+            'samba': {'uid': 's1', 'tipo': 'samba', 'nome': 'Samba Esp', 'estilo': 2, 'raridade': 'especial'},
+            'interprete': {'uid': 'i1', 'tipo': 'interprete', 'nome': 'Int', 'geral': 80, 'estilo': 2, 'escolas': []},
+        }
+        self.assertEqual(calcular_bonus_carta(deck_esp_ok['interprete'], deck_esp_ok)['bonusTotal'], 4)
+
+        deck_esp_err = {
+            'samba': {'uid': 's1', 'tipo': 'samba', 'nome': 'Samba Esp', 'estilo': 2, 'raridade': 'especial'},
+            'interprete': {'uid': 'i1', 'tipo': 'interprete', 'nome': 'Int', 'geral': 80, 'estilo': -2, 'escolas': []},
+        }
+        self.assertEqual(calcular_bonus_carta(deck_esp_err['interprete'], deck_esp_err)['bonusTotal'], -3)
+
 
 if __name__ == '__main__':
     unittest.main()

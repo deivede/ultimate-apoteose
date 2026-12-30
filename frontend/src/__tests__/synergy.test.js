@@ -301,5 +301,107 @@ describe('synergy.js - Motor de Sinergias do Deck', () => {
       { label: 'Lírico', bonus: 0 },
       { label: 'Portela', bonus: 0 }
     ]);
+
+    const numericPills = getCardTraitPills(
+      { tipo: 'escola', nome: 'Salgueiro', estilo: 0, estilo2: -1 },
+      null
+    );
+    expect(numericPills).toEqual([
+      { label: 'Equilibrado (0)', bonus: 0 },
+      { label: 'Irreverente (-1)', bonus: 0 }
+    ]);
+
+    const numericSambaPills = getCardTraitPills(
+      { tipo: 'samba', estilo: -2, escola: 'Imperatriz Leopoldinense' },
+      null
+    );
+    expect(numericSambaPills).toEqual([
+      { label: 'Oba-oba (-2)', bonus: 0 },
+      { label: 'Imperatriz Leopoldinense', bonus: 0 }
+    ]);
+  });
+
+  it('aplica a matriz 5x5 de sinergia entre Intérprete e Samba-Enredo (-2 a +2)', () => {
+    const casos = [
+      [1, 1, 1],
+      [2, 1, 2],
+      [1, 2, 2],
+      [2, 2, 3],
+      [-1, -1, 1],
+      [-2, -1, 2],
+      [-1, -2, 2],
+      [-2, -2, 3],
+      [0, -2, 2],
+      [0, -1, 2],
+      [0, 0, 2],
+      [0, 1, 2],
+      [0, 2, 2],
+      [-2, 0, 2],
+      [-1, 0, 2],
+      [1, 0, 2],
+      [2, 0, 2],
+      [1, -1, -1],
+      [-1, 1, -1],
+      [2, -1, -2],
+      [-1, 2, -2],
+      [-2, 1, -2],
+      [1, -2, -2],
+      [2, -2, -3],
+      [-2, 2, -3]
+    ];
+
+    casos.forEach(([estInt, estSamba, esperado]) => {
+      const deck = {
+        samba: { uid: 's1', tipo: 'samba', nome: 'Samba', estilo: estSamba },
+        interprete: {
+          uid: 'i1',
+          tipo: 'interprete',
+          nome: 'Intérprete',
+          geral: 80,
+          estilo: estInt,
+          escolas: []
+        }
+      };
+      const res = calculateCardBonuses(deck.interprete, deck);
+      expect(res.bonusEstilo).toBe(esperado);
+      expect(res.finalGeral).toBe(80 + esperado);
+    });
+
+    // Samba especial soma +1 extra apenas quando há sinergia positiva
+    const deckEspOk = {
+      samba: { uid: 's1', tipo: 'samba', nome: 'Samba Esp', estilo: 2, raridade: 'especial' },
+      interprete: { uid: 'i1', tipo: 'interprete', nome: 'Int', geral: 80, estilo: 2, escolas: [] }
+    };
+    expect(calculateCardBonuses(deckEspOk.interprete, deckEspOk).bonusEstilo).toBe(4);
+
+    const deckEspErr = {
+      samba: { uid: 's1', tipo: 'samba', nome: 'Samba Esp', estilo: 2, raridade: 'especial' },
+      interprete: { uid: 'i1', tipo: 'interprete', nome: 'Int', geral: 80, estilo: -2, escolas: [] }
+    };
+    expect(calculateCardBonuses(deckEspErr.interprete, deckEspErr).bonusEstilo).toBe(-3);
+  });
+
+  it('aplica a mesma lógica 5x5 para Carnavalesco x Escola e Carnavalesco x Enredo', () => {
+    const deck = {
+      escola: { uid: 'e1', tipo: 'escola', nome: 'Beija-Flor', estilo: 2, estilo2: -2 },
+      enredo: { uid: 'en1', tipo: 'enredo', nome: 'Enredo', estilo: 1, estilo2: 0 },
+      carnavalesco: {
+        uid: 'c1',
+        tipo: 'carnavalesco',
+        nome: 'Carnavalesco',
+        geral: 80,
+        estilo: 2,
+        estilo2: 1,
+        estilo3: -1,
+        escolas: []
+      }
+    };
+    // Escola: (2 vs 2 = +3) + (1 vs -2 = -2) = +1
+    // Enredo: (2 vs 1 = +2) + (-1 vs 0 = +2) = +4
+    const res = calculateCardBonuses(deck.carnavalesco, deck);
+    expect(res.bonusHarmoniaEscola).toBe(1);
+    expect(res.bonusCongruenciasEnredo).toBe(4);
+    expect(res.bonusEstilo).toBe(5);
+    expect(res.finalGeral).toBe(85);
   });
 });

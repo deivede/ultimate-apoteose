@@ -3,6 +3,59 @@ import SchoolLogoCSS from './SchoolLogoCSS';
 import ProfessionalAvatarPictogram, {
   hasCustomAvatarPictogram
 } from './ProfessionalAvatarPictogram';
+import { getCardStyleEntries, STYLE_AXES } from '../utils/synergy';
+
+const STYLE_SEGMENTS = [-2, -1, 0, 1, 2];
+
+/**
+ * Barra de energia de 5 segmentos (-2, -1, 0, +1, +2) para o verso das cartas.
+ * - 0 (Equilibrado): apenas o segmento central aceso
+ * - +1: centro + direita acesos (+2: centro + 2 da direita)
+ * - -1: centro + esquerda acesos (-2: centro + 2 da esquerda)
+ */
+function StyleEnergyBar({ axis, value, label }) {
+  const poles = STYLE_AXES[axis] || ['', ''];
+  const clamped = Math.max(-2, Math.min(2, Math.round(value)));
+
+  return (
+    <div
+      className="style-energy-row"
+      data-axis={axis}
+      data-value={clamped}
+      title={label}
+      aria-label={label}
+    >
+      <div className="style-energy-poles">
+        <span className={`style-energy-pole pole-left ${clamped < 0 ? 'pole-active' : ''}`}>
+          {poles[0]}
+        </span>
+        <span className={`style-energy-pole pole-right ${clamped > 0 ? 'pole-active' : ''}`}>
+          {poles[1]}
+        </span>
+      </div>
+      <div className="style-energy-bar" role="img" aria-label={label}>
+        {STYLE_SEGMENTS.map((seg) => {
+          const isLit =
+            clamped === 0
+              ? seg === 0
+              : clamped > 0
+              ? seg >= 0 && seg <= clamped
+              : seg <= 0 && seg >= clamped;
+          return (
+            <span
+              key={seg}
+              className={`style-energy-seg ${isLit ? 'seg-lit' : 'seg-off'}${
+                seg === 0 ? ' seg-center' : ''
+              }`}
+              data-seg={seg}
+              data-lit={isLit ? 'true' : 'false'}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 const ROLE_ICONS = {
   escola: '🏛️',
@@ -204,7 +257,7 @@ export default function CardItem({
     : card.escola
     ? [card.escola]
     : [];
-  const estilosList = [card.estilo, card.estilo2, card.estilo3].filter(Boolean);
+  const styleEntries = getCardStyleEntries(card);
 
   const handleDragStart = (e) => {
     if (isDisabled) {
@@ -242,7 +295,9 @@ export default function CardItem({
         isDisabled
           ? `${card.nome} (Inativa: apenas 1 carta Especial permitida no deck)`
           : isEquipped
-          ? `${card.nome} (Clique na carta para remover do deck)`
+          ? onUnequip
+            ? `${card.nome} (Clique na carta para remover do deck)`
+            : card.nome
           : `Arraste "${card.nome}" para o espaço de ${card.tipoLabel}`
       }
     >
@@ -283,6 +338,17 @@ export default function CardItem({
           <div className="playing-card-logo-wrap">
             {isProfissional ? (
               <ProfessionalAvatar card={card} />
+            ) : card.tipo === 'enredo' || card.tipo === 'samba' ? (
+              <div className="school-logo-composite">
+                <SchoolLogoCSS schoolName={card.escola || card.nome} />
+                <span
+                  className="prof-role-badge"
+                  title={card.tipoLabel || card.tipo}
+                  aria-label={card.tipoLabel || card.tipo}
+                >
+                  {card.tipo === 'enredo' ? '📖' : '🎵'}
+                </span>
+              </div>
             ) : (
               <SchoolLogoCSS
                 schoolName={card.tipo === 'escola' ? card.nome : card.escola || card.nome}
@@ -315,16 +381,35 @@ export default function CardItem({
             </div>
           )}
 
+          {card.usosRestantes !== undefined && card.usosRestantes !== null && (
+            <div
+              className={`card-back-uses-bar ${
+                card.usosRestantes <= 1 ? 'uses-last' : ''
+              }`}
+            >
+              Usos: {card.usosRestantes}/{card.usosMaximos || 2}
+            </div>
+          )}
+
           <div className="card-back-content">
-            {estilosList.length > 0 && (
+            {styleEntries.length > 0 && (
               <div className="card-back-section">
                 <span className="card-back-heading">Estilos</span>
-                <div className="card-back-pills">
-                  {estilosList.map((est, i) => (
-                    <span key={i} className="card-back-style-pill">
-                      {est}
-                    </span>
-                  ))}
+                <div className="style-energy-list">
+                  {styleEntries.map((entry, i) =>
+                    typeof entry.value === 'number' && Number.isFinite(entry.value) && entry.axis ? (
+                      <StyleEnergyBar
+                        key={entry.field || i}
+                        axis={entry.axis}
+                        value={entry.value}
+                        label={entry.label}
+                      />
+                    ) : (
+                      <span key={entry.field || i} className="card-back-style-pill">
+                        {entry.label}
+                      </span>
+                    )
+                  )}
                 </div>
               </div>
             )}

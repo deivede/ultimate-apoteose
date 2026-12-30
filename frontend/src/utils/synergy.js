@@ -34,8 +34,85 @@ function normalize(str) {
   return result;
 }
 
+export const STYLE_AXES = {
+  classico_moderno: ['Moderno', 'Clássico'],
+  pomposo_irreverente: ['Irreverente', 'Pomposo'],
+  fantasioso_objetivo: ['Objetivo', 'Fantasioso'],
+  lirico_obaoba: ['Oba-oba', 'Lírico']
+};
+
+export const CARD_STYLE_FIELDS = {
+  escola: [
+    { field: 'estilo', axis: 'classico_moderno' },
+    { field: 'estilo2', axis: 'pomposo_irreverente' }
+  ],
+  carnavalesco: [
+    { field: 'estilo', axis: 'classico_moderno' },
+    { field: 'estilo2', axis: 'pomposo_irreverente' },
+    { field: 'estilo3', axis: 'fantasioso_objetivo' }
+  ],
+  enredo: [
+    { field: 'estilo', axis: 'classico_moderno' },
+    { field: 'estilo2', axis: 'fantasioso_objetivo' }
+  ],
+  samba: [{ field: 'estilo', axis: 'lirico_obaoba' }],
+  interprete: [{ field: 'estilo', axis: 'lirico_obaoba' }]
+};
+
+const isNumericStyle = (val) => typeof val === 'number' && Number.isFinite(val);
+
+export function formatStyleValue(val, axis = null) {
+  if (val === null || val === undefined || val === '') return '';
+  if (!isNumericStyle(val)) {
+    const str = String(val).trim();
+    return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
+  }
+  if (val === 0) return 'Equilibrado (0)';
+  const poles = axis ? STYLE_AXES[axis] : null;
+  const sinal = val > 0 ? `+${val}` : `${val}`;
+  if (poles) {
+    const label = val > 0 ? poles[1] : poles[0];
+    return `${label} (${sinal})`;
+  }
+  return sinal;
+}
+
+export function getCardStyleEntries(card) {
+  if (!card) return [];
+  const schema = CARD_STYLE_FIELDS[card.tipo] || [
+    { field: 'estilo', axis: null },
+    { field: 'estilo2', axis: null },
+    { field: 'estilo3', axis: null }
+  ];
+  const entries = [];
+  for (const { field, axis } of schema) {
+    const val = card[field];
+    if (val === null || val === undefined || val === '') continue;
+    entries.push({
+      field,
+      axis,
+      value: val,
+      label: formatStyleValue(val, axis)
+    });
+  }
+  return entries;
+}
+
 function matchEstilo(estiloAlvo, estiloRequerido) {
-  if (!estiloAlvo || !estiloRequerido) return false;
+  if (
+    estiloAlvo === null ||
+    estiloAlvo === undefined ||
+    estiloAlvo === '' ||
+    estiloRequerido === null ||
+    estiloRequerido === undefined ||
+    estiloRequerido === ''
+  ) {
+    return false;
+  }
+  if (isNumericStyle(estiloAlvo) && isNumericStyle(estiloRequerido)) {
+    if (estiloAlvo === 0 || estiloRequerido === 0) return true;
+    return (estiloAlvo > 0 && estiloRequerido > 0) || (estiloAlvo < 0 && estiloRequerido < 0);
+  }
   const alvo = normalize(estiloAlvo);
   const req = normalize(estiloRequerido);
   return alvo === req || alvo.includes(req);
@@ -88,11 +165,28 @@ function findSchoolPartners(card, deck, schoolsCache) {
 export const isEspecialCard = (c) => Boolean(c && normalize(c.raridade) === 'especial');
 
 /**
- * Avalia um par de estilo (carta vs alvo) e retorna o item de bônus (+1/+2) ou conflito (-1).
+ * Calcula a pontuação base de sinergia/conflito entre dois valores de estilo
+ * na escala numérica de 5 posições (-2, -1, 0, +1, +2):
+ * - Qualquer carta com 0 (equilibrado): +2
+ * - Mesmo sinal: +(|a| + |b| - 1) -> (+1,+1)=+1, (+2,+1)=+2, (+2,+2)=+3 (e equivalente no negativo)
+ * - Sinais opostos: -(|a| + |b| - 1) -> (+1,-1)=-1, (+2,-1)=-2, (+2,-2)=-3
+ */
+export function calculateNumericStylePoints(cardVal, targetVal) {
+  if (cardVal === 0 || targetVal === 0) return 2;
+  const magnitude = Math.abs(cardVal) + Math.abs(targetVal) - 1;
+  if ((cardVal > 0 && targetVal > 0) || (cardVal < 0 && targetVal < 0)) {
+    return magnitude;
+  }
+  return -magnitude;
+}
+
+/**
+ * Avalia um par de estilo (carta vs alvo) e retorna o item de bônus ou conflito.
  */
 function evaluateStylePair({
   cardVal,
   targetVal,
+  field,
   okType,
   errType,
   dimension,
@@ -100,10 +194,30 @@ function evaluateStylePair({
   errDesc,
   extraEspecial = 0
 }) {
-  if (!cardVal || !targetVal) return null;
-  const isMatch = matchEstilo(targetVal, cardVal);
+  if (
+    cardVal === null ||
+    cardVal === undefined ||
+    cardVal === '' ||
+    targetVal === null ||
+    targetVal === undefined ||
+    targetVal === ''
+  ) {
+    return null;
+  }
+
+  let isMatch;
+  let points;
+  if (isNumericStyle(cardVal) && isNumericStyle(targetVal)) {
+    const basePoints = calculateNumericStylePoints(cardVal, targetVal);
+    isMatch = basePoints > 0;
+    points = isMatch ? basePoints + extraEspecial : basePoints;
+  } else {
+    isMatch = matchEstilo(targetVal, cardVal);
+    points = isMatch ? 1 + extraEspecial : -1;
+  }
+
   const item = {
-    points: isMatch ? 1 + extraEspecial : -1,
+    points,
     type: isMatch ? okType : errType,
     value: cardVal,
     description: isMatch
@@ -112,6 +226,7 @@ function evaluateStylePair({
         : okDesc
       : errDesc
   };
+  if (field) item.field = field;
   if (dimension) item.dimension = dimension;
   return item;
 }
@@ -180,26 +295,32 @@ export function calculateCardBonuses(card, deck, schoolsCache = null) {
 
     if (escola) {
       const escExtra = isEspecialCard(escola) ? 1 : 0;
+      const c1Lbl = formatStyleValue(c1, 'classico_moderno');
+      const e1Lbl = formatStyleValue(escola.estilo, 'classico_moderno');
+      const c2Lbl = formatStyleValue(c2, 'pomposo_irreverente');
+      const e2Lbl = formatStyleValue(escola.estilo2, 'pomposo_irreverente');
       [
         evaluateStylePair({
           cardVal: c1,
           targetVal: escola.estilo,
+          field: 'estilo',
           okType: 'estilo_escola',
           errType: 'conflito_estilo_escola',
           dimension: 'Estilo Visual',
           extraEspecial: escExtra,
-          okDesc: `Harmonia de Estilo com a Escola (${escola.nome}): "${c1}" compatível com "${escola.estilo}"`,
-          errDesc: `Conflito de Estilo com a Escola (${escola.nome}): "${c1}" diferente de "${escola.estilo}"`
+          okDesc: `Harmonia de Estilo com a Escola (${escola.nome}): "${c1Lbl}" compatível com "${e1Lbl}"`,
+          errDesc: `Conflito de Estilo com a Escola (${escola.nome}): "${c1Lbl}" diferente de "${e1Lbl}"`
         }),
         evaluateStylePair({
           cardVal: c2,
           targetVal: escola.estilo2,
+          field: 'estilo2',
           okType: 'estilo_escola',
           errType: 'conflito_estilo_escola',
           dimension: 'Porte Estético',
           extraEspecial: escExtra,
-          okDesc: `Harmonia Estética com a Escola (${escola.nome}): "${c2}" compatível com "${escola.estilo2}"`,
-          errDesc: `Conflito Estético com a Escola (${escola.nome}): "${c2}" diferente de "${escola.estilo2}"`
+          okDesc: `Harmonia Estética com a Escola (${escola.nome}): "${c2Lbl}" compatível com "${e2Lbl}"`,
+          errDesc: `Conflito Estético com a Escola (${escola.nome}): "${c2Lbl}" diferente de "${e2Lbl}"`
         })
       ]
         .filter(Boolean)
@@ -211,26 +332,32 @@ export function calculateCardBonuses(card, deck, schoolsCache = null) {
 
     if (enredo) {
       const enrExtra = isEspecialCard(enredo) ? 1 : 0;
+      const c1Lbl = formatStyleValue(c1, 'classico_moderno');
+      const en1Lbl = formatStyleValue(enredo.estilo, 'classico_moderno');
+      const c3Lbl = formatStyleValue(c3, 'fantasioso_objetivo');
+      const en2Lbl = formatStyleValue(enredo.estilo2, 'fantasioso_objetivo');
       [
         evaluateStylePair({
           cardVal: c1,
           targetVal: enredo.estilo,
+          field: 'estilo',
           okType: 'congruencia_enredo',
           errType: 'conflito_estilo_enredo',
           dimension: 'Estilo',
           extraEspecial: enrExtra,
-          okDesc: `Congruência de Estilo com Enredo ("${enredo.nome}"): ambos são "${c1}"`,
-          errDesc: `Conflito de Estilo com Enredo ("${enredo.nome}"): "${c1}" diferente de "${enredo.estilo}"`
+          okDesc: `Congruência de Estilo com Enredo ("${enredo.nome}"): "${c1Lbl}"`,
+          errDesc: `Conflito de Estilo com Enredo ("${enredo.nome}"): "${c1Lbl}" diferente de "${en1Lbl}"`
         }),
         evaluateStylePair({
           cardVal: c3,
           targetVal: enredo.estilo2,
+          field: 'estilo3',
           okType: 'congruencia_enredo',
           errType: 'conflito_estilo_enredo',
           dimension: 'Enfoque Temático',
           extraEspecial: enrExtra,
-          okDesc: `Congruência Temática com Enredo ("${enredo.nome}"): ambos são "${c3}"`,
-          errDesc: `Conflito Temático com Enredo ("${enredo.nome}"): "${c3}" diferente de "${enredo.estilo2}"`
+          okDesc: `Congruência Temática com Enredo ("${enredo.nome}"): "${c3Lbl}"`,
+          errDesc: `Conflito Temático com Enredo ("${enredo.nome}"): "${c3Lbl}" diferente de "${en2Lbl}"`
         })
       ]
         .filter(Boolean)
@@ -239,15 +366,27 @@ export function calculateCardBonuses(card, deck, schoolsCache = null) {
           styleBonuses.push(item);
         });
     }
-  } else if (card.tipo === 'interprete' && card.estilo && deck.samba?.estilo) {
+  } else if (
+    card.tipo === 'interprete' &&
+    card.estilo !== null &&
+    card.estilo !== undefined &&
+    card.estilo !== '' &&
+    deck.samba &&
+    deck.samba.estilo !== null &&
+    deck.samba.estilo !== undefined &&
+    deck.samba.estilo !== ''
+  ) {
+    const cLbl = formatStyleValue(card.estilo, 'lirico_obaoba');
+    const sLbl = formatStyleValue(deck.samba.estilo, 'lirico_obaoba');
     const item = evaluateStylePair({
       cardVal: card.estilo,
       targetVal: deck.samba.estilo,
+      field: 'estilo',
       okType: 'estilo_samba',
       errType: 'conflito_estilo_samba',
       extraEspecial: isEspecialCard(deck.samba) ? 1 : 0,
-      okDesc: `Harmonia de Estilo com o Samba-Enredo ("${deck.samba.nome}"): ambos são "${card.estilo}"`,
-      errDesc: `Conflito de Estilo com o Samba-Enredo ("${deck.samba.nome}"): "${card.estilo}" diferente de "${deck.samba.estilo}"`
+      okDesc: `Harmonia de Estilo com o Samba-Enredo ("${deck.samba.nome}"): "${cLbl}" com "${sLbl}"`,
+      errDesc: `Conflito de Estilo com o Samba-Enredo ("${deck.samba.nome}"): "${cLbl}" diferente de "${sLbl}"`
     });
     if (item) styleBonuses.push(item);
   }
@@ -342,19 +481,23 @@ export function getCardTraitPills(card, bonusInfo) {
   const pills = [];
   const styleBonuses = bonusInfo?.styleBonuses || [];
   const schoolBonuses = bonusInfo?.schoolBonuses || [];
-  const capitalize = (str) => (str ? str.charAt(0).toUpperCase() + str.slice(1) : '');
-  const cardPrimaryStyle = (card.estilo || '').toLowerCase().trim();
 
-  [card.estilo, card.estilo2, card.estilo3].filter(Boolean).forEach((trait) => {
-    const normTrait = trait.toLowerCase().trim();
+  getCardStyleEntries(card).forEach(({ field, value, label }) => {
+    const normTrait = String(value).toLowerCase().trim();
     const pts = styleBonuses.reduce((acc, b) => {
-      const matchesValue = b.value && b.value.toLowerCase().trim() === normTrait;
+      if (b.field) {
+        return b.field === field ? acc + (b.points ?? 1) : acc;
+      }
+      const matchesValue =
+        b.value !== null &&
+        b.value !== undefined &&
+        String(b.value).toLowerCase().trim() === normTrait;
       const matchesSamba =
         (b.type === 'estilo_samba' || b.type === 'conflito_estilo_samba') &&
-        normTrait === cardPrimaryStyle;
+        field === 'estilo';
       return matchesValue || matchesSamba ? acc + (b.points ?? 1) : acc;
     }, 0);
-    pills.push({ label: capitalize(trait), bonus: pts });
+    pills.push({ label, bonus: pts });
   });
 
   if (schoolBonuses.length > 0) {
