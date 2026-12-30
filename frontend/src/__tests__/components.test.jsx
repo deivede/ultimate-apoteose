@@ -54,6 +54,41 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     expect(htmlBase).toContain('card-tier-ouro');
     expect(htmlBase).toContain('Leandro Vieira');
 
+    const usosHtml = renderToStaticMarkup(
+      <CardItem card={{ ...card, uid: 'u1', usosRestantes: 2, usosMaximos: 2 }} isEquipped={false} />
+    );
+    expect(usosHtml).not.toContain('card-uses-badge');
+    expect(usosHtml).toContain('card-back-uses-bar');
+    expect(usosHtml).toContain('Usos: 2/2');
+    expect(usosHtml).not.toContain('⚡');
+
+    // Barra de energia de 5 segmentos (-2, -1, 0, +1, +2) no verso da carta
+    const checkLitSegments = (value, expectedLit) => {
+      const styleCard = {
+        uid: `style_test_${value}`,
+        tipo: 'samba',
+        tipoLabel: 'Samba-Enredo',
+        icone: '🎵',
+        nome: 'Samba Teste',
+        escola: 'Portela',
+        estilo: value
+      };
+      const html = renderToStaticMarkup(<CardItem card={styleCard} isEquipped={false} />);
+      expect(html).toContain('style-energy-bar');
+      expect(html).toContain('Oba-oba');
+      expect(html).toContain('Lírico');
+      for (const seg of [-2, -1, 0, 1, 2]) {
+        const isExpectedLit = expectedLit.includes(seg);
+        expect(html).toContain(`data-seg="${seg}" data-lit="${isExpectedLit ? 'true' : 'false'}"`);
+      }
+    };
+
+    checkLitSegments(0, [0]);
+    checkLitSegments(1, [0, 1]);
+    checkLitSegments(2, [0, 1, 2]);
+    checkLitSegments(-1, [-1, 0]);
+    checkLitSegments(-2, [-2, -1, 0]);
+
     const prataHtml = renderToStaticMarkup(
       <CardItem card={{ ...card, uid: 'p1', raridade: 'prata', geral: 78 }} />
     );
@@ -111,7 +146,7 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
       expect(rendered).toContain('prof-pictogram-svg');
     });
 
-    // Todos os 19 intérpretes do catálogo devem possuir avatar pictograma próprio
+    // Todos os 21 intérpretes do catálogo devem possuir avatar pictograma próprio
     catalogoFallback.interprete.forEach((interpreteCard) => {
       expect(hasCustomAvatarPictogram(interpreteCard.nome)).toBe(true);
       const rendered = renderToStaticMarkup(<CardItem card={interpreteCard} isEquipped={false} />);
@@ -167,7 +202,43 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
       );
       expect(escolaHtml).toContain('css-school-crest-image');
       expect(escolaHtml).toContain(src);
+      expect(escolaHtml).not.toContain('prof-role-badge');
     });
+
+    // Cartas de enredo exibem ícone de livro (📖) e cartas de samba exibem nota musical (🎵) no canto inferior direito
+    const enredoHtml = renderToStaticMarkup(
+      <CardItem
+        card={{
+          uid: 'enredo_teste',
+          tipo: 'enredo',
+          tipoLabel: 'Enredo',
+          icone: '📜',
+          nome: 'Tupinicópolis',
+          escola: 'Mocidade Independente de Padre Miguel'
+        }}
+        isEquipped={false}
+      />
+    );
+    expect(enredoHtml).toContain('school-logo-composite');
+    expect(enredoHtml).toContain('prof-role-badge');
+    expect(enredoHtml).toContain('📖');
+
+    const sambaHtml = renderToStaticMarkup(
+      <CardItem
+        card={{
+          uid: 'samba_teste',
+          tipo: 'samba',
+          tipoLabel: 'Samba-Enredo',
+          icone: '🎵',
+          nome: 'Os Olhos da Noite',
+          escola: 'Portela'
+        }}
+        isEquipped={false}
+      />
+    );
+    expect(sambaHtml).toContain('school-logo-composite');
+    expect(sambaHtml).toContain('prof-role-badge');
+    expect(sambaHtml).toContain('🎵');
   });
 
   it('CarnavalescosGalleryPage exibe todas as 22 cartas de carnavalescos com status 22 / 22', () => {
@@ -192,12 +263,12 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     });
   });
 
-  it('InterpretesGalleryPage exibe todas as 19 cartas de intérpretes com status 19 / 19', () => {
+  it('InterpretesGalleryPage exibe todas as 21 cartas de intérpretes com status 21 / 21', () => {
     const galleryHtml = renderToStaticMarkup(
       <InterpretesGalleryPage catalogo={catalogoFallback} onBack={() => {}} />
     );
     expect(galleryHtml).toContain('Galeria Provisória — Intérpretes');
-    expect(galleryHtml).toContain('19 / 19 avatares prontos');
+    expect(galleryHtml).toContain('21 / 21 avatares prontos');
     catalogoFallback.interprete.forEach((c) => {
       expect(galleryHtml).toContain(c.nome);
     });
@@ -276,6 +347,7 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     expect(filledHtml).toContain('82');
     expect(filledHtml).not.toContain('slot-geral-shield');
     expect(filledHtml).not.toContain('deck-trait-pill');
+    expect(filledHtml).not.toContain('Clique na carta para remover do deck');
     expect(filledHtml).not.toContain('#2');
 
     const penalizedHtml = renderToStaticMarkup(

@@ -6,6 +6,7 @@ import StandingsTable from '../components/apuracao/StandingsTable';
 import TvQuesitoBoard from '../components/apuracao/TvQuesitoBoard';
 import DesfileAnimation from '../components/DesfileAnimation';
 import SchoolLogoCSS, { getSchoolSlug } from '../components/SchoolLogoCSS';
+import CardItem from '../components/CardItem';
 import SlotRoleIcon from '../components/SlotRoleIcon';
 import ProfessionalsGalleryPage from '../components/ProfessionalsGalleryPage';
 import { QUESITOS_CONFIG } from '../utils/apuracao';
@@ -160,6 +161,12 @@ describe('Novos Componentes de Apuração, Desfile, Logos e Galeria Genérica', 
     expect(getSchoolSlug('Estação Primeira de Mangueira')).toBe('mangueira');
     expect(getSchoolSlug('União de Maricá')).toBe('uniao-de-marica');
     expect(getSchoolSlug('Beija Flor de Nilópolis')).toBe('beija-flor');
+    expect(getSchoolSlug('Mocidade Independente de Padre Miguel')).toBe('mocidade');
+    expect(getSchoolSlug('Unidos de Padre Miguel')).toBe('unidos-de-padre-miguel');
+    expect(getSchoolSlug('Império Serrano')).toBe('imperio-serrano');
+    expect(getSchoolSlug('São Clemente')).toBe('sao-clemente');
+    expect(getSchoolSlug('Estácio de Sá')).toBe('estacio');
+    expect(getSchoolSlug('Caprichosos de Pilares')).toBe('caprichosos');
     expect(getSchoolSlug('Escola Desconhecida')).toBe('default-escola');
 
     const imgHtml = renderToStaticMarkup(<SchoolLogoCSS schoolName="Imperatriz Leopoldinense" />);
@@ -169,6 +176,44 @@ describe('Novos Componentes de Apuração, Desfile, Logos e Galeria Genérica', 
     const cssHtml = renderToStaticMarkup(<SchoolLogoCSS schoolName="Portela" />);
     expect(cssHtml).toContain('crest-portela');
     expect(cssHtml).toContain('art-portela');
+
+    const novasEscolasCss = [
+      { nome: 'Império Serrano', slug: 'imperio-serrano' },
+      { nome: 'São Clemente', slug: 'sao-clemente' },
+      { nome: 'Estácio de Sá', slug: 'estacio' },
+      { nome: 'Unidos de Padre Miguel', slug: 'unidos-de-padre-miguel' },
+      { nome: 'Caprichosos de Pilares', slug: 'caprichosos' }
+    ];
+    novasEscolasCss.forEach(({ nome, slug }) => {
+      const html = renderToStaticMarkup(<SchoolLogoCSS schoolName={nome} />);
+      expect(html).toContain(`crest-${slug}`);
+      expect(html).toContain(`art-${slug}`);
+      expect(html).not.toContain('art-default-crest');
+    });
+
+    // Varredura completa: nenhuma carta de escola, enredo ou samba pode cair no escudo genérico
+    ['escola', 'enredo', 'samba'].forEach((tipo) => {
+      (catalogoFallback[tipo] || []).forEach((card) => {
+        const html = renderToStaticMarkup(<CardItem card={card} />);
+        expect(html).not.toContain('art-default-crest');
+        if (tipo === 'enredo') {
+          expect(html).toContain('📖');
+        }
+        if (tipo === 'samba') {
+          expect(html).toContain('🎵');
+        }
+      });
+    });
+
+    // Confirma enredos e sambas específicos das novas escolas com escudo CSS + badge
+    const enredoSC = catalogoFallback.enredo.find((c) => c.escola === 'São Clemente');
+    expect(renderToStaticMarkup(<CardItem card={enredoSC} />)).toContain('art-sao-clemente');
+    const enredoEst = catalogoFallback.enredo.find((c) => c.escola === 'Estácio de Sá');
+    expect(renderToStaticMarkup(<CardItem card={enredoEst} />)).toContain('art-estacio');
+    const sambaImp = catalogoFallback.samba.find((c) => c.escola === 'Império Serrano');
+    expect(renderToStaticMarkup(<CardItem card={sambaImp} />)).toContain('art-imperio-serrano');
+    const sambaEst = catalogoFallback.samba.find((c) => c.escola === 'Estácio de Sá');
+    expect(renderToStaticMarkup(<CardItem card={sambaEst} />)).toContain('art-estacio');
 
     const defaultHtml = renderToStaticMarkup(<SchoolLogoCSS schoolName="Agremiação Nova" />);
     expect(defaultHtml).toContain('art-default-crest');
@@ -193,6 +238,27 @@ describe('Novos Componentes de Apuração, Desfile, Logos e Galeria Genérica', 
     );
     expect(html).toContain('Galeria Provisória — Mestres de Bateria');
     expect(html).toContain('15 / 15 avatares prontos');
+
+    const escolasHtml = renderToStaticMarkup(
+      <ProfessionalsGalleryPage galleryKey="escolas" catalogo={catalogoFallback} onBack={() => {}} />
+    );
+    expect(escolasHtml).toContain('Galeria Provisória — Escolas');
+    expect(escolasHtml).toContain('19 / 19 escudos prontos');
+    expect(escolasHtml).toContain('Unidos de Padre Miguel');
+
+    const enredosHtml = renderToStaticMarkup(
+      <ProfessionalsGalleryPage galleryKey="enredos" catalogo={catalogoFallback} onBack={() => {}} />
+    );
+    expect(enredosHtml).toContain('Galeria Provisória — Enredos');
+    expect(enredosHtml).toContain('31 / 31 escudos prontos');
+    expect(enredosHtml).toContain('📖');
+
+    const sambasHtml = renderToStaticMarkup(
+      <ProfessionalsGalleryPage galleryKey="sambas" catalogo={catalogoFallback} onBack={() => {}} />
+    );
+    expect(sambasHtml).toContain('Galeria Provisória — Samba-Enredo');
+    expect(sambasHtml).toContain('29 / 29 escudos prontos');
+    expect(sambasHtml).toContain('🎵');
 
     const fallbackHtml = renderToStaticMarkup(
       <ProfessionalsGalleryPage galleryKey="inexistente" catalogo={null} onBack={() => {}} />

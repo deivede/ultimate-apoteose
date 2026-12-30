@@ -37,6 +37,10 @@ export default function DeckBoard({
   onAutoFillDeck,
   onNovoSorteio,
   onOpenGallery,
+  onBackToDeposito,
+  onOpenTrocas,
+  onBackToLogin,
+  playerLabel = null,
   loading = false,
   draggedCard,
   ...restProps
@@ -80,6 +84,41 @@ export default function DeckBoard({
             );
           })}
 
+          {playerLabel && (
+            <span className="deck-player-pill" title="Jogador logado">
+              🎭 {playerLabel}
+            </span>
+          )}
+          {onBackToDeposito && (
+            <button
+              type="button"
+              className="btn-action btn-back-deposito"
+              onClick={onBackToDeposito}
+              title="Voltar ao seu Depósito de Cartas e Conquistas"
+            >
+              📦 Meu Depósito
+            </button>
+          )}
+          {onOpenTrocas && (
+            <button
+              type="button"
+              className="btn-action btn-open-trocas"
+              onClick={onOpenTrocas}
+              title="Abrir aba de Trocas de Cartas (DME)"
+            >
+              🔄 Trocas (DME)
+            </button>
+          )}
+          {onBackToLogin && (
+            <button
+              type="button"
+              className="btn-action btn-back-deposito"
+              onClick={onBackToLogin}
+              title="Voltar à tela inicial de login"
+            >
+              🔑 Tela Inicial
+            </button>
+          )}
           {onNovoSorteio && (
             <button
               type="button"

@@ -96,7 +96,6 @@ export default function DeckSlot({
                 isEquipped={true}
                 displayGeral={displayGeral}
                 bonusTotal={bonusInfo?.bonusTotal || 0}
-                onUnequip={() => onUnequip && onUnequip(tipo)}
               />
             </div>
           </div>

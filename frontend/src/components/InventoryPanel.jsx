@@ -1,6 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import CardItem from './CardItem';
-import { isEspecialCard, calculateDeckStats, getCardTraitPills } from '../utils/synergy';
+import {
+  isEspecialCard,
+  calculateDeckStats,
+  getCardTraitPills,
+  getCardStyleEntries
+} from '../utils/synergy';
 
 function GhostCard({ card, bonusInfo, onUnequip }) {
   const traitPills = getCardTraitPills(card, bonusInfo);
@@ -112,7 +117,7 @@ export default function InventoryPanel({
       return (
         card.nome?.toLowerCase().includes(query) ||
         card.tipoLabel?.toLowerCase().includes(query) ||
-        card.estilo?.toLowerCase().includes(query)
+        getCardStyleEntries(card).some((entry) => entry.label.toLowerCase().includes(query))
       );
     });
   }, [inventory, equippedUidMap, selectedCategory, searchTerm]);
