@@ -31,7 +31,8 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
     expect(html).toContain('ULTIMATE APOTEOSE');
     expect(html).toContain('Entrar');
     expect(html).toContain('Nova Inscrição');
-    expect(html).toContain('value="jogador"');
+    expect(html).not.toContain('value="jogador"');
+    expect(html).not.toContain('value="1234"');
     expect(html).toContain('Entrar no Depósito de Cartas');
     expect(html).toContain('Abrir Modo Teste (Sorteio Livre)');
     expect(html).not.toContain('login-test-hint');

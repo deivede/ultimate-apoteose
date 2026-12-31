@@ -6,8 +6,8 @@ import React, { useState } from 'react';
  */
 export default function LoginScreen({ onAuthSuccess, onEnterTestMode }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register'
-  const [username, setUsername] = useState('jogador');
-  const [password, setPassword] = useState('1234');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [nomeExibicao, setNomeExibicao] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
