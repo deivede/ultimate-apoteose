@@ -76,3 +76,18 @@ export function useIsMobileDevice() {
 
   return isMobile;
 }
+
+/**
+ * Resolve a aba mobile ('deck' | 'cartas') ao finalizar um gesto de deslize horizontal.
+ * - No deck: deslizar para a esquerda (deltaX <= -threshold) abre 'cartas'.
+ * - Nas cartas: deslizar para a direita (deltaX >= threshold) volta para 'deck'.
+ */
+export function resolveMobileSwipeTab({ currentTab = 'deck', deltaX = 0, threshold = 55 } = {}) {
+  if (currentTab === 'deck' && deltaX <= -threshold) {
+    return 'cartas';
+  }
+  if (currentTab === 'cartas' && deltaX >= threshold) {
+    return 'deck';
+  }
+  return currentTab;
+}

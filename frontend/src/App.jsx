@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import InventoryPanel from './components/InventoryPanel';
 import DeckBoard from './components/DeckBoard';
 import ApuracaoModal from './components/ApuracaoModal';
@@ -11,7 +11,7 @@ import CardGalleriesModal from './components/CardGalleriesModal';
 import ProfessionalsGalleryPage, { GALLERIES_CONFIG } from './components/ProfessionalsGalleryPage';
 import { calculateDeckStats, isEspecialCard } from './utils/synergy';
 import { shuffleArray } from './utils/sorteioMaquina';
-import { useIsMobileDevice } from './utils/mobileDevice';
+import { useIsMobileDevice, resolveMobileSwipeTab } from './utils/mobileDevice';
 import catalogoFallback from './data/catalogoFallback.json';
 import './App.css';
 
@@ -77,7 +77,87 @@ export default function App() {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isGalleriesOpen, setIsGalleriesOpen] = useState(false);
   const [mobileViewTab, setMobileViewTab] = useState('deck');
+  const [swipeOffsetPx, setSwipeOffsetPx] = useState(0);
+  const [isSwiping, setIsSwiping] = useState(false);
+  const touchSwipeRef = useRef({
+    active: false,
+    lockedHorizontal: false,
+    lockedVertical: false,
+    startX: 0,
+    startY: 0,
+    lastDeltaX: 0
+  });
   const isMobile = useIsMobileDevice();
+
+  const handleMobileTouchStart = useCallback(
+    (e) => {
+      if (!isMobile || !e.touches || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      touchSwipeRef.current = {
+        active: true,
+        lockedHorizontal: false,
+        lockedVertical: false,
+        startX: touch.clientX,
+        startY: touch.clientY,
+        lastDeltaX: 0
+      };
+    },
+    [isMobile]
+  );
+
+  const handleMobileTouchMove = useCallback(
+    (e) => {
+      const state = touchSwipeRef.current;
+      if (!isMobile || !state.active || !e.touches || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - state.startX;
+      const dy = touch.clientY - state.startY;
+
+      if (!state.lockedHorizontal && !state.lockedVertical) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) {
+          state.lockedVertical = true;
+          return;
+        }
+        if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          state.lockedHorizontal = true;
+          setIsSwiping(true);
+        } else {
+          return;
+        }
+      }
+
+      if (!state.lockedHorizontal) return;
+
+      // Limita o deslocamento para não arrastar além das bordas
+      const clampedDx =
+        mobileViewTab === 'deck'
+          ? Math.max(-220, Math.min(24, dx))
+          : Math.min(220, Math.max(-24, dx));
+
+      state.lastDeltaX = dx;
+      setSwipeOffsetPx(clampedDx);
+    },
+    [isMobile, mobileViewTab]
+  );
+
+  const handleMobileTouchEnd = useCallback(() => {
+    const state = touchSwipeRef.current;
+    if (!state.active) return;
+    if (state.lockedHorizontal) {
+      const nextTab = resolveMobileSwipeTab({
+        currentTab: mobileViewTab,
+        deltaX: state.lastDeltaX
+      });
+      if (nextTab !== mobileViewTab) {
+        setMobileViewTab(nextTab);
+      }
+    }
+    touchSwipeRef.current.active = false;
+    touchSwipeRef.current.lockedHorizontal = false;
+    touchSwipeRef.current.lockedVertical = false;
+    setIsSwiping(false);
+    setSwipeOffsetPx(0);
+  }, [mobileViewTab]);
   const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoFallback);
   const [activeGallery, setActiveGallery] = useState(getInitialGalleryFromUrl);
 
@@ -496,6 +576,7 @@ export default function App() {
           resettingAccount={resettingAccount}
           onLogout={handleLogout}
           openingPackId={openingPackId}
+          isMobile={isMobile}
         />
       ) : screen === 'trocas' && depositoData ? (
         <TrocasDmeScreen
@@ -514,6 +595,10 @@ export default function App() {
           className={`game-container ${
             isMobile ? `mobile-game-container mobile-tab-${mobileViewTab}` : ''
           }`}
+          onTouchStart={isMobile ? handleMobileTouchStart : undefined}
+          onTouchMove={isMobile ? handleMobileTouchMove : undefined}
+          onTouchEnd={isMobile ? handleMobileTouchEnd : undefined}
+          onTouchCancel={isMobile ? handleMobileTouchEnd : undefined}
         >
           {isMobile && (
             <nav className="mobile-view-switcher" aria-label="Alternar entre Deck e Cartas">
@@ -533,7 +618,20 @@ export default function App() {
               </button>
             </nav>
           )}
-          <main className="game-main-layout">
+          <main
+            className={`game-main-layout ${isMobile ? 'mobile-swipe-track' : ''} ${
+              isSwiping ? 'is-swiping' : ''
+            }`}
+            style={
+              isMobile
+                ? {
+                    transform: `translate3d(calc(${
+                      mobileViewTab === 'cartas' ? '-50%' : '0%'
+                    } + ${swipeOffsetPx}px), 0, 0)`
+                  }
+                : undefined
+            }
+          >
             <InventoryPanel
               inventory={inventory}
               deck={deck}

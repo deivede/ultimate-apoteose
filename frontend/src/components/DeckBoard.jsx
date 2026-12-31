@@ -112,9 +112,9 @@ export default function DeckBoard({
             type="button"
             className="btn-action btn-open-apuracao"
             onClick={onOpenApuracao}
-            title="Abrir a janela de Apuração dos 10 Quesitos"
+            title="Ir para o desfile e apuração dos 10 Quesitos"
           >
-            🏆 Executar Apuração (10 Quesitos)
+            🥁 Ir para Desfile
           </button>
           {stats.filledCount > 0 && (
             <button

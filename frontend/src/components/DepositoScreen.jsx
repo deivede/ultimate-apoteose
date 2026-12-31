@@ -36,7 +36,8 @@ export default function DepositoScreen({
   onResetAccount,
   resettingAccount = false,
   onLogout,
-  openingPackId
+  openingPackId,
+  isMobile = false
 }) {
   const [selectedType, setSelectedType] = useState('todas');
   const [selectedRarity, setSelectedRarity] = useState('todas');
@@ -139,7 +140,7 @@ export default function DepositoScreen({
               className="btn-nav-apuracao"
               onClick={onStartPlaying}
             >
-              🎭 Jogar com Minhas Cartas ({cartas.length})
+              🎭 Jogar
             </button>
           )}
           {onResetAccount &&
@@ -185,31 +186,33 @@ export default function DepositoScreen({
       </header>
 
       <main className="deposito-main">
-        {/* Painel de Resumo e Conquistas do Jogador */}
-        <section className="deposito-stats-strip">
-          <div className="dep-stat-card">
-            <span className="dep-stat-label">Minhas Cartas</span>
-            <strong className="dep-stat-val">{cartas.length}</strong>
-          </div>
-          <div className="dep-stat-card">
-            <span className="dep-stat-label">Desfiles Disputados</span>
-            <strong className="dep-stat-val">{resumo.totalDesfiles}</strong>
-          </div>
-          <div className="dep-stat-card">
-            <span className="dep-stat-label">Títulos (1º Lugar)</span>
-            <strong className="dep-stat-val">🏆 {resumo.titulos}</strong>
-          </div>
-          <div className="dep-stat-card">
-            <span className="dep-stat-label">Melhor Colocação</span>
-            <strong className="dep-stat-val">
-              {resumo.melhorPosicao ? `${resumo.melhorPosicao}º Lugar` : '—'}
-            </strong>
-          </div>
-          <div className="dep-stat-card">
-            <span className="dep-stat-label">Estandartes de Ouro</span>
-            <strong className="dep-stat-val">🏅 {resumo.totalEstandartesOuro}</strong>
-          </div>
-        </section>
+        {/* Painel de Resumo e Conquistas do Jogador (Desktop no topo; no Mobile fica compacto embaixo junto ao histórico) */}
+        {!isMobile && (
+          <section className="deposito-stats-strip">
+            <div className="dep-stat-card">
+              <span className="dep-stat-label">Minhas Cartas</span>
+              <strong className="dep-stat-val">{cartas.length}</strong>
+            </div>
+            <div className="dep-stat-card">
+              <span className="dep-stat-label">Desfiles Disputados</span>
+              <strong className="dep-stat-val">{resumo.totalDesfiles}</strong>
+            </div>
+            <div className="dep-stat-card">
+              <span className="dep-stat-label">Títulos (1º Lugar)</span>
+              <strong className="dep-stat-val">🏆 {resumo.titulos}</strong>
+            </div>
+            <div className="dep-stat-card">
+              <span className="dep-stat-label">Melhor Colocação</span>
+              <strong className="dep-stat-val">
+                {resumo.melhorPosicao ? `${resumo.melhorPosicao}º Lugar` : '—'}
+              </strong>
+            </div>
+            <div className="dep-stat-card">
+              <span className="dep-stat-label">Estandartes de Ouro</span>
+              <strong className="dep-stat-val">🏅 {resumo.totalEstandartesOuro}</strong>
+            </div>
+          </section>
+        )}
 
         {/* Seção de Pacotes Disponíveis para Abertura (Inicial e Premiações de Desfile) */}
         {pacotesPendentes.length > 0 && (
@@ -346,33 +349,92 @@ export default function DepositoScreen({
           )}
         </section>
 
-        {/* Histórico de Conquistas */}
-        {conquistas.length > 0 && (
-          <section className="deposito-history-section">
-            <h3>🏆 Histórico de Conquistas</h3>
-            <div className="deposito-history-list">
-              {conquistas.slice(0, 15).map((item) => {
-                const isEsp = item.divisao === 'grupo_especial';
-                return (
-                  <div key={item.id} className="history-item-row">
-                    <span className={`pos-badge pos-${item.posicao}`}>
-                      {item.posicao}º Lugar
-                    </span>
-                    <span
-                      className={`divisao-inline-tag ${
-                        isEsp ? 'divisao-especial' : 'divisao-acesso'
-                      }`}
-                    >
-                      {isEsp ? '👑 Especial' : '🥈 Acesso'}
-                    </span>
-                    <strong>{item.escolaNome}</strong>
-                    <span>{Number(item.pontuacaoTotal).toFixed(1)} pts</span>
-                    <span>🏅 {item.estandartesOuro} Estandarte(s)</span>
-                  </div>
-                );
-              })}
+        {/* Histórico de Conquistas (no Mobile, combinado com o painel compacto de resumo embaixo) */}
+        {isMobile ? (
+          <section className="deposito-history-section deposito-mobile-summary-card">
+            <h3>🏆 Resumo &amp; Histórico de Conquistas</h3>
+            <div className="mobile-compact-stats-grid">
+              <div className="mobile-mini-stat">
+                <span className="mobile-mini-stat-label">Cartas</span>
+                <strong className="mobile-mini-stat-val">{cartas.length}</strong>
+              </div>
+              <div className="mobile-mini-stat">
+                <span className="mobile-mini-stat-label">Desfiles</span>
+                <strong className="mobile-mini-stat-val">{resumo.totalDesfiles}</strong>
+              </div>
+              <div className="mobile-mini-stat">
+                <span className="mobile-mini-stat-label">Títulos</span>
+                <strong className="mobile-mini-stat-val">🏆 {resumo.titulos}</strong>
+              </div>
+              <div className="mobile-mini-stat">
+                <span className="mobile-mini-stat-label">Melhor</span>
+                <strong className="mobile-mini-stat-val">
+                  {resumo.melhorPosicao ? `${resumo.melhorPosicao}º` : '—'}
+                </strong>
+              </div>
+              <div className="mobile-mini-stat">
+                <span className="mobile-mini-stat-label">Estandartes</span>
+                <strong className="mobile-mini-stat-val">🏅 {resumo.totalEstandartesOuro}</strong>
+              </div>
             </div>
+
+            {conquistas.length > 0 ? (
+              <div className="deposito-history-list">
+                {conquistas.slice(0, 15).map((item) => {
+                  const isEsp = item.divisao === 'grupo_especial';
+                  return (
+                    <div key={item.id} className="history-item-row">
+                      <span className={`pos-badge pos-${item.posicao}`}>
+                        {item.posicao}º Lugar
+                      </span>
+                      <span
+                        className={`divisao-inline-tag ${
+                          isEsp ? 'divisao-especial' : 'divisao-acesso'
+                        }`}
+                      >
+                        {isEsp ? '👑 Especial' : '🥈 Acesso'}
+                      </span>
+                      <strong>{item.escolaNome}</strong>
+                      <span>{Number(item.pontuacaoTotal).toFixed(1)} pts</span>
+                      <span>🏅 {item.estandartesOuro} Estandarte(s)</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mobile-history-empty">
+                Nenhum desfile disputado ainda. Monte seu deck e entre na Sapucaí!
+              </p>
+            )}
           </section>
+        ) : (
+          conquistas.length > 0 && (
+            <section className="deposito-history-section">
+              <h3>🏆 Histórico de Conquistas</h3>
+              <div className="deposito-history-list">
+                {conquistas.slice(0, 15).map((item) => {
+                  const isEsp = item.divisao === 'grupo_especial';
+                  return (
+                    <div key={item.id} className="history-item-row">
+                      <span className={`pos-badge pos-${item.posicao}`}>
+                        {item.posicao}º Lugar
+                      </span>
+                      <span
+                        className={`divisao-inline-tag ${
+                          isEsp ? 'divisao-especial' : 'divisao-acesso'
+                        }`}
+                      >
+                        {isEsp ? '👑 Especial' : '🥈 Acesso'}
+                      </span>
+                      <strong>{item.escolaNome}</strong>
+                      <span>{Number(item.pontuacaoTotal).toFixed(1)} pts</span>
+                      <span>🏅 {item.estandartesOuro} Estandarte(s)</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )
         )}
       </main>
 

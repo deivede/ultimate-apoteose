@@ -306,7 +306,7 @@ export default function TrocasDmeScreen({
           </button>
           {qtdDeposito > 0 && (
             <button type="button" className="btn-nav-apuracao" onClick={onStartPlaying}>
-              🎭 Jogar com Minhas Cartas
+              🎭 Jogar
             </button>
           )}
           <button type="button" className="btn-action btn-clear-deck" onClick={onLogout}>

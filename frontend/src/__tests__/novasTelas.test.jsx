@@ -9,7 +9,7 @@ import TrocasDmeScreen from '../components/TrocasDmeScreen';
 import InventoryPanel from '../components/InventoryPanel';
 import CardItem from '../components/CardItem';
 import SchoolLogoCSS, { hasSchoolCrest } from '../components/SchoolLogoCSS';
-import { detectMobileDevice } from '../utils/mobileDevice';
+import { detectMobileDevice, resolveMobileSwipeTab } from '../utils/mobileDevice';
 
 const SLOTS_CONFIG = [
   { tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', ordem: 1, isProfissional: false },
@@ -84,7 +84,7 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
     expect(html).toContain('7 Pratas');
     expect(html).toContain('5 Ouros');
     expect(html).toContain('Seu depósito está vazio');
-    expect(html).not.toContain('Jogar com Minhas Cartas');
+    expect(html).not.toContain('🎭 Jogar');
   });
 
   it('DepositoScreen renderiza coleção no Grupo Especial, pacotes de premiação e histórico de conquistas', () => {
@@ -163,7 +163,7 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
     expect(html).toContain('Rainha da Sapucaí');
     expect(html).toContain('Grupo Especial');
     expect(html).toContain('Trocas (DME)');
-    expect(html).toContain('Jogar com Minhas Cartas (2)');
+    expect(html).toContain('🎭 Jogar');
     expect(html).toContain('PREMIAÇÃO DE DESFILE DISPONÍVEL');
     expect(html).toContain('PRÊMIO ESTANDARTE DE OURO');
     expect(html).toContain('Especial: 1');
@@ -377,5 +377,50 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
       />
     );
     expect(mobileInvHtml).toContain('mobile-tap-hint');
+
+    const mobileDepositoHtml = renderToStaticMarkup(
+      <DepositoScreen
+        depositoData={{
+          jogador: { id: 1, username: 'mob', nomeExibicao: 'Mobile User' },
+          cartas: [sampleCard],
+          pacotes: [],
+          conquistas: [
+            {
+              id: 1,
+              escolaNome: 'Portela',
+              posicao: 1,
+              pontuacaoTotal: 399.5,
+              estandartesOuro: 2,
+              divisao: 'grupo_acesso'
+            }
+          ],
+          resumoConquistas: {
+            totalDesfiles: 1,
+            titulos: 1,
+            melhorPosicao: 1,
+            totalEstandartesOuro: 2,
+            divisao: 'grupo_especial'
+          }
+        }}
+        slotsConfig={SLOTS_CONFIG}
+        onOpenPack={() => {}}
+        onStartPlaying={() => {}}
+        onLogout={() => {}}
+        isMobile={true}
+      />
+    );
+    expect(mobileDepositoHtml).not.toContain('deposito-stats-strip');
+    expect(mobileDepositoHtml).toContain('deposito-mobile-summary-card');
+    expect(mobileDepositoHtml).toContain('mobile-compact-stats-grid');
+    expect(mobileDepositoHtml).toContain('Resumo &amp; Histórico de Conquistas');
+    expect(mobileDepositoHtml).toContain('Portela');
+
+    // Gesto de deslize horizontal entre deck e cartas no celular
+    expect(resolveMobileSwipeTab({ currentTab: 'deck', deltaX: -80 })).toBe('cartas');
+    expect(resolveMobileSwipeTab({ currentTab: 'deck', deltaX: -20 })).toBe('deck');
+    expect(resolveMobileSwipeTab({ currentTab: 'deck', deltaX: 80 })).toBe('deck');
+    expect(resolveMobileSwipeTab({ currentTab: 'cartas', deltaX: 80 })).toBe('deck');
+    expect(resolveMobileSwipeTab({ currentTab: 'cartas', deltaX: 20 })).toBe('cartas');
+    expect(resolveMobileSwipeTab({ currentTab: 'cartas', deltaX: -80 })).toBe('cartas');
   });
 });

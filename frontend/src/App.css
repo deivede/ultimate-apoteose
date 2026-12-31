@@ -6882,6 +6882,9 @@
   position: sticky;
   top: 0;
   z-index: 90;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
@@ -6927,32 +6930,55 @@
 }
 
 .mobile-game-container {
-  height: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100dvh !important;
   min-height: 100dvh;
-  overflow-x: hidden;
-}
-
-.mobile-game-container .game-main-layout {
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  height: auto;
-  min-height: calc(100dvh - 60px);
+  box-sizing: border-box;
+  touch-action: pan-y;
 }
 
-.mobile-game-container.mobile-tab-deck .inventory-panel {
-  display: none;
+.mobile-game-container .game-main-layout.mobile-swipe-track {
+  display: flex;
+  flex-direction: row;
+  width: 200%;
+  flex: 1;
+  min-height: 0;
+  height: calc(100dvh - 61px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-.mobile-game-container.mobile-tab-cartas .deck-board {
-  display: none;
+.mobile-game-container .game-main-layout.mobile-swipe-track.is-swiping {
+  transition: none;
+}
+
+.mobile-game-container .deck-board {
+  order: 1;
+  flex: 0 0 50%;
+  width: 50%;
+  max-width: 50%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
 .mobile-game-container .inventory-panel {
-  width: 100%;
-  max-width: none;
-  height: auto;
+  order: 2;
+  flex: 0 0 50%;
+  width: 50%;
+  max-width: 50%;
+  height: 100%;
   border-right: none;
-  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
 .mobile-game-container .cards-scroll-area {
@@ -6992,20 +7018,26 @@
   font-size: 12px;
 }
 
+.is-mobile-device .sambodromo-map-container {
+  min-height: 0;
+}
+
+.is-mobile-device .sambodromo-map-svg {
+  transform: scaleX(1.52);
+  transform-origin: center top;
+  opacity: 0.94;
+}
+
 .is-mobile-device .deck-slots-grid.sambodromo-deck-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, auto);
-  gap: 10px 8px;
-  padding: 14px 8px 18px;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(9, auto);
+  gap: 14px !important;
+  padding: 175px 8px 28px;
   height: auto;
   min-height: 0;
   align-content: start;
-  align-items: start;
+  align-items: center;
   justify-items: center;
-}
-
-.is-mobile-device .sambodromo-map-backdrop {
-  opacity: 0.28;
 }
 
 .is-mobile-device .slot-pos-escola,
@@ -7017,24 +7049,27 @@
 .is-mobile-device .slot-pos-coreografo,
 .is-mobile-device .slot-pos-casal_mspb,
 .is-mobile-device .slot-pos-diretor_carnaval {
-  grid-column: auto;
+  grid-column: 1;
   grid-row: auto;
 }
 
 .is-mobile-device .sambodromo-deck-grid .deck-slot {
-  width: 100%;
+  width: auto;
   min-width: 0;
-  max-width: 112px;
+  max-width: none;
   height: auto;
 }
 
 .is-mobile-device .sambodromo-deck-grid .slot-card-frame {
-  width: 100%;
-  max-width: 96px;
+  width: 84px;
+  max-width: 84px;
 }
 
 .is-mobile-device .sambodromo-deck-grid .slot-card-frame.empty-card-outline {
+  width: 84px;
+  height: 118px;
   min-height: 118px;
+  background: rgba(255, 253, 240, 0.78);
 }
 
 .is-mobile-device .login-page-shell {
@@ -7091,6 +7126,55 @@
 .is-mobile-device .history-item-row {
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.deposito-mobile-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-compact-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.mobile-mini-stat {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.mobile-mini-stat-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: #92400e;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  line-height: 1.1;
+}
+
+.mobile-mini-stat-val {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #1e293b;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.mobile-history-empty {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
 }
 
 .is-mobile-device .dme-options-grid,
