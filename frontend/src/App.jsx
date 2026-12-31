@@ -6,9 +6,12 @@ import LoginScreen from './components/LoginScreen';
 import DepositoScreen from './components/DepositoScreen';
 import TrocasDmeScreen from './components/TrocasDmeScreen';
 import ToastNotification from './components/ToastNotification';
+import GameGuideModal from './components/GameGuideModal';
+import CardGalleriesModal from './components/CardGalleriesModal';
 import ProfessionalsGalleryPage, { GALLERIES_CONFIG } from './components/ProfessionalsGalleryPage';
 import { calculateDeckStats, isEspecialCard } from './utils/synergy';
 import { shuffleArray } from './utils/sorteioMaquina';
+import { useIsMobileDevice } from './utils/mobileDevice';
 import catalogoFallback from './data/catalogoFallback.json';
 import './App.css';
 
@@ -71,6 +74,10 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [draggedCard, setDraggedCard] = useState(null);
   const [isApuracaoOpen, setIsApuracaoOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isGalleriesOpen, setIsGalleriesOpen] = useState(false);
+  const [mobileViewTab, setMobileViewTab] = useState('deck');
+  const isMobile = useIsMobileDevice();
   const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoFallback);
   const [activeGallery, setActiveGallery] = useState(getInitialGalleryFromUrl);
 
@@ -484,6 +491,7 @@ export default function App() {
           onOpenPack={handleOpenPack}
           onStartPlaying={handleStartPlaying}
           onOpenTrocas={handleOpenTrocas}
+          onOpenGuide={() => setIsGuideOpen(true)}
           onResetAccount={handleResetAccount}
           resettingAccount={resettingAccount}
           onLogout={handleLogout}
@@ -502,14 +510,41 @@ export default function App() {
           onLogout={handleLogout}
         />
       ) : (
-        <div className="game-container">
+        <div
+          className={`game-container ${
+            isMobile ? `mobile-game-container mobile-tab-${mobileViewTab}` : ''
+          }`}
+        >
+          {isMobile && (
+            <nav className="mobile-view-switcher" aria-label="Alternar entre Deck e Cartas">
+              <button
+                type="button"
+                className={`mobile-switch-btn ${mobileViewTab === 'deck' ? 'active' : ''}`}
+                onClick={() => setMobileViewTab('deck')}
+              >
+                🗺️ Meu Deck ({deckStats.filledCount}/{slotsConfig.length})
+              </button>
+              <button
+                type="button"
+                className={`mobile-switch-btn ${mobileViewTab === 'cartas' ? 'active' : ''}`}
+                onClick={() => setMobileViewTab('cartas')}
+              >
+                🃏 Minhas Cartas ({inventory.length})
+              </button>
+            </nav>
+          )}
           <main className="game-main-layout">
             <InventoryPanel
               inventory={inventory}
               deck={deck}
               deckStats={deckStats}
               slotsConfig={slotsConfig}
-              onEquipCard={handleEquipCard}
+              onEquipCard={(card) => {
+                handleEquipCard(card);
+                if (isMobile && selectedCategory !== 'todas') {
+                  setMobileViewTab('deck');
+                }
+              }}
               onUnequipCard={handleUnequipCard}
               onBlockedEquip={(blockedCard) =>
                 showToast(
@@ -519,6 +554,7 @@ export default function App() {
               }
               selectedCategory={selectedCategory}
               onSelectCategory={setSelectedCategory}
+              isMobile={isMobile}
             />
 
             <DeckBoard
@@ -527,7 +563,10 @@ export default function App() {
               stats={deckStats}
               onDropCard={handleDropCard}
               onUnequipSlot={handleUnequipSlot}
-              onSlotClick={setSelectedCategory}
+              onSlotClick={(tipo) => {
+                setSelectedCategory(tipo);
+                if (isMobile) setMobileViewTab('cartas');
+              }}
               onClearDeck={handleClearDeck}
               onOpenApuracao={() => {
                 setUltimoPacoteGanho(null);
@@ -537,13 +576,9 @@ export default function App() {
               onNovoSorteio={screen === 'test' ? fetchSorteio : null}
               onBackToDeposito={isPlayMode ? () => setScreen('deposito') : null}
               onOpenTrocas={isPlayMode ? handleOpenTrocas : null}
+              onOpenGuide={() => setIsGuideOpen(true)}
               onBackToLogin={screen === 'test' ? handleLogout : null}
-              playerLabel={
-                isPlayMode
-                  ? depositoData?.jogador?.nomeExibicao || depositoData?.jogador?.username
-                  : 'Modo Teste'
-              }
-              onOpenGallery={openGallery}
+              onOpenGalleries={() => setIsGalleriesOpen(true)}
               loading={loading}
               draggedCard={draggedCard}
             />
@@ -575,6 +610,12 @@ export default function App() {
         </div>
       )}
 
+      <GameGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
+      <CardGalleriesModal
+        isOpen={isGalleriesOpen}
+        onClose={() => setIsGalleriesOpen(false)}
+        catalogo={catalogoCompleto}
+      />
       <ToastNotification toast={toast} onClose={() => setToast(null)} />
     </>
   );

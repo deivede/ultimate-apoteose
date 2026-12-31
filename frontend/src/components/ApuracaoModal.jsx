@@ -19,11 +19,13 @@ const JURADOS_NOMES_POR_QUESITO = {
 };
 
 const SPEED_OPTIONS = [
-  { id: 'slow', label: '🐢 Lento (Padrão)', ms: 550 },
-  { id: 'medium', label: '▶️ Médio', ms: 180 },
-  { id: 'fast', label: '⏩ Rápido', ms: 55 },
-  { id: 'turbo', label: '⚡ Quase Automático', ms: 12 }
+  { id: 'slow', label: '🐢 Lento (Padrão)', ms: 550, quesitoPauseMs: 3000 },
+  { id: 'medium', label: '▶️ Médio', ms: 180, quesitoPauseMs: 2500 },
+  { id: 'fast', label: '⏩ Rápido', ms: 55, quesitoPauseMs: 1800 },
+  { id: 'turbo', label: '⚡ Quase Automático', ms: 12, quesitoPauseMs: 800 }
 ];
+
+const STANDINGS_INTERMISSION_MS = 5000;
 
 const SCHOOL_TV_NAMES = {
   'Estação Primeira de Mangueira': 'Mangueira',
@@ -66,6 +68,7 @@ export default function ApuracaoModal({
   const [viewedQuesitoIdx, setViewedQuesitoIdx] = useState(0);
   const [followLiveQuesito, setFollowLiveQuesito] = useState(true);
   const [abaAtiva, setAbaAtiva] = useState('tv_quesito');
+  const [showingPartialStandings, setShowingPartialStandings] = useState(false);
   const [escolaDeckExpandidaId, setEscolaDeckExpandidaId] = useState(null);
 
   useEffect(() => {
@@ -78,6 +81,7 @@ export default function ApuracaoModal({
     setViewedQuesitoIdx(0);
     setFollowLiveQuesito(true);
     setAbaAtiva('tv_quesito');
+    setShowingPartialStandings(false);
   }, [isOpen]);
 
   // Ordem fixa das 12 escolas no quadro da TV (máquinas + jogador fechando a lista)
@@ -91,10 +95,19 @@ export default function ApuracaoModal({
   }, [resultado]);
 
   const numEscolas = escolasOrdemDesfile.length || 12;
-  const totalSteps = 10 * 4 * numEscolas;
+  const stepsPerQuesito = 4 * numEscolas;
+  const totalSteps = 10 * stepsPerQuesito;
+  // Quando a última nota de um quesito acaba de ser revelada, mantém o quesito atual na tela
+  // por alguns segundos para o jogador conferir a última nota antes de avançar ao próximo quesito.
+  const isAtQuesitoBoundary =
+    currentStep > 0 && currentStep < totalSteps && currentStep % stepsPerQuesito === 0;
   const activeStepIndex = Math.min(currentStep, totalSteps - 1);
-  const liveQuesitoIdx = Math.floor(activeStepIndex / (4 * numEscolas));
-  const liveJuradoIdx = Math.floor((activeStepIndex % (4 * numEscolas)) / numEscolas);
+  const liveQuesitoIdx = isAtQuesitoBoundary
+    ? currentStep / stepsPerQuesito - 1
+    : Math.floor(activeStepIndex / stepsPerQuesito);
+  const liveJuradoIdx = isAtQuesitoBoundary
+    ? 3
+    : Math.floor((activeStepIndex % stepsPerQuesito) / numEscolas);
 
   useEffect(() => {
     if (followLiveQuesito && phase === 'broadcast') {
@@ -105,17 +118,39 @@ export default function ApuracaoModal({
   useEffect(() => {
     if (phase !== 'broadcast' || !isPlaying) return;
     if (currentStep >= totalSteps) {
+      setShowingPartialStandings(false);
       setIsPlaying(false);
       return;
     }
 
     const speedObj = SPEED_OPTIONS.find((s) => s.id === speedId) || SPEED_OPTIONS[0];
+
+    // 1) Ao finalizar todas as notas de um quesito, exibe a última nota por alguns segundos
+    //    e depois abre a colocação atual da apuração por 5 segundos antes de ir ao próximo quesito.
+    if (isAtQuesitoBoundary && !showingPartialStandings) {
+      const timer = setTimeout(() => {
+        setShowingPartialStandings(true);
+        setAbaAtiva('classificacao');
+      }, speedObj.quesitoPauseMs);
+      return () => clearTimeout(timer);
+    }
+
+    // 2) Durante os 5 segundos de classificação parcial, aguarda e depois volta ao próximo quesito.
+    if (isAtQuesitoBoundary && showingPartialStandings) {
+      const timer = setTimeout(() => {
+        setShowingPartialStandings(false);
+        setAbaAtiva('tv_quesito');
+        setCurrentStep((prev) => Math.min(totalSteps, prev + 1));
+      }, STANDINGS_INTERMISSION_MS);
+      return () => clearTimeout(timer);
+    }
+
     const timer = setTimeout(() => {
       setCurrentStep((prev) => Math.min(totalSteps, prev + 1));
     }, speedObj.ms);
 
     return () => clearTimeout(timer);
-  }, [phase, isPlaying, currentStep, totalSteps, speedId]);
+  }, [phase, isPlaying, currentStep, totalSteps, speedId, isAtQuesitoBoundary, showingPartialStandings]);
 
   useEffect(() => {
     if (
@@ -138,6 +173,7 @@ export default function ApuracaoModal({
     setViewedQuesitoIdx(0);
     setFollowLiveQuesito(true);
     setAbaAtiva('tv_quesito');
+    setShowingPartialStandings(false);
     setIsPlaying(autoPlay);
   };
 
@@ -376,6 +412,7 @@ export default function ApuracaoModal({
                     className="tv-skip-btn"
                     onClick={() => {
                       setIsPlaying(false);
+                      setShowingPartialStandings(false);
                       setCurrentStep(totalSteps);
                     }}
                     title="Revelar todas as notas restantes imediatamente"
@@ -495,19 +532,43 @@ export default function ApuracaoModal({
             )}
 
             {abaAtiva === 'classificacao' && (
-              <StandingsTable
-                rankingParcial={rankingParcial}
-                slotsConfig={slotsConfig}
-                escolaDeckExpandidaId={escolaDeckExpandidaId}
-                onToggleExpandDeck={(id) =>
-                  setEscolaDeckExpandidaId((prev) => (prev === id ? null : id))
-                }
-                estandarteContagem={
-                  currentStep >= totalSteps
-                    ? resultado.estandarteDeOuro?.contagemPorEscola || {}
-                    : null
-                }
-              />
+              <>
+                {showingPartialStandings && isAtQuesitoBoundary && (
+                  <div className="partial-standings-banner" role="status">
+                    <span>
+                      📊 <strong>Classificação Parcial</strong> após o{' '}
+                      <strong>
+                        {liveQuesitoIdx + 1}º Quesito ({QUESITOS_CONFIG[liveQuesitoIdx]?.nome})
+                      </strong>{' '}
+                      — seguindo para o próximo quesito em 5s...
+                    </span>
+                    <button
+                      type="button"
+                      className="btn-skip-partial-standings"
+                      onClick={() => {
+                        setShowingPartialStandings(false);
+                        setAbaAtiva('tv_quesito');
+                        setCurrentStep((prev) => Math.min(totalSteps, prev + 1));
+                      }}
+                    >
+                      Próximo Quesito →
+                    </button>
+                  </div>
+                )}
+                <StandingsTable
+                  rankingParcial={rankingParcial}
+                  slotsConfig={slotsConfig}
+                  escolaDeckExpandidaId={escolaDeckExpandidaId}
+                  onToggleExpandDeck={(id) =>
+                    setEscolaDeckExpandidaId((prev) => (prev === id ? null : id))
+                  }
+                  estandarteContagem={
+                    currentStep >= totalSteps
+                      ? resultado.estandarteDeOuro?.contagemPorEscola || {}
+                      : null
+                  }
+                />
+              </>
             )}
 
             {abaAtiva === 'estandarte' && (

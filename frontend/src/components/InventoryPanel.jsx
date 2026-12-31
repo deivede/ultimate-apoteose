@@ -1,10 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import CardItem from './CardItem';
 import {
   isEspecialCard,
   calculateDeckStats,
-  getCardTraitPills,
-  getCardStyleEntries
+  getCardTraitPills
 } from '../utils/synergy';
 
 function GhostCard({ card, bonusInfo, onUnequip }) {
@@ -73,10 +72,9 @@ export default function InventoryPanel({
   onUnequipCard,
   onBlockedEquip,
   selectedCategory,
-  onSelectCategory
+  onSelectCategory,
+  isMobile = false
 }) {
-  const [searchTerm, setSearchTerm] = useState('');
-
   // Mapa de cartas equipadas no deck e eventual carta Especial ativa
   const { equippedUidMap, equippedEspecialUid } = useMemo(() => {
     const map = new Set();
@@ -106,40 +104,20 @@ export default function InventoryPanel({
   }, [inventory]);
 
   const filteredCards = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
     return inventory.filter((card) => {
       if (selectedCategory === 'no_deck') {
-        if (!equippedUidMap.has(card.uid)) return false;
-      } else if (selectedCategory !== 'todas' && card.tipo !== selectedCategory) {
+        return equippedUidMap.has(card.uid);
+      }
+      if (selectedCategory !== 'todas' && card.tipo !== selectedCategory) {
         return false;
       }
-      if (!query) return true;
-      return (
-        card.nome?.toLowerCase().includes(query) ||
-        card.tipoLabel?.toLowerCase().includes(query) ||
-        getCardStyleEntries(card).some((entry) => entry.label.toLowerCase().includes(query))
-      );
+      return true;
     });
-  }, [inventory, equippedUidMap, selectedCategory, searchTerm]);
+  }, [inventory, equippedUidMap, selectedCategory]);
 
   return (
     <aside className="inventory-panel">
       <div className="inventory-top-controls">
-        <div className="inventory-search">
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Buscar por profissional, escola ou estilo..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          {searchTerm && (
-            <button type="button" className="btn-clear-search" onClick={() => setSearchTerm('')}>
-              ✕
-            </button>
-          )}
-        </div>
-
         <div className="category-scroll-container">
           <div className="category-tabs">
             <button
@@ -147,7 +125,8 @@ export default function InventoryPanel({
               className={`cat-tab ${selectedCategory === 'todas' ? 'cat-tab-active' : ''}`}
               onClick={() => onSelectCategory('todas')}
             >
-              <span>✨ Todas ( {inventory.length})</span>
+              <span>✨ Todas</span>
+              <span className="tab-count">{inventory.length}</span>
             </button>
 
             <button
@@ -177,6 +156,11 @@ export default function InventoryPanel({
       </div>
 
       <div className="cards-scroll-area">
+        {isMobile && filteredCards.length > 0 && (
+          <div className="mobile-tap-hint">
+            👆 Toque em uma carta para colocá-la no deck (ou em <strong>↻</strong> para ver estilos)
+          </div>
+        )}
         {filteredCards.length === 0 ? (
           <div className="empty-inventory-state">
             <p className="empty-title">
@@ -210,6 +194,7 @@ export default function InventoryPanel({
                   card={card}
                   isEquipped={false}
                   isDisabled={isInactiveEspecial}
+                  isMobile={isMobile}
                   onEquip={onEquipCard}
                   onUnequip={onUnequipCard}
                   onDisabledClick={onBlockedEquip}

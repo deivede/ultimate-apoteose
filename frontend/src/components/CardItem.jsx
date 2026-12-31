@@ -233,8 +233,10 @@ export default function CardItem({
   card,
   isEquipped = false,
   isDisabled = false,
+  isMobile = false,
   displayGeral = null,
   bonusTotal = 0,
+  onEquip,
   onUnequip,
   onDisabledClick
 }) {
@@ -274,7 +276,13 @@ export default function CardItem({
       if (onDisabledClick) onDisabledClick(card);
       return;
     }
-    if (isEquipped && onUnequip) onUnequip(card);
+    if (isEquipped && onUnequip) {
+      onUnequip(card);
+      return;
+    }
+    if (!isEquipped && isMobile && onEquip) {
+      onEquip(card);
+    }
   };
 
   const handleFlipClick = (e) => {
@@ -287,7 +295,7 @@ export default function CardItem({
       className={`playing-card-scene card-tier-${tier} ${
         isEquipped ? 'playing-card-equipped' : ''
       } ${isDisabled ? 'playing-card-disabled' : ''} ${isFlipped ? 'is-flipped' : ''}`}
-      draggable={!isDisabled}
+      draggable={!isDisabled && !isMobile}
       aria-disabled={isDisabled}
       onDragStart={handleDragStart}
       onClick={handleCardClick}
@@ -298,6 +306,8 @@ export default function CardItem({
           ? onUnequip
             ? `${card.nome} (Clique na carta para remover do deck)`
             : card.nome
+          : isMobile
+          ? `Toque para colocar "${card.nome}" no espaço de ${card.tipoLabel}`
           : `Arraste "${card.nome}" para o espaço de ${card.tipoLabel}`
       }
     >

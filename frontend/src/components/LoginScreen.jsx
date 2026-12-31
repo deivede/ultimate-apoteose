@@ -135,13 +135,6 @@ export default function LoginScreen({ onAuthSuccess, onEnterTestMode }) {
           </button>
         </form>
 
-        {mode === 'login' && (
-          <div className="login-test-hint">
-            <span>Conta de teste pré-preenchida:</span>{' '}
-            <strong>jogador</strong> / <strong>1234</strong>
-          </div>
-        )}
-
         <div className="login-footer-divider">
           <button
             type="button"

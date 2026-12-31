@@ -3,9 +3,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'bun:test';
 import LoginScreen from '../components/LoginScreen';
 import DepositoScreen from '../components/DepositoScreen';
+import GameGuideModal from '../components/GameGuideModal';
+import CardGalleriesModal from '../components/CardGalleriesModal';
 import TrocasDmeScreen from '../components/TrocasDmeScreen';
+import InventoryPanel from '../components/InventoryPanel';
 import CardItem from '../components/CardItem';
 import SchoolLogoCSS, { hasSchoolCrest } from '../components/SchoolLogoCSS';
+import { detectMobileDevice } from '../utils/mobileDevice';
 
 const SLOTS_CONFIG = [
   { tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', ordem: 1, isProfissional: false },
@@ -30,6 +34,8 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
     expect(html).toContain('value="jogador"');
     expect(html).toContain('Entrar no Depósito de Cartas');
     expect(html).toContain('Abrir Modo Teste (Sorteio Livre)');
+    expect(html).not.toContain('login-test-hint');
+    expect(html).not.toContain('Conta de teste');
   });
 
   it('DepositoScreen renderiza depósito vazio com Pacote Inicial pendente no Grupo de Acesso', () => {
@@ -71,6 +77,7 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
     expect(html).toContain('Mestre Novato');
     expect(html).toContain('Grupo de Acesso');
     expect(html).toContain('PACOTE INICIAL NO DEPÓSITO');
+    expect(html).toContain('Como Jogar');
     expect(html).toContain('Resetar');
     expect(html).toContain('Abrir Pacote Inicial do Carnavalesco');
     expect(html).toContain('7 Bronzes');
@@ -277,5 +284,98 @@ describe('Novas Telas (Login, Depósito, Trocas DME), Barra de Energia e Novos B
     });
 
     expect(hasSchoolCrest('Escola Inventada XYZ')).toBe(false);
+  });
+
+  it('GameGuideModal fechado retorna vazio e aberto exibe explicação e gráficos do jogo', () => {
+    const closedHtml = renderToStaticMarkup(<GameGuideModal isOpen={false} onClose={() => {}} />);
+    expect(closedHtml).toBe('');
+
+    const openHtml = renderToStaticMarkup(<GameGuideModal isOpen={true} onClose={() => {}} />);
+    expect(openHtml).toContain('Como Jogar — Ultimate Apoteose');
+    expect(openHtml).toContain('guide-flow-svg');
+    expect(openHtml).toContain('guide-energy-bar');
+    expect(openHtml).toContain('guide-synergy-matrix');
+    expect(openHtml).toContain('guide-bar-chart');
+    expect(openHtml).toContain('+3');
+    expect(openHtml).toContain('-3');
+  });
+
+  it('CardGalleriesModal fechado retorna vazio e aberto exibe todas as 9 categorias em janela rolável', () => {
+    const closedHtml = renderToStaticMarkup(
+      <CardGalleriesModal isOpen={false} onClose={() => {}} />
+    );
+    expect(closedHtml).toBe('');
+
+    const openHtml = renderToStaticMarkup(
+      <CardGalleriesModal isOpen={true} onClose={() => {}} />
+    );
+    expect(openHtml).toContain('Galerias de Cartas');
+    expect(openHtml).toContain('data-gallery-section="escolas"');
+    expect(openHtml).toContain('data-gallery-section="enredos"');
+    expect(openHtml).toContain('data-gallery-section="sambas"');
+    expect(openHtml).toContain('data-gallery-section="carnavalescos"');
+    expect(openHtml).toContain('data-gallery-section="coreografos"');
+    expect(openHtml).toContain('data-gallery-section="interpretes"');
+    expect(openHtml).toContain('data-gallery-section="mestres_bateria"');
+    expect(openHtml).toContain('data-gallery-section="casais_mspb"');
+    expect(openHtml).toContain('data-gallery-section="diretores_carnaval"');
+  });
+
+  it('detectMobileDevice e componentes mobile adaptam interação para toque em celulares', () => {
+    expect(
+      detectMobileDevice({
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
+        innerWidth: 1024
+      })
+    ).toBe(true);
+    expect(
+      detectMobileDevice({
+        userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8)',
+        innerWidth: 1200
+      })
+    ).toBe(true);
+    expect(detectMobileDevice({ userAgent: 'Desktop', innerWidth: 390 })).toBe(true);
+    expect(
+      detectMobileDevice({
+        userAgent: 'Desktop',
+        innerWidth: 820,
+        coarsePointer: true
+      })
+    ).toBe(true);
+    expect(
+      detectMobileDevice({
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+        innerWidth: 1440,
+        coarsePointer: false,
+        maxTouchPoints: 0
+      })
+    ).toBe(false);
+
+    const sampleCard = {
+      uid: 'escola_1',
+      tipo: 'escola',
+      tipoLabel: 'Escola',
+      icone: '🏛️',
+      nome: 'Portela',
+      estilo: 1
+    };
+
+    const mobileCardHtml = renderToStaticMarkup(
+      <CardItem card={sampleCard} isMobile={true} />
+    );
+    expect(mobileCardHtml).toContain('draggable="false"');
+    expect(mobileCardHtml).toContain('Toque para colocar');
+
+    const mobileInvHtml = renderToStaticMarkup(
+      <InventoryPanel
+        inventory={[sampleCard]}
+        deck={{}}
+        slotsConfig={SLOTS_CONFIG}
+        selectedCategory="todas"
+        onSelectCategory={() => {}}
+        isMobile={true}
+      />
+    );
+    expect(mobileInvHtml).toContain('mobile-tap-hint');
   });
 });

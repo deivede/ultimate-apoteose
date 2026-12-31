@@ -1,29 +1,7 @@
 import React, { useMemo } from 'react';
 import DeckSlot from './DeckSlot';
 import SambodromoMapSVG from './SambodromoMapSVG';
-import { GALLERIES_LIST } from './ProfessionalsGalleryPage';
 import { calculateDeckStats, isEspecialCard } from '../utils/synergy';
-
-function CarnivalMaskLogo() {
-  return (
-    <svg className="carnival-mask-svg" viewBox="0 0 140 85" xmlns="http://www.w3.org/2000/svg">
-      <path d="M35 35 Q48 8 62 28 Q70 5 78 28 Q92 8 105 35" fill="none" stroke="#b48a3e" strokeWidth="1.5" />
-      <path
-        d="M18 32 C32 22, 55 26, 70 38 C85 26, 108 22, 122 32 C125 54, 104 68, 86 64 C78 62, 73 54, 70 54 C67 54, 62 62, 54 64 C36 68, 15 54, 18 32 Z"
-        fill="#111827"
-        stroke="#d4af37"
-        strokeWidth="2"
-      />
-      <path
-        d="M22 33 C34 26, 54 29, 70 40 C86 29, 106 26, 118 33 C112 40, 92 38, 70 44 C48 38, 28 40, 22 33 Z"
-        fill="#e5e7eb"
-        opacity="0.85"
-      />
-      <ellipse cx="45" cy="47" rx="12" ry="7" transform="rotate(8 45 47)" fill="#f5df9d" stroke="#d4af37" strokeWidth="1.5" />
-      <ellipse cx="95" cy="47" rx="12" ry="7" transform="rotate(-8 95 47)" fill="#f5df9d" stroke="#d4af37" strokeWidth="1.5" />
-    </svg>
-  );
-}
 
 export default function DeckBoard({
   slotsConfig,
@@ -36,14 +14,13 @@ export default function DeckBoard({
   onOpenApuracao,
   onAutoFillDeck,
   onNovoSorteio,
-  onOpenGallery,
+  onOpenGalleries,
   onBackToDeposito,
   onOpenTrocas,
+  onOpenGuide,
   onBackToLogin,
-  playerLabel = null,
   loading = false,
-  draggedCard,
-  ...restProps
+  draggedCard
 }) {
   const localStats = useMemo(
     () => (externalStats ? null : calculateDeckStats(deck, slotsConfig)),
@@ -59,35 +36,26 @@ export default function DeckBoard({
   return (
     <section className="deck-board">
       <div className="deck-top-bar">
-        <div className="deck-mascot-wrap">
-          <CarnivalMaskLogo />
-        </div>
-
         <div className="deck-actions">
-          {GALLERIES_LIST.map((gallery) => {
-            const legacyHandler = restProps[gallery.legacyProp];
-            const handler = onOpenGallery
-              ? () => onOpenGallery(gallery.key)
-              : legacyHandler;
-            if (!handler) return null;
-
-            return (
-              <button
-                key={gallery.key}
-                type="button"
-                className={`btn-action ${gallery.buttonClass}`}
-                onClick={handler}
-                title={gallery.buttonTitle}
-              >
-                {gallery.buttonLabel}
-              </button>
-            );
-          })}
-
-          {playerLabel && (
-            <span className="deck-player-pill" title="Jogador logado">
-              🎭 {playerLabel}
-            </span>
+          {onOpenGalleries && (
+            <button
+              type="button"
+              className="btn-action btn-open-galleries"
+              onClick={onOpenGalleries}
+              title="Abrir janela com as galerias de todos os tipos de cartas"
+            >
+              🗂️ Galerias
+            </button>
+          )}
+          {onOpenGuide && (
+            <button
+              type="button"
+              className="btn-action btn-guide-jogo"
+              onClick={onOpenGuide}
+              title="Entenda como funcionam as cartas, sinergias, apuração e premiações"
+            >
+              📘 Como Jogar
+            </button>
           )}
           {onBackToDeposito && (
             <button

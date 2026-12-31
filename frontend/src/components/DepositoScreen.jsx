@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import CardItem from './CardItem';
+import GameGuideModal from './GameGuideModal';
 
 const RARIDADE_ORDER = ['especial', 'ouro', 'prata', 'bronze'];
 const RARIDADE_META = {
@@ -31,6 +32,7 @@ export default function DepositoScreen({
   onOpenPack,
   onStartPlaying,
   onOpenTrocas,
+  onOpenGuide,
   onResetAccount,
   resettingAccount = false,
   onLogout,
@@ -40,6 +42,7 @@ export default function DepositoScreen({
   const [selectedRarity, setSelectedRarity] = useState('todas');
   const [lastOpenedInfo, setLastOpenedInfo] = useState(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const jogador = depositoData?.jogador;
   const cartas = depositoData?.cartas || [];
@@ -113,6 +116,14 @@ export default function DepositoScreen({
         </div>
 
         <div className="nav-controls">
+          <button
+            type="button"
+            className="btn-nav-action btn-guide-jogo"
+            onClick={() => (onOpenGuide ? onOpenGuide() : setIsGuideOpen(true))}
+            title="Entenda como funcionam as cartas, sinergias, apuração e premiações"
+          >
+            📘 Como Jogar
+          </button>
           {onOpenTrocas && (
             <button
               type="button"
@@ -364,6 +375,10 @@ export default function DepositoScreen({
           </section>
         )}
       </main>
+
+      {!onOpenGuide && (
+        <GameGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
+      )}
     </div>
   );
 }

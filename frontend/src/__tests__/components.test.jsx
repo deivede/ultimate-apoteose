@@ -369,7 +369,7 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     expect(penalizedHtml).toContain('80');
   });
 
-  it('DeckBoard renderiza máscara de carnaval, botões e os 9 slots no mapa do Sambódromo', () => {
+  it('DeckBoard renderiza botões e os 9 slots no mapa do Sambódromo sem máscara nem pill de jogador', () => {
     const deck = {
       escola: { uid: 'escola_1', tipo: 'escola', tipoLabel: 'Escola', icone: '🏛️', nome: 'Portela', estilo: 'moderno' },
       carnavalesco: {
@@ -386,7 +386,8 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
     const html = renderToStaticMarkup(
       <DeckBoard slotsConfig={SLOTS_CONFIG} deck={deck} onAutoFillDeck={() => {}} />
     );
-    expect(html).toContain('carnival-mask-svg');
+    expect(html).not.toContain('carnival-mask-svg');
+    expect(html).not.toContain('deck-player-pill');
     expect(html).toContain('Portela');
     expect(html).toContain('Edson Pereira');
     expect(html).toContain('82'); // 81 + 1 de harmonia de estilo moderno com Portela
@@ -436,6 +437,7 @@ describe('Componentes React Principais (Layout Carta de Baralho)', () => {
       />
     );
     expect(html).toContain('playing-cards-grid');
+    expect(html).not.toContain('inventory-search');
     expect(html).toContain('No Deck');
     expect(html).toContain('ghost-card');
     expect(html).toContain('NO DECK');
